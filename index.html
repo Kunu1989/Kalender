@@ -19,6 +19,7 @@
   --tile-press: #132B3C;
   --tile-fg: #FFFFFF;
   --tile-sub: #C7D8E5;
+  --rail-act: #DCEAF2;
   --focus: #0F6FB0;
   --fb: #7C8995;
   --fbg: #FFFFFF;
@@ -48,6 +49,7 @@
     --ink: #E8EEF2;
     --muted: #9FB0BD;
     --tile: #234A66;
+    --rail-act: #28465C;
     --tile-press: #1B3A50;
     --focus: #7CC4F5;
     --fb: #6B7B88;
@@ -78,6 +80,7 @@
   --ink: #E8EEF2;
   --muted: #9FB0BD;
   --tile: #234A66;
+  --rail-act: #28465C;
   --tile-press: #1B3A50;
   --focus: #7CC4F5;
   --fb: #6B7B88;
@@ -158,6 +161,31 @@ body {
   overflow-wrap: break-word;
 }
 .sub { margin-top: 5px; font-size: 14px; line-height: 1.3; color: var(--tile-sub); }
+
+/* ---------- Tablet und Notebook ---------- */
+.rail { display: none; }
+@media (min-width: 700px) and (min-height: 480px) {
+  body { padding-left: 124px; padding-right: 24px; }
+  .rail { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 16px; top: 16px; width: 88px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; padding: 10px 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 26px; z-index: 5; }
+  .rail a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border-radius: 16px; color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 700; line-height: 1.1; -webkit-tap-highlight-color: transparent; }
+  .rail a svg { width: 28px; height: 28px; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rail a[aria-current="page"] { background: var(--rail-act); }
+  .rail a:hover { background: var(--calc); }
+  .rail a[aria-current="page"]:hover { background: var(--rail-act); }
+  .rail a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .wrap { max-width: 760px; }
+  body.split .wrap { max-width: 1240px; }
+  #view-start .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.split .bar .back { display: none; }
+  .k-left .k-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; margin-bottom: 4px; }
+  #view-start .st-top { display: none; }
+  .k-split { display: grid; grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+  .k-left, .k-right { max-height: calc(100vh - 110px); overflow-y: auto; padding: 2px 4px 12px 2px; }
+  .k-ph { border: 1.5px dashed var(--line); border-radius: 16px; padding: 40px 20px; text-align: center; color: var(--muted); }
+  .k-it.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
+  #view-strecke .k-list { gap: 8px; }
+}
+@media (min-width: 700px) and (min-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
 /* ---------- Fahrt eintragen ---------- */
 .bar { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
@@ -635,6 +663,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 </style>
 
 <button type="button" class="sy-banner" id="sy-banner" hidden>Neue Daten von einem anderen Gerät · Tippen zum Aktualisieren</button>
+<nav class="rail" aria-label="Hauptnavigation"><a href="#start" data-rv="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Start</span></a><a href="#fahrt-eintragen" data-rv="fahrt"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v3"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M17.4 11.6a2 2 0 0 1 2.9 2.9L14 20.8 10 22l1.2-4z"/></svg><span>Fahrt</span></a><a href="#strecke" data-rv="strecke"><svg viewBox="0 0 24 24"><path d="M3 6.5v13l6-2.5 6 2.5 6-2.5v-13l-6 2.5-6-2.5z"/><path d="M9 4v13"/><path d="M15 7v13"/></svg><span>Strecke</span></a><a href="#baureihen" data-rv="baureihen"><svg viewBox="0 0 24 24"><path d="M5 15V9a7 7 0 0 1 14 0v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M8.5 6.5h7v4a3.5 3.5 0 0 1-7 0z"/><path d="M9 15.5h.01"/><path d="M15 15.5h.01"/><path d="M8 19l-2 3"/><path d="M16 19l2 3"/></svg><span>Baureihen</span></a><a href="#monat" data-rv="monat"><svg viewBox="0 0 24 24"><path d="M5 21v-4"/><path d="M10 21v-7"/><path d="M15 21v-5"/><path d="M20 21V11"/><path d="M3 12l5-4 4 3 8-7"/><path d="M15 4h5v5"/></svg><span>Monat</span></a><a href="#suche" data-rv="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suche</span></a><a href="#verwaltung" data-rv="verwaltung"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Verwaltung</span></a></nav>
 <div class="wrap" lang="de">
 
   <!-- ===== Startseite ===== -->
@@ -2251,9 +2280,13 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems());
-      if (sS.neu) return renderSN(body);
-      if (sS.d) return renderSD(body, T);
-      if (sS.kd) return renderKD(body);
+      var split = isWide() && sS.tab === 's' && !sS.kd;
+      document.body.classList.toggle('split', split);
+      if (!split) {
+        if (sS.neu) return renderSN(body);
+        if (sS.d) return renderSD(body, T);
+        if (sS.kd) return renderKD(body);
+      }
       $('#h-strecke').textContent = 'Strecke';
       $('#st-back-t').textContent = 'Start';
       if (sS.tab === 'k') return renderK(body);
@@ -2263,12 +2296,21 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var l = sFilter(rows);
       var chips = [['faellig', 'Fällig', due], ['alle', 'Alle', live.length]];
       if (nd) chips.push(['geloescht', 'Gelöscht', nd]);
-      body.innerHTML = '<div class="k-top">' + tabsH() + '<input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
+      var lh = '<div class="k-top">' + tabsH() + '<input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
           return '<button type="button" class="k-chip" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
         }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
         '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button></div>';
+      if (!split) { body.innerHTML = lh; return; }
+      var old = $('.k-left', body), ls = old ? old.scrollTop : 0;
+      body.innerHTML = '<div class="k-split"><div class="k-left">' + lh + '</div><div class="k-right" id="st-pane"></div></div>';
+      var pane = $('#st-pane');
+      if (sS.neu) renderSN(pane); else if (sS.d) renderSD(pane, T); else pane.innerHTML = '<p class="k-ph">Strecke links auswählen oder neu hinzufügen.</p>';
+      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
+      $('.k-left', body).scrollTop = ls;
     }
+    function isWide() { return window.matchMedia('(min-width: 1000px) and (min-height: 480px)').matches; }
+    window.matchMedia('(min-width: 1000px) and (min-height: 480px)').addEventListener('change', function () { if (!$('#view-strecke').hidden) renderS(); });
     function tabsH() {
       return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten']].map(function (c) {
         return '<button type="button" class="k-chip" data-stab="' + c[0] + '" aria-pressed="' + (sS.tab === c[0]) + '">' + c[1] + '</button>';
@@ -2305,7 +2347,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function listS(l) {
       if (!l.length) return '<p class="k-empty">' + (sS.f === 'faellig' && !sS.q ? 'Keine Strecke fällig.' : 'Keine Strecke gefunden.') + '</p>';
       return l.map(function (r) {
-        return '<button type="button" class="k-it ' + r.s.c + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
+        return '<button type="button" class="k-it ' + r.s.c + (sS.d === r.k ? ' sel' : '') + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
           (KD.s[r.k].n ? '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' : '') + vbHtml(r.k) +
           (r.last ? '<div class="tt">zuletzt befahren ' + fmt(r.last) + '</div>' : '') + '</button>';
       }).join('');
@@ -2588,7 +2630,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     });
     $('#st-back').addEventListener('click', function (e) {
       if (sS.kd) { e.preventDefault(); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
-      if (sS.d || sS.neu) { e.preventDefault(); sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); }
+      if ((sS.d || sS.neu) && !isWide()) { e.preventDefault(); sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); }
     });
     $('#br-back').addEventListener('click', function (e) {
       if (bS.d) { e.preventDefault(); bS.d = ''; bS.fz = ''; bS.tab = 'f'; bS.fall = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); }
@@ -3505,6 +3547,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     var h = location.hash;
     var v = h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : 'start';
     ['start', 'fahrt', 'suche', 'verwaltung', 'strecke', 'baureihen', 'monat'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
+    document.body.setAttribute('data-v', v); if (v !== 'strecke') document.body.classList.remove('split');
+    [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'suche') KEN.showQ();
     if (v === 'verwaltung') SYNC.show();
     if (v === 'start') KEN.badge();
