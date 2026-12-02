@@ -188,14 +188,13 @@ body {
 @media (min-width: 1000px) and (min-height: 480px) {
   body[data-v="fahrt"] .wrap { max-width: 1240px; }
   #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
-    grid-template-areas: "head head" "datum fahrten" "schicht fahrten" "schicht bem" "weitere zul" "save save"; }
+    grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "save save"; }
   #view-fahrt[hidden] { display: none; }
   #view-fahrt > .panel { margin: 0; }
   #view-fahrt > .bar { grid-area: head; margin: 0; }
   #view-fahrt > .panel[aria-label="Datum"] { grid-area: datum; }
   #view-fahrt > .panel[aria-labelledby="h-schicht"] { grid-area: schicht; }
-  #view-fahrt > .panel[aria-labelledby="h-fahrten"] { grid-area: fahrten; }
-  #view-fahrt > .panel[aria-labelledby="h-bem"] { grid-area: bem; }
+  #view-fahrt > .fb { grid-area: fb; }
   #view-fahrt > .panel[aria-label="Weitere Angaben"] { grid-area: weitere; }
   #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
   #view-fahrt > .savebar { grid-area: save; }
@@ -835,6 +834,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       </div>
     </section>
 
+    <div class="fb">
     <section class="panel" aria-labelledby="h-fahrten">
       <h2 id="h-fahrten">Fahrten</h2>
       <div id="trips"></div>
@@ -845,20 +845,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       <h2 id="h-bem">Bemerkungen</h2>
       <textarea class="in" id="bemerk" data-k="bemerk" rows="3" aria-labelledby="h-bem"></textarea>
     </section>
+    </div>
 
     <section class="panel accs" aria-label="Weitere Angaben">
-      <details class="acc accx" id="acc-erste">
-        <summary>Erste Mal<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
-        <div class="accbody">
-          <div class="row2">
-            <input class="in" id="em1" data-k="em1" type="text" aria-label="Erste Mal 1" autocomplete="off">
-            <input class="in" id="em2" data-k="em2" type="text" aria-label="Erste Mal 2" autocomplete="off">
-            <input class="in" id="em3" data-k="em3" type="text" aria-label="Erste Mal 3" autocomplete="off">
-            <input class="in" id="em4" data-k="em4" type="text" aria-label="Erste Mal 4" autocomplete="off">
-          </div>
-        </div>
-      </details>
-
       <details class="acc accx" id="acc-dabei">
         <summary>Mit dabei<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
         <div class="accbody">
@@ -1127,7 +1116,30 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       r.nacht = net([[0, 360], [1200, 1800]]);
       r.nachtzeit = net([[0, 240], [1380, 1680]]);
     }
-    if (wd === 0 && !feiert) r.sonntag = az;
+    if (b !== null && e !== null && !feiert) {
+      var end2 = e > b ? e : e + 1440, so = [];
+      if (wd === 0) so.push([0, 1440]);
+      var nt = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() + 1);
+      if (end2 > 1440 && nt.getDay() === 0 && !holiday(nt)) so.push([1440, 2880]);
+      if (so.length) {
+        var ps2 = [];
+        [['p1a', 'p1e'], ['p2a', 'p2e']].forEach(function (x) {
+          var a = toMin($('#' + x[0]).value), z = toMin($('#' + x[1]).value);
+          if (a === null || z === null) return;
+          if (a < b) a += 1440;
+          ps2.push([a, a + (z - a + 1440) % 1440]);
+        });
+        var sm = 0;
+        so.forEach(function (w) {
+          var lo = Math.max(b, w[0]), hi = Math.min(end2, w[1]);
+          if (hi <= lo) return;
+          var m = hi - lo;
+          ps2.forEach(function (q) { m -= ovl(lo, hi, q[0], q[1]); });
+          sm += Math.max(0, m);
+        });
+        if (sm) r.sonntag = fmtDur(sm);
+      }
+    } else if (wd === 0 && !feiert) r.sonntag = az;
     if (feiert) r.feiert = az;
     var vt = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() - 1), vd = loadAll()[iso(vt)], vf = vd && vd.fields;
     if (vf && String(vf.hotel || '').trim() && b !== null) {
@@ -2707,7 +2719,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     });
     /* ---------- Suche ---------- */
     var SQ = { q: '' };
-    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', em1: 'Erste Mal', em2: 'Erste Mal', em3: 'Erste Mal', em4: 'Erste Mal', md1: 'Mit dabei', md2: 'Mit dabei', md3: 'Mit dabei', md4: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch' };
+    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md2: 'Mit dabei', md3: 'Mit dabei', md4: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch' };
     function sqEntries(e) {
       var out = [];
       var f = e.fields || {};
