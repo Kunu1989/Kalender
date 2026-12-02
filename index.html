@@ -325,6 +325,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
 .k-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .k-chips::-webkit-scrollbar { display: none; }
+.k-tabs { margin-bottom: 8px; }
+.k-tabs .k-chip { flex: 1; }
 .k-chip { flex: none; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--fb); border-radius: 999px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .k-chip[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .k-chip i { font-style: normal; opacity: .75; margin-left: 4px; }
@@ -1906,7 +1908,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 
     function open(mode, i, from) {
       trips = readTrips();
-      ctx = { i: i, mode: mode, side: 'end', q: '', all: false, open: '', edit: '', conf: '' };
+      ctx = { i: i, mode: mode, side: 'end', q: '', all: false, open: '', edit: '', conf: '', cb: null };
       opener = from || null;
       ov.hidden = false;
       top(); body();
@@ -1916,7 +1918,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function close() {
       if (ov.hidden) return;
       ov.hidden = true;
-      var i = ctx ? ctx.i : 0; ctx = null;
+      var i = ctx ? ctx.i : 0, cb = ctx && ctx.cb; ctx = null;
+      if (cb) { cb(); return; }
       var b = $('#trips [data-kadd="' + i + '"]') || $('#trips [data-kvor="' + i + '"]');
       if (b) b.focus({ preventScroll: true });
     }
@@ -1924,7 +1927,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function top() {
       var h = '', c = chain();
       if (ctx.mode === 'add') {
-        $('#ks-t').textContent = ctx.edit ? 'Vorlage bearbeiten' : (c.length ? 'Strecke anhängen' : 'Erste Strecke wählen');
+        $('#ks-t').textContent = ctx.edit ? 'Kette bearbeiten' : (c.length ? 'Strecke anhängen' : 'Erste Strecke wählen');
         if (c.length) {
           h += '<div class="ks-seg" role="group" aria-label="Wo anfügen">' +
             '<button type="button" data-side="end" aria-pressed="' + (ctx.side === 'end') + '">Am Ende</button>' +
@@ -1996,14 +1999,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           return '<div class="vc"><div class="vh"><button type="button" class="vsel" data-pre="' + esc(p.id) + '"><b>' + esc(dn(p.id, p.n)) + '</b></button>' +
             '<button type="button" class="vx" data-vx="' + esc(p.id) + '" aria-expanded="' + op + '" aria-label="Abschnitte von ' + esc(p.n) + ' ' + (op ? 'einklappen' : 'anzeigen') + '">' + CH + '</button></div>' +
             (op ? '<div class="vd"><ol class="vl">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(text(k)) + '</li>'; }).join('') + '</ol>' +
-              '<div><label class="lbl" for="vu-in">über</label><input class="in" id="vu-in" data-vueb="' + esc(p.id) + '" type="text" autocomplete="off" value="' + esc(ueb[p.id] || '') + '"></div>' +
-              '<div><label class="lbl" for="vk-in">Kilometer</label><input class="in" id="vk-in" data-vkm="' + esc(p.id) + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(kms[p.id] || '') + '"></div>' +
-              '<div><label class="lbl" for="vn-in">Name ändern</label><input class="in" id="vn-in" data-vname="' + esc(p.id) + '" type="text" autocomplete="off" value="' + esc(p.n) + '"></div>' +
               '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button></div>' +
-              '<div class="krow"><button type="button" class="btn2" data-pedit="' + esc(p.id) + '">Abschnitte bearbeiten</button>' +
-              '<button type="button" class="btn2" data-predel="' + esc(p.id) + '"' + (ctx.conf === p.id ? ' style="border-color:var(--err);color:var(--err)"' : '') + '>' + (ctx.conf === p.id ? 'Wirklich löschen?' : 'Löschen') + '</button></div></div>' : '') + '</div>';
+              '</div>' : '') + '</div>';
         }).join('') : '<p class="empty">Keine Vorlage gefunden.</p>';
-        if (Object.keys(gone).length) h += '<button type="button" class="btn2" data-restore="1" style="margin-top:6px">Gelöschte Vorlagen wiederherstellen</button>';
       } else {
         h += '<p class="ks-h">Kette</p><ul class="kl">' + c.map(function (k, j) {
           return '<li><span class="no">' + (j + 1) + '</span><span class="tx"><b>' + esc(kn(k)) + '</b><span>' + esc(text(k)) + '</span></span></li>';
@@ -2036,17 +2034,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 
     ov.addEventListener('click', function (e) {
       var t = e.target, b;
-      if ((b = t.closest('[data-predel]'))) {
-        e.stopPropagation();
-        var pid = b.dataset.predel;
-        if (ctx.conf !== pid) { ctx.conf = pid; body(); return; }
-        if (pid.charAt(0) === 'b') { gone[pid] = 1; save(LS7, gone); }
-        else { mine = mine.filter(function (p) { return p.id !== pid; }); save(LS1, mine); }
-        delete use[pid]; save(LS4, use); delete kms[pid]; save(LS5, kms); delete ueb[pid]; save(LS8, ueb); ctx.open = ''; ctx.conf = ''; body(); return;
-      }
       if ((b = t.closest('[data-vx]'))) { ctx.open = ctx.open === b.dataset.vx ? '' : b.dataset.vx; ctx.conf = ''; body(); return; }
-      if ((b = t.closest('[data-pedit]'))) { ctx.edit = b.dataset.pedit; ctx.mode = 'add'; ctx.side = 'end'; ctx.q = ''; ctx.all = false; top(); body(); return; }
-      if (t.closest('[data-restore]')) { gone = {}; save(LS7, gone); body(); return; }
       if ((b = t.closest('[data-cdel]'))) {
         var c = chain().slice(); c.splice(+b.dataset.cdel, 1);
         chainSet(c); top(); body(); return;
@@ -2055,7 +2043,6 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if ((b = t.closest('[data-pre]'))) { loadPre(b.dataset.pre); return; }
       if ((b = t.closest('[data-side]'))) { ctx.side = b.dataset.side; top(); body(); return; }
       if (t.closest('[data-all]')) { ctx.all = true; body(); return; }
-      if (t.closest('#ks-done') && ctx.edit) { ctx.open = ctx.edit; ctx.edit = ''; ctx.mode = 'vor'; ctx.q = ''; top(); body(); return; }
       if (t.closest('#ks-done') || t.closest('#ks-x')) { close(); return; }
       if (t.closest('#ks-sv')) {
         var nm = $('#ks-name').value.trim() || vnOf(chain());
@@ -2066,37 +2053,11 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         if (tu) { ueb[nid] = tu; save(LS8, ueb); } save(LS1, mine); close(); return;
       }
     });
-    ov.addEventListener('change', function (e) {
-      var uid = e.target.dataset && e.target.dataset.vueb;
-      if (uid) {
-        var uv = e.target.value.trim();
-        if (uv) ueb[uid] = uv; else delete ueb[uid];
-        save(LS8, ueb);
-        var up = getP(uid), uc = e.target.closest('.vc'), ub = uc && $('.vsel b', uc);
-        if (up && ub) ub.textContent = dn(uid, up.n);
-        return;
-      }
-      var kid = e.target.dataset && e.target.dataset.vkm;
-      if (kid) {
-        var kv = e.target.value.trim();
-        if (kv) kms[kid] = kv; else delete kms[kid];
-        save(LS5, kms); return;
-      }
-      var id = e.target.dataset && e.target.dataset.vname;
-      if (!id) return;
-      var nm = e.target.value.trim(), card = e.target.closest('.vc'), p = getP(id);
-      if (!p) return;
-      if (!nm) { e.target.value = p.n; return; }
-      if (id.charAt(0) === 'b') { names[id] = nm; save(LS3, names); }
-      else { mine.forEach(function (x) { if (x.id === id) x.n = nm; }); save(LS1, mine); }
-      var bt = card && $('.vsel b', card); if (bt) bt.textContent = dn(id, nm);
-    });
     ov.addEventListener('input', function (e) {
       if (e.target.id === 'ks-q') { ctx.q = e.target.value; body(); }
     });
     ov.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
-      else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.predel !== undefined) { e.preventDefault(); e.target.click(); }
     });
 
     $('#trips').addEventListener('click', function (e) {
@@ -2105,7 +2066,31 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       else if ((b = e.target.closest('[data-kvor]'))) open('vor', +b.dataset.kvor, b);
       else if ((b = e.target.closest('[data-ksave]'))) open('save', +b.dataset.ksave, b);
         });
-    return { text: text, kn: kn, vnOf: vnOf, setKette: setKette };
+    var api = {
+      list: function () { return plist().map(function (p) { return { id: p.id, n: p.n, k: p.k, ue: ueb[p.id] || '', km: kms[p.id] || '' }; }); },
+      get: function (id) { var p = getP(id); return p ? { id: p.id, n: p.n, k: p.k, ue: ueb[id] || '', km: kms[id] || '' } : null; },
+      title: function (id) { var p = getP(id); return p ? dn(id, p.n) : ''; },
+      set: function (id, f) {
+        var p = getP(id); if (!p) return;
+        if (f.n !== undefined && f.n.trim()) { var nm = f.n.trim(); if (id.charAt(0) === 'b') { names[id] = nm; save(LS3, names); } else { mine.forEach(function (x) { if (x.id === id) x.n = nm; }); save(LS1, mine); } }
+        if (f.ue !== undefined) { if (f.ue.trim()) ueb[id] = f.ue.trim(); else delete ueb[id]; save(LS8, ueb); }
+        if (f.km !== undefined) { if (f.km.trim()) kms[id] = f.km.trim(); else delete kms[id]; save(LS5, kms); }
+      },
+      del: function (id) {
+        if (id.charAt(0) === 'b') { gone[id] = 1; save(LS7, gone); } else { mine = mine.filter(function (x) { return x.id !== id; }); save(LS1, mine); }
+        delete use[id]; save(LS4, use); delete kms[id]; save(LS5, kms); delete ueb[id]; save(LS8, ueb);
+      },
+      goneCount: function () { return Object.keys(gone).length; },
+      restore: function () { gone = {}; save(LS7, gone); },
+      create: function () { var id = 'u' + Date.now(); mine.unshift({ id: id, n: 'Neue Kette', k: [] }); save(LS1, mine); return id; },
+      edit: function (id, cb) {
+        trips = readTrips();
+        ctx = { i: 0, mode: 'add', side: 'end', q: '', all: false, open: '', edit: id, conf: '', cb: cb };
+        opener = null; ov.hidden = false; top(); body();
+        $('#ks-x').focus();
+      }
+    };
+    return { text: text, kn: kn, vnOf: vnOf, setKette: setKette, api: api };
   })();
 
   /* ---- Strecke und Baureihen ---- */
@@ -2236,7 +2221,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       return { c: 'g', t: 'noch ' + tage(d) };
     }
     function stText(s) { return s.pill ? '<span class="k-pill">' + esc(s.t) + '</span>' : esc(s.t); }
-    var sS = { q: '', f: 'faellig', d: '', form: '', edit: false, neu: false, conf: false };
+    var sS = { q: '', f: 'faellig', d: '', form: '', edit: false, neu: false, conf: false, tab: 's', kd: '', kq: '', kconf: false };
     function monthGrid(ds) {
       var map = {};
       ds.forEach(function (s) { var p = s.split('-'); var key = p[0] + '-' + p[1]; (map[key] = map[key] || []).push(+p[2]); });
@@ -2268,19 +2253,54 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var body = $('#st-body'), T = fromTrips(brItems());
       if (sS.neu) return renderSN(body);
       if (sS.d) return renderSD(body, T);
+      if (sS.kd) return renderKD(body);
       $('#h-strecke').textContent = 'Strecke';
       $('#st-back-t').textContent = 'Start';
+      if (sS.tab === 'k') return renderK(body);
       var rows = sRows(T);
       var live = rows.filter(function (r) { return !r.dead; }), nd = rows.length - live.length;
       var due = live.filter(function (r) { return r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y'; }).length;
       var l = sFilter(rows);
       var chips = [['faellig', 'Fällig', due], ['alle', 'Alle', live.length]];
       if (nd) chips.push(['geloescht', 'Gelöscht', nd]);
-      body.innerHTML = '<div class="k-top"><input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
+      body.innerHTML = '<div class="k-top">' + tabsH() + '<input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
           return '<button type="button" class="k-chip" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
         }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
         '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button></div>';
+    }
+    function tabsH() {
+      return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten']].map(function (c) {
+        return '<button type="button" class="k-chip" data-stab="' + c[0] + '" aria-pressed="' + (sS.tab === c[0]) + '">' + c[1] + '</button>';
+      }).join('') + '</div>';
+    }
+    function kList() {
+      var q = sS.kq.trim().toLowerCase(), A = KET.api;
+      var l = A.list().filter(function (p) { return !q || (p.n + ' ' + p.ue + ' ' + p.k.map(kn).join(' ')).toLowerCase().indexOf(q) >= 0; });
+      l.sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
+      if (!l.length) return '<p class="k-empty">Keine Kette gefunden.</p>';
+      return l.map(function (p) {
+        return '<button type="button" class="k-it" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(A.title(p.id)) + '</b></div>' +
+          '<div class="tt">' + (p.k.length ? esc(KET.vnOf(p.k)) + ' · ' + p.k.length + (p.k.length === 1 ? ' Abschnitt' : ' Abschnitte') : 'noch keine Abschnitte') + (p.km ? ' · ' + esc(p.km) + ' km' : '') + '</div></button>';
+      }).join('');
+    }
+    function renderK(body) {
+      var A = KET.api;
+      body.innerHTML = '<div class="k-top">' + tabsH() + '<input class="in" id="kt-q" type="search" placeholder="Kette suchen" autocomplete="off" value="' + esc(sS.kq) + '"></div>' +
+        '<div class="k-list" id="kt-list">' + kList() + '</div>' +
+        '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-knew="1">+ Kette hinzufügen</button>' +
+        (A.goneCount() ? '<button type="button" class="btn2" data-krest="1">Gelöschte Ketten wiederherstellen</button>' : '') + '</div>';
+    }
+    function renderKD(body) {
+      var A = KET.api, p = A.get(sS.kd);
+      if (!p) { sS.kd = ''; return renderS(); }
+      $('#h-strecke').textContent = p.n;
+      $('#st-back-t').textContent = 'Ketten';
+      var fld = function (f, lb, v, mode) { return '<label class="lbl" for="kf-' + f + '">' + lb + '</label><input class="in" id="kf-' + f + '" data-kf="' + f + '" type="text"' + (mode ? ' inputmode="' + mode + '"' : '') + ' autocomplete="off" value="' + esc(v) + '">'; };
+      body.innerHTML = '<div class="k-card k-form">' + fld('n', 'Name', p.n) + fld('ue', 'über', p.ue) + fld('km', 'Kilometer', p.km, 'decimal') + '</div>' +
+        '<div class="k-card"><h3>Abschnitte</h3>' + (p.k.length ? '<ol class="vl" style="margin-top:2px">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(KET.text(k)) + '</li>'; }).join('') + '</ol>' : '<p class="vw-p">Noch keine Abschnitte.</p>') + '</div>' +
+        '<div class="k-act"><button type="button" class="btn2 main" data-kedit="1">Abschnitte bearbeiten</button>' +
+        '<button type="button" class="btn2' + (sS.kconf ? ' k-danger' : '') + '" data-kdel="1">' + (sS.kconf ? 'Wirklich löschen?' : 'Kette löschen') + '</button></div>';
     }
     function listS(l) {
       if (!l.length) return '<p class="k-empty">' + (sS.f === 'faellig' && !sS.q ? 'Keine Strecke fällig.' : 'Keine Strecke gefunden.') + '</p>';
@@ -2512,6 +2532,15 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     /* ---------- Ereignisse ---------- */
     $('#st-body').addEventListener('click', function (e) {
       var t = e.target, b;
+      if ((b = t.closest('[data-stab]'))) { sS.tab = b.dataset.stab; renderS(); return; }
+      if ((b = t.closest('[data-kd]'))) { sS.kd = b.dataset.kd; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-knew]')) { sS.kd = KET.api.create(); sS.kconf = false; renderS(); window.scrollTo(0, 0); var ni = $('#kf-n'); if (ni) { ni.focus(); ni.select(); } return; }
+      if (t.closest('[data-krest]')) { KET.api.restore(); renderS(); return; }
+      if (t.closest('[data-kedit]')) { KET.api.edit(sS.kd, function () { renderS(); }); return; }
+      if (t.closest('[data-kdel]')) {
+        if (!sS.kconf) { sS.kconf = true; renderS(); return; }
+        KET.api.del(sS.kd); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return;
+      }
       if ((b = t.closest('[data-sf]'))) { sS.f = b.dataset.sf; renderS(); return; }
       if ((b = t.closest('[data-sd]'))) { sS.d = b.dataset.sd; sS.form = ''; sS.edit = false; sS.conf = false; renderS(); window.scrollTo(0, 0); return; }
       if (t.closest('[data-snew]')) { sS.neu = true; sS.edit = false; renderS(); window.scrollTo(0, 0); return; }
@@ -2546,12 +2575,19 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         n.className = 'vb-n' + (c.trim() && !rlName(c) ? ' no' : '');
         return;
       }
+      if (e.target.id === 'kt-q') { sS.kq = e.target.value; $('#kt-list').innerHTML = kList(); return; }
       if (e.target.id !== 'st-q') return;
       sS.q = e.target.value;
       var l = sFilter(sRows(fromTrips(brItems())));
       $('#st-list').innerHTML = listS(l);
     });
+    $('#st-body').addEventListener('change', function (e) {
+      var f = e.target.dataset && e.target.dataset.kf; if (!f || !sS.kd) return;
+      var o = {}; o[f] = e.target.value; KET.api.set(sS.kd, o);
+      if (f === 'n') { var p = KET.api.get(sS.kd); if (!e.target.value.trim()) e.target.value = p.n; $('#h-strecke').textContent = p.n; }
+    });
     $('#st-back').addEventListener('click', function (e) {
+      if (sS.kd) { e.preventDefault(); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
       if (sS.d || sS.neu) { e.preventDefault(); sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); }
     });
     $('#br-back').addEventListener('click', function (e) {
@@ -2680,7 +2716,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       sp.textContent = c + ' fällig';
       a.appendChild(sp);
     }
-    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
