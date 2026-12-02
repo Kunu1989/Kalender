@@ -166,7 +166,7 @@ body {
 .rail { display: none; }
 @media (min-width: 700px) and (min-height: 480px) {
   body { padding-left: 124px; padding-right: 24px; }
-  .rail { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 16px; top: 16px; width: 88px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; padding: 10px 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 26px; z-index: 5; }
+  .rail { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 16px; top: 50%; transform: translateY(-50%); width: 88px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; padding: 10px 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 26px; z-index: 5; }
   .rail a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border-radius: 16px; color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 700; line-height: 1.1; -webkit-tap-highlight-color: transparent; }
   .rail a svg { width: 28px; height: 28px; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .rail a[aria-current="page"] { background: var(--rail-act); }
@@ -184,6 +184,21 @@ body {
   .k-ph { border: 1.5px dashed var(--line); border-radius: 16px; padding: 40px 20px; text-align: center; color: var(--muted); }
   .k-it.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
   #view-strecke .k-list { gap: 8px; }
+}
+@media (min-width: 1000px) and (min-height: 480px) {
+  body[data-v="fahrt"] .wrap { max-width: 1240px; }
+  #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
+    grid-template-areas: "head head" "datum fahrten" "schicht fahrten" "schicht bem" "weitere zul" "save save"; }
+  #view-fahrt[hidden] { display: none; }
+  #view-fahrt > .panel { margin: 0; }
+  #view-fahrt > .bar { grid-area: head; margin: 0; }
+  #view-fahrt > .panel[aria-label="Datum"] { grid-area: datum; }
+  #view-fahrt > .panel[aria-labelledby="h-schicht"] { grid-area: schicht; }
+  #view-fahrt > .panel[aria-labelledby="h-fahrten"] { grid-area: fahrten; }
+  #view-fahrt > .panel[aria-labelledby="h-bem"] { grid-area: bem; }
+  #view-fahrt > .panel[aria-label="Weitere Angaben"] { grid-area: weitere; }
+  #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
+  #view-fahrt > .savebar { grid-area: save; }
 }
 @media (min-width: 700px) and (min-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
