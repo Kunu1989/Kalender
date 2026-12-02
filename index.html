@@ -2371,13 +2371,6 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<div class="k-kv"><span>Kilometer gesamt</span><b>' + fkm(T.KB[b.id] || 0) + ' km</b></div></div>' +
         '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.u) + '</div>' +
         '<div class="k-card"><div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-btab="f" aria-pressed="' + (bS.tab !== 'v') + '">Fahrzeuge</button><button type="button" data-btab="v" aria-pressed="' + (bS.tab === 'v') + '">Verlauf</button></div><input class="in" id="fz-q" type="search" placeholder="Nummer suchen" autocomplete="off" value="' + esc(bS.fq) + '" aria-label="Fahrzeug suchen"><div class="' + (bS.tab === 'v' ? 'vl-l' : 'fz-g') + '" id="fz-list">' + listBody(b, items, T) + '</div></div>';
-      h += '<div class="k-act"><button type="button" class="btn2" data-bform="f">Fahrzeug von Hand nachtragen</button>';
-      if (bS.form === 'f') h += '<div class="k-card k-form"><label class="lbl" for="bf-n">Fahrzeugnummer</label><input class="in" id="bf-n" type="text" autocomplete="off" placeholder="z. B. 0812 004"><label class="lbl" for="bf-d">Datum (optional)</label><input class="in" id="bf-d" type="date"><p class="msg err" id="bf-err" hidden></p><button type="button" class="btn2 main" data-bfadd="1">Hinzufügen</button></div>';
-      h += '<button type="button" class="btn2" data-bform="x">Fahrt von Hand nachtragen</button>';
-      if (bS.form === 'x') h += '<div class="k-card k-form"><label class="lbl" for="bx-d">Datum der Fahrt</label><input class="in" id="bx-d" type="date" value="' + I(today()) + '"><button type="button" class="btn2 main" data-bxadd="1">Hinzufügen</button></div>';
-      h += '<button type="button" class="btn2" data-bform="e">Erworben-Datum ändern</button>';
-      if (bS.form === 'e') h += '<div class="k-card k-form"><label class="lbl" for="be-d">Erworben am</label><input class="in" id="be-d" type="date" value="' + esc(r.e || '') + '"><button type="button" class="btn2 main" data-besave="1">Speichern</button></div>';
-      h += '<button type="button" class="btn2' + (bS.conf ? ' k-danger' : '') + '" data-bdel="1">' + (bS.conf ? 'Wirklich entfernen?' : 'Baureihe entfernen') + '</button></div>';
       if (r.own.length) {
         h += '<div class="k-card"><h3>Von Hand nachgetragen</h3>' + r.own.slice().sort().reverse().map(function (d) {
           return '<div class="k-x"><span>' + fmt(d) + '</span><button type="button" data-bxdel="' + d + '" aria-label="Eintrag ' + fmt(d) + ' entfernen">' + XI + '</button></div>';
