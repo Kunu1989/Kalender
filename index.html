@@ -504,7 +504,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .kl button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .krow { display: flex; gap: 8px; flex-wrap: wrap; }
 .krow .btn2 { flex: 1 1 auto; min-height: 44px; font-size: 15px; }
-.krow .btn2.main { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
+.krow .btn2.main, .k-act .btn2.main, .k-card .btn2.main { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .knote { font-size: 13px; color: var(--muted); margin: 0; }
 .ks { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--font); }
 .ks[hidden] { display: none; }
@@ -1843,6 +1843,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 
   /* ---- Strecken-Kette ---- */
   var KD = {"s":{"Mitte 009":{"n":"Neu Isenburg - Frankfurt Niederrad","v":"Neu Isenburg","b":"Frankfurt Niederrad"},"Mitte 012/14":{"n":"Frankfurt Süd - Hbf Umleitung FFOR","v":"Frankfurt Süd","b":"Hbf Umleitung FFOR"},"Mitte 012/370":{"n":"Frankfurt Süd - Flughafen Fernbf","v":"Frankfurt Süd","b":"Flughafen Fernbf"},"Mitte 014/1":{"n":"Mainz Hbf - Frankfurt Hbf","v":"Mainz Hbf","b":"Frankfurt Hbf"},"Mitte 021/35":{"n":"Frankf Hbf - Aschaffenb Umleitung FDA","v":"Frankf Hbf","b":"Aschaffenb Umleitung FDA"},"Mitte 023/1":{"n":"Frankfurt(M) Hbf - Hanau via Offenbach","v":"Frankfurt(M) Hbf","b":"Hanau via Offenbach"},"Mitte 023/2":{"n":"Hanau - Fulda Hbf","v":"Hanau","b":"Fulda Hbf"},"Mitte 023/3":{"n":"Fulda Hbf - Bebra Pbf","v":"Fulda Hbf","b":"Bebra Pbf"},"Mitte 023/4":{"n":"Abzw. Blankenheim - Bebra - Göttingen","v":"Abzw. Blankenheim","b":"Göttingen"},"Mitte 025/1":{"n":"Frankfurt Süd - Ost - Hanau","v":"Frankfurt Süd","b":"Hanau"},"Mitte 025/2":{"n":"Hanau - Aschaffenburg","v":"Hanau","b":"Aschaffenburg"},"Mitte 025/3":{"n":"Aschaffenburg - Lohr","v":"Aschaffenburg","b":"Lohr"},"Mitte 025/4":{"n":"Lohr - Gemünden (Main)","v":"Lohr","b":"Gemünden (Main)"},"Mitte 025/5":{"n":"Gemünden (Main) - Würzburg Hbf","v":"Gemünden (Main)","b":"Würzburg Hbf"},"Mitte 032":{"n":"Flieden - Gemünden (Main)","v":"Flieden","b":"Gemünden (Main)"},"Mitte 033":{"n":"Schlüchtern - Elm","v":"Schlüchtern","b":"Elm"},"Mitte 300/1":{"n":"SFS Würzburg Hbf - Rohrbach","v":"SFS Würzburg Hbf","b":"Rohrbach"},"Mitte 300/2":{"n":"SFS Rohrbach - Fulda","v":"SFS Rohrbach","b":"Fulda"},"Mitte 300/3":{"n":"SFS Fulda Hbf - Kassel Wilhelmshöhe","v":"SFS Fulda Hbf","b":"Kassel Wilhelmshöhe"},"Mitte 3201":{"n":"Abzw. Rieneck - Langenprozelten","v":"Abzw. Rieneck","b":"Langenprozelten"},"Mitte 360":{"n":"Überleitung ABS-SFS Burgsinn","v":"Überleitung ABS-SFS Burgsinn","b":""},"Mitte 361":{"n":"Nantenbacher Kurve","v":"Nantenbacher Kurve","b":""},"Nord 300/1":{"n":"SFS Kassel Wilhelmshöhe - Göttingen","v":"SFS Kassel Wilhelmshöhe","b":"Göttingen"},"Nord 300/2":{"n":"SFS Göttingen - Hannover Hbf","v":"SFS Göttingen","b":"Hannover Hbf"},"Ost 400/1":{"n":"Lutherstadt Wittenbg. - Berlin Hbf","v":"Lutherstadt Wittenbg.","b":"Berlin Hbf"},"Ost 400/2":{"n":"Berlin Hbf tief - Bln Gesundbrunnen","v":"Berlin Hbf tief","b":"Bln Gesundbrunnen"},"Ost 400/3":{"n":"Bln Gesundbrunnen - Blankenburg","v":"Bln Gesundbrunnen","b":"Blankenburg"},"Süd 001/4":{"n":"Augsburg - München (MALS)","v":"Augsburg","b":"München (MALS)"},"Süd 005/1":{"n":"Nürnberg - Regensburg","v":"Nürnberg","b":"Regensburg"},"Süd 005/2":{"n":"Regensburg - Plattling","v":"Regensburg","b":"Plattling"},"Süd 005/3":{"n":"Plattling - Passau","v":"Plattling","b":"Passau"},"Süd 015/1":{"n":"Nürnberg - Ansbach","v":"Nürnberg","b":"Ansbach"},"Süd 015/2":{"n":"Ansbach - Crailsheim","v":"Ansbach","b":"Crailsheim"},"Süd 015/3":{"n":"Crailsheim - Aalen - Stuttgart","v":"Crailsheim","b":"Stuttgart"},"Süd 018":{"n":"Nürnberg-Rbf - Nürnberg-Eibach","v":"Nürnberg-Rbf","b":"Nürnberg-Eibach"},"Süd 018/1":{"n":"Nürnberg - Treuchtlingen","v":"Nürnberg","b":"Treuchtlingen"},"Süd 018/2":{"n":"Treuchtlingen - Augsburg Hbf","v":"Treuchtlingen","b":"Augsburg Hbf"},"Süd 023":{"n":"Nürnberg-Dutzendteich - Nürnberg-Rbf","v":"Nürnberg-Dutzendteich","b":"Nürnberg-Rbf"},"Süd 024":{"n":"Nürnberg Hbf - Würzburg Hbf","v":"Nürnberg Hbf","b":"Würzburg Hbf"},"Süd 035/1":{"n":"München Hbf - Ingolstadt Nord","v":"München Hbf","b":"Ingolstadt Nord"},"Süd 035/2":{"n":"Ingolstadt Nord - Treuchtlingen(Altmühltal)","v":"Ingolstadt Nord","b":"Treuchtlingen(Altmühltal)"},"Süd 035/3":{"n":"Treuchtlingen - Ansbach","v":"Treuchtlingen","b":"Ansbach"},"Süd 035/4":{"n":"Ansbach - Würzburg","v":"Ansbach","b":"Würzburg"},"Süd 037":{"n":"Abzw. Kanal - Mü.-Pasing","v":"Abzw. Kanal","b":"Mü.-Pasing"},"Süd 044":{"n":"Ingolstadt Hbf - Reg.-Prüfening Umleitung","v":"Ingolstadt Hbf","b":"Reg.-Prüfening Umleitung"},"Süd 048/1":{"n":"Nürnberg - Bamberg","v":"Nürnberg","b":"Bamberg"},"Süd 048/2":{"n":"Bamberg - Lichtenfels","v":"Bamberg","b":"Lichtenfels"},"Süd 048/3":{"n":"Lichtenfels - Probstzella","v":"Lichtenfels","b":"Probstzella"},"Süd 050/1":{"n":"München Hbf - München Ost Pbf","v":"München Hbf","b":"München Ost Pbf"},"Süd 051":{"n":"München Süd - München Laim","v":"München Süd","b":"München Laim"},"Süd 061":{"n":"Crailsheim - Stuttgart Hbf via TB","v":"Crailsheim","b":"Stuttgart Hbf via TB"},"Süd 063":{"n":"München Hbf - Pasing","v":"München Hbf","b":"Pasing"},"Süd 107":{"n":"München Hbf - Laim Rbf","v":"München Hbf","b":"Laim Rbf"},"Süd 108":{"n":"München Laim - München Allach","v":"München Laim","b":"München Allach"},"Süd 350":{"n":"SFS Ingolstadt Nord - Abzw. Reichswald","v":"SFS Ingolstadt Nord","b":"Abzw. Reichswald"},"Süd 500":{"n":"Unterleiterbach - Erfurt","v":"Unterleiterbach","b":"Erfurt"},"Süd 501":{"n":"SFS VDE 8 via Coburg","v":"SFS VDE 8 via Coburg","b":""},"Südost 200/1":{"n":"Halle(S) - Gröbers","v":"Halle(S)","b":"Gröbers"},"Südost 200/2":{"n":"Gröbers - Lpz. Mockau","v":"Gröbers","b":"Lpz. Mockau"},"Südost 200/300":{"n":"Lp. Wiederitzsch - Lp. Nord - Leipzig Hbf","v":"Lp. Wiederitzsch","b":"Leipzig Hbf"},"Südost 300/1":{"n":"Leipzig Hbf - Bitterfeld","v":"Leipzig Hbf","b":"Bitterfeld"},"Südost 340":{"n":"Halle - Delitzsch","v":"Halle","b":"Delitzsch"},"Südost 400/1":{"n":"Lutherstadt Wittenberg - Halle(S) Hbf","v":"Lutherstadt Wittenberg","b":"Halle(S) Hbf"},"Südost 400/2":{"n":"Halle(S) - Großkorbetha","v":"Halle(S)","b":"Großkorbetha"},"Südost 400/3":{"n":"Großkorbetha - Abzw Saaleck","v":"Großkorbetha","b":"Abzw Saaleck"},"Südost 400/4":{"n":"Abzw Saaleck - Erfurt Hbf","v":"Abzw Saaleck","b":"Erfurt Hbf"},"Südost 400/5":{"n":"Erfurt Hbf - Abzw Blankenheim","v":"Erfurt Hbf","b":"Abzw Blankenheim"},"Südost 404":{"n":"Halle(S) - Abzw Hohenthurm via Gbf","v":"Halle(S)","b":"Abzw Hohenthurm via Gbf"},"Südost 404#2":{"n":"Halle(S) Ammendorf- Abzw Hohenthurm","v":"Halle(S) Ammendorf- Abzw Hohenthurm","b":""},"Südost 405/210":{"n":"Halle Ammendorf - Diskau","v":"Halle Ammendorf","b":"Diskau"},"Südost 408":{"n":"Abzw Planena - Halle(S) Ammendorf","v":"Abzw Planena","b":"Halle(S) Ammendorf"},"Südost 410/610":{"n":"Großkorbetha - Leipzig Hbf","v":"Großkorbetha","b":"Leipzig Hbf"},"Südost 419":{"n":"Bogendreieck Großheringen","v":"Bogendreieck Großheringen","b":""},"Südost 500":{"n":"Erfurt - Leipzig","v":"Erfurt","b":"Leipzig"},"Südost 600":{"n":"Probstzella - Abzw. Saaleck Saalebahn","v":"Probstzella","b":"Abzw. Saaleck Saalebahn"}},"p":[{"k":["Süd 005/1","Süd 005/2","Süd 005/3"],"n":"Nürnberg – Passau"},{"k":["Süd 015/1","Süd 015/2","Süd 015/3"],"n":"Nürnberg – Stuttgart"},{"k":["Süd 015/1","Süd 015/2","Süd 061"],"n":"Nürnberg – Stuttgart Hbf via TB"},{"k":["Süd 018/1","Süd 018/2","Süd 001/4"],"n":"Nürnberg – München (MALS)"},{"k":["Süd 018/1","Süd 035/2","Süd 035/1","Süd 108"],"n":"Nürnberg – München Allach"},{"k":["Süd 023","Süd 018","Süd 018/1"],"n":"Nürnberg-Dutzendteich – Treuchtlingen"},{"k":["Süd 024","Mitte 300/1","Mitte 300/2","Mitte 300/3","Nord 300/1","Nord 300/2"],"n":"Nürnberg Hbf – Hannover Hbf"},{"k":["Süd 024","Mitte 300/1","Mitte 361","Mitte 025/4","Mitte 025/3","Mitte 025/2","Mitte 023/1","Mitte 012/370"],"n":"Nürnberg Hbf – Flughafen Fernbf"},{"k":["Süd 024","Mitte 300/1","Mitte 361","Mitte 025/4","Mitte 025/3","Mitte 025/2","Mitte 025/1","Mitte 012/370"],"n":"Nürnberg Hbf – Flughafen Fernbf"},{"k":["Süd 024","Mitte 300/1","Mitte 300/2","Mitte 023/3","Südost 400/5","Südost 500","Südost 408","Südost 400/2","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg Hbf – Blankenburg"},{"k":["Süd 024","Mitte 300/1","Mitte 300/2","Mitte 360","Mitte 032","Mitte 033","Mitte 023/2","Mitte 023/1"],"n":"Nürnberg Hbf – Hanau via Offenbach"},{"k":["Süd 024","Mitte 300/1","Mitte 300/2","Mitte 360","Mitte 032","Mitte 033","Mitte 023/2","Mitte 025/1","Mitte 023/1"],"n":"Nürnberg Hbf – Hanau via Offenbach"},{"k":["Süd 024","Mitte 025/5","Mitte 032","Mitte 023/2","Mitte 023/3","Südost 400/5","Südost 500","Südost 408","Südost 400/2","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg Hbf – Blankenburg"},{"k":["Süd 024","Mitte 025/5","Mitte 025/4","Mitte 025/3","Mitte 025/2","Mitte 023/1","Mitte 012/370"],"n":"Nürnberg Hbf – Flughafen Fernbf"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Südost 500","Südost 408","Südost 400/2","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg – Blankenburg"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Südost 500","Südost 408","Südost 400/2","Südost 340","Südost 300/1","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg – Blankenburg"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Südost 500","Südost 200/2","Südost 200/300"],"n":"Nürnberg – Leipzig Hbf"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Süd 501","Südost 500","Südost 408","Südost 400/2","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg – Blankenburg"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Süd 501","Südost 500","Südost 200/2","Südost 200/300"],"n":"Nürnberg – Leipzig Hbf"},{"k":["Süd 048/1","Süd 048/2","Süd 500","Südost 400/4","Südost 400/3","Südost 400/2","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Nürnberg – Blankenburg"},{"k":["Süd 048/1","Süd 048/2","Süd 048/3","Südost 600","Südost 400/3","Südost 400/2","Südost 405/210","Südost 200/1","Südost 200/2"],"n":"Nürnberg – Lpz. Mockau"},{"k":["Süd 048/1","Süd 048/2","Süd 048/3","Südost 600","Südost 400/3","Südost 400/2","Südost 405/210","Südost 200/1","Südost 500"],"n":"Nürnberg – Leipzig"},{"k":["Süd 048/1","Süd 048/2","Süd 048/3","Südost 600","Südost 400/3","Südost 410/610"],"n":"Nürnberg – Leipzig Hbf"},{"k":["Süd 048/1","Süd 048/2","Süd 048/3","Südost 600","Südost 419","Südost 400/4"],"n":"Nürnberg – Erfurt Hbf"},{"k":["Süd 350","Süd 035/1","Süd 108"],"n":"SFS Ingolstadt Nord – München Allach"},{"k":["Süd 350","Süd 044","Süd 005/2","Süd 005/3"],"n":"SFS Ingolstadt Nord – Passau"},{"k":["Mitte 023/1","Mitte 023/2","Mitte 023/3","Südost 400/5","Südost 500"],"n":"Frankfurt(M) Hbf – Leipzig"},{"k":["Mitte 023/1","Mitte 023/2","Mitte 023/3","Mitte 300/3"],"n":"Frankfurt(M) Hbf – Kassel Wilhelmshöhe"},{"k":["Mitte 023/1","Mitte 023/2","Mitte 300/3"],"n":"Frankfurt(M) Hbf – Kassel Wilhelmshöhe"},{"k":["Mitte 023/1","Mitte 025/1","Mitte 023/2","Mitte 023/3","Südost 400/5","Südost 500"],"n":"Frankfurt(M) Hbf – Leipzig"},{"k":["Mitte 023/1","Mitte 025/1","Mitte 023/2","Mitte 300/3"],"n":"Frankfurt(M) Hbf – Kassel Wilhelmshöhe"},{"k":["Mitte 023/1","Mitte 025/2","Mitte 025/3","Mitte 025/4","Mitte 3201","Mitte 032","Mitte 360","Mitte 300/2","Mitte 023/3","Südost 400/5","Südost 500"],"n":"Frankfurt(M) Hbf – Leipzig"},{"k":["Südost 300/1","Südost 400/1","Ost 400/1","Ost 400/2","Ost 400/3"],"n":"Leipzig Hbf – Blankenburg"},{"k":["Süd 001/4","Süd 018/2","Süd 035/3","Süd 035/4"],"n":"Augsburg – Würzburg"},{"k":["Süd 035/1","Süd 035/2","Süd 035/3","Süd 035/4","Mitte 025/5","Mitte 025/4","Mitte 025/3","Mitte 025/2","Mitte 023/1"],"n":"München Hbf – Hanau via Offenbach"}],"adj":{"Mitte 012/14":{"Mitte 012/370":"Frankfurt Süd","Mitte 014/1":"Frankfurt (Main) Hbf","Mitte 021/35":"Frankfurt (Main) Hbf","Mitte 023/1":"Frankfurt (Main) Hbf","Mitte 025/1":"Frankfurt Süd"},"Mitte 012/370":{"Mitte 012/14":"Frankfurt Süd","Mitte 025/1":"Frankfurt Süd"},"Mitte 014/1":{"Mitte 012/14":"Frankfurt (Main) Hbf","Mitte 021/35":"Frankfurt (Main) Hbf","Mitte 023/1":"Frankfurt (Main) Hbf"},"Mitte 021/35":{"Mitte 012/14":"Frankfurt (Main) Hbf","Mitte 014/1":"Frankfurt (Main) Hbf","Mitte 023/1":"Frankfurt (Main) Hbf","Mitte 025/2":"Aschaffenburg","Mitte 025/3":"Aschaffenburg"},"Mitte 023/1":{"Mitte 012/14":"Frankfurt (Main) Hbf","Mitte 014/1":"Frankfurt (Main) Hbf","Mitte 021/35":"Frankfurt (Main) Hbf","Mitte 023/2":"Hanau Hbf","Mitte 025/1":"Hanau Hbf","Mitte 025/2":"Hanau Hbf"},"Mitte 023/2":{"Mitte 023/1":"Hanau Hbf","Mitte 023/3":"Fulda","Mitte 025/1":"Hanau Hbf","Mitte 025/2":"Hanau Hbf","Mitte 032":"Flieden","Mitte 033":"Elm","Mitte 300/2":"Fulda","Mitte 300/3":"Fulda"},"Mitte 023/3":{"Mitte 023/2":"Fulda","Mitte 023/4":"Bebra","Mitte 300/2":"Fulda","Mitte 300/3":"Fulda"},"Mitte 023/4":{"Mitte 023/3":"Bebra","Nord 300/1":"Göttingen","Nord 300/2":"Göttingen","Südost 400/5":"Abzw Blankenheim"},"Mitte 025/1":{"Mitte 012/14":"Frankfurt Süd","Mitte 012/370":"Frankfurt Süd","Mitte 023/1":"Hanau Hbf","Mitte 023/2":"Hanau Hbf","Mitte 025/2":"Hanau Hbf"},"Mitte 025/2":{"Mitte 021/35":"Aschaffenburg","Mitte 023/1":"Hanau Hbf","Mitte 023/2":"Hanau Hbf","Mitte 025/1":"Hanau Hbf","Mitte 025/3":"Aschaffenburg"},"Mitte 025/3":{"Mitte 021/35":"Aschaffenburg","Mitte 025/2":"Aschaffenburg","Mitte 025/4":"Lohr","Mitte 361":"Lohr"},"Mitte 025/4":{"Mitte 025/3":"Lohr","Mitte 025/5":"Gemünden (Main)","Mitte 032":"Gemünden (Main)","Mitte 3201":"Langenprozelten","Mitte 361":"Lohr"},"Mitte 025/5":{"Mitte 025/4":"Gemünden (Main)","Mitte 032":"Gemünden (Main)","Mitte 300/1":"Würzburg Hbf","Süd 024":"Würzburg Hbf","Süd 035/4":"Würzburg Hbf"},"Mitte 032":{"Mitte 023/2":"Flieden","Mitte 025/4":"Gemünden (Main)","Mitte 025/5":"Gemünden (Main)","Mitte 3201":"Abzw Rieneck","Mitte 360":"Burgsinn"},"Mitte 033":{"Mitte 023/2":"Elm"},"Mitte 300/1":{"Mitte 025/5":"Würzburg Hbf","Mitte 300/2":"Rohrbach","Mitte 361":"Rohrbach","Süd 024":"Würzburg Hbf","Süd 035/4":"Würzburg Hbf"},"Mitte 300/2":{"Mitte 023/2":"Fulda","Mitte 023/3":"Fulda","Mitte 300/1":"Rohrbach","Mitte 300/3":"Fulda","Mitte 360":"Burgsinn (SFS)","Mitte 361":"Rohrbach"},"Mitte 300/3":{"Mitte 023/2":"Fulda","Mitte 023/3":"Fulda","Mitte 300/2":"Fulda","Nord 300/1":"Kassel-Wilhelmshöhe"},"Mitte 3201":{"Mitte 025/4":"Langenprozelten","Mitte 032":"Abzw Rieneck"},"Mitte 360":{"Mitte 032":"Burgsinn","Mitte 300/2":"Burgsinn (SFS)"},"Mitte 361":{"Mitte 025/3":"Lohr","Mitte 025/4":"Lohr","Mitte 300/1":"Rohrbach","Mitte 300/2":"Rohrbach"},"Nord 300/1":{"Mitte 023/4":"Göttingen","Mitte 300/3":"Kassel-Wilhelmshöhe","Nord 300/2":"Göttingen"},"Nord 300/2":{"Mitte 023/4":"Göttingen","Nord 300/1":"Göttingen"},"Ost 400/1":{"Südost 400/1":"Lutherstadt Wittenberg"},"Ost 400/2":{"Ost 400/3":"Berlin Gesundbrunnen"},"Ost 400/3":{"Ost 400/2":"Berlin Gesundbrunnen"},"Süd 001/4":{"Süd 018/2":"Augsburg Hbf","Süd 037":"München-Pasing","Süd 063":"München-Pasing"},"Süd 005/1":{"Süd 005/2":"Regensburg Hbf","Süd 015/1":"Nürnberg Hbf","Süd 018/1":"Nürnberg Hbf","Süd 023":"Nürnberg-Dutzendteich","Süd 024":"Nürnberg Hbf","Süd 044":"Regensburg-Prüfening","Süd 048/1":"Nürnberg Hbf","Süd 350":"Abzw Reichswald"},"Süd 005/2":{"Süd 005/1":"Regensburg Hbf","Süd 005/3":"Plattling"},"Süd 005/3":{"Süd 005/2":"Plattling"},"Süd 015/1":{"Süd 005/1":"Nürnberg Hbf","Süd 015/2":"Ansbach","Süd 018/1":"Nürnberg Hbf","Süd 024":"Nürnberg Hbf","Süd 035/3":"Ansbach","Süd 035/4":"Ansbach","Süd 048/1":"Nürnberg Hbf"},"Süd 015/2":{"Süd 015/1":"Ansbach","Süd 015/3":"Crailsheim","Süd 035/3":"Ansbach","Süd 035/4":"Ansbach","Süd 061":"Crailsheim"},"Süd 015/3":{"Süd 015/2":"Crailsheim","Süd 061":"Crailsheim"},"Süd 018":{"Süd 018/1":"Nürnberg-Eibach","Süd 023":"Nürnberg Rbf"},"Süd 018/1":{"Süd 005/1":"Nürnberg Hbf","Süd 015/1":"Nürnberg Hbf","Süd 018":"Nürnberg-Eibach","Süd 018/2":"Treuchtlingen","Süd 024":"Nürnberg Hbf","Süd 035/2":"Treuchtlingen","Süd 035/3":"Treuchtlingen","Süd 048/1":"Nürnberg Hbf"},"Süd 018/2":{"Süd 001/4":"Augsburg Hbf","Süd 018/1":"Treuchtlingen","Süd 035/2":"Treuchtlingen","Süd 035/3":"Treuchtlingen"},"Süd 023":{"Süd 005/1":"Nürnberg-Dutzendteich","Süd 018":"Nürnberg Rbf"},"Süd 024":{"Mitte 025/5":"Würzburg Hbf","Mitte 300/1":"Würzburg Hbf","Süd 005/1":"Nürnberg Hbf","Süd 015/1":"Nürnberg Hbf","Süd 018/1":"Nürnberg Hbf","Süd 035/4":"Würzburg Hbf","Süd 048/1":"Fürth (Bay) Hbf"},"Süd 035/1":{"Süd 035/2":"Ingolstadt Nord","Süd 037":"Abzw München-Kanal","Süd 050/1":"München Hbf","Süd 063":"München Hbf","Süd 107":"München Hbf","Süd 108":"München-Obermenzing","Süd 350":"Ingolstadt Nord"},"Süd 035/2":{"Süd 018/1":"Treuchtlingen","Süd 018/2":"Treuchtlingen","Süd 035/1":"Ingolstadt Nord","Süd 035/3":"Treuchtlingen","Süd 350":"Ingolstadt Nord"},"Süd 035/3":{"Süd 015/1":"Ansbach","Süd 015/2":"Ansbach","Süd 018/1":"Treuchtlingen","Süd 018/2":"Treuchtlingen","Süd 035/2":"Treuchtlingen","Süd 035/4":"Ansbach"},"Süd 035/4":{"Mitte 025/5":"Würzburg Hbf","Mitte 300/1":"Würzburg Hbf","Süd 015/1":"Ansbach","Süd 015/2":"Ansbach","Süd 024":"Würzburg Hbf","Süd 035/3":"Ansbach"},"Süd 037":{"Süd 001/4":"München-Pasing","Süd 035/1":"Abzw München-Kanal","Süd 063":"München-Pasing"},"Süd 044":{"Süd 005/1":"Regensburg-Prüfening"},"Süd 048/1":{"Süd 005/1":"Nürnberg Hbf","Süd 015/1":"Nürnberg Hbf","Süd 018/1":"Nürnberg Hbf","Süd 024":"Fürth (Bay) Hbf","Süd 048/2":"Bamberg"},"Süd 048/2":{"Süd 048/1":"Bamberg","Süd 048/3":"Lichtenfels","Süd 500":"Unterleiterbach"},"Süd 048/3":{"Süd 048/2":"Lichtenfels","Südost 600":"Probstzella"},"Süd 050/1":{"Süd 035/1":"München Hbf","Süd 051":"München Süd","Süd 063":"München Hbf","Süd 107":"München Hbf"},"Süd 051":{"Süd 050/1":"München Süd","Süd 107":"München Laim Rbf","Süd 108":"München Laim Rbf"},"Süd 061":{"Süd 015/2":"Crailsheim","Süd 015/3":"Crailsheim"},"Süd 063":{"Süd 001/4":"München-Pasing","Süd 035/1":"München Hbf","Süd 037":"München-Pasing","Süd 050/1":"München Hbf","Süd 107":"München Hbf"},"Süd 107":{"Süd 035/1":"München Hbf","Süd 050/1":"München Hbf","Süd 051":"München Laim Rbf","Süd 063":"München Hbf","Süd 108":"München Laim Rbf"},"Süd 108":{"Süd 035/1":"München-Obermenzing","Süd 051":"München Laim Rbf","Süd 107":"München Laim Rbf"},"Süd 350":{"Süd 005/1":"Abzw Reichswald","Süd 035/1":"Ingolstadt Nord","Süd 035/2":"Ingolstadt Nord"},"Süd 500":{"Süd 048/2":"Unterleiterbach","Süd 501":"Abzw Weißenbrunn","Südost 400/4":"Erfurt Hbf","Südost 400/5":"Erfurt Hbf","Südost 419":"Erfurt Hbf","Südost 500":"Erfurt Hbf"},"Süd 501":{"Süd 500":"Abzw Weißenbrunn"},"Südost 200/1":{"Südost 200/2":"Gröbers","Südost 340":"Halle (Saale) Hbf","Südost 400/1":"Halle (Saale) Hbf","Südost 400/2":"Halle (Saale) Hbf","Südost 404":"Halle (Saale) Hbf"},"Südost 200/2":{"Südost 200/1":"Gröbers"},"Südost 200/300":{"Südost 300/1":"Leipzig Hbf","Südost 410/610":"Leipzig Hbf","Südost 500":"Leipzig Hbf"},"Südost 300/1":{"Südost 200/300":"Leipzig Hbf","Südost 400/1":"Bitterfeld","Südost 410/610":"Leipzig Hbf","Südost 500":"Leipzig Hbf"},"Südost 340":{"Südost 200/1":"Halle (Saale) Hbf","Südost 400/1":"Halle (Saale) Hbf","Südost 400/2":"Halle (Saale) Hbf","Südost 404":"Halle (Saale) Hbf"},"Südost 400/1":{"Ost 400/1":"Lutherstadt Wittenberg","Südost 200/1":"Halle (Saale) Hbf","Südost 300/1":"Bitterfeld","Südost 340":"Halle (Saale) Hbf","Südost 400/2":"Halle (Saale) Hbf","Südost 404":"Halle (Saale) Hbf"},"Südost 400/2":{"Südost 200/1":"Halle (Saale) Hbf","Südost 340":"Halle (Saale) Hbf","Südost 400/1":"Halle (Saale) Hbf","Südost 400/3":"Großkorbetha","Südost 404":"Halle (Saale) Hbf","Südost 410/610":"Großkorbetha"},"Südost 400/3":{"Südost 400/2":"Großkorbetha","Südost 400/4":"Abzw Saaleck","Südost 410/610":"Großkorbetha","Südost 600":"Abzw Saaleck"},"Südost 400/4":{"Süd 500":"Erfurt Hbf","Südost 400/3":"Abzw Saaleck","Südost 400/5":"Erfurt Hbf","Südost 419":"Erfurt Hbf","Südost 500":"Erfurt Hbf","Südost 600":"Abzw Saaleck"},"Südost 400/5":{"Mitte 023/4":"Abzw Blankenheim","Süd 500":"Erfurt Hbf","Südost 400/4":"Erfurt Hbf","Südost 419":"Erfurt Hbf","Südost 500":"Erfurt Hbf"},"Südost 404":{"Südost 200/1":"Halle (Saale) Hbf","Südost 340":"Halle (Saale) Hbf","Südost 400/1":"Halle (Saale) Hbf","Südost 400/2":"Halle (Saale) Hbf","Südost 404#2":"Abzw Hohenthurm"},"Südost 404#2":{"Südost 404":"Abzw Hohenthurm","Südost 405/210":"Halle Ammendorf","Südost 408":"Halle Ammendorf"},"Südost 405/210":{"Südost 404#2":"Halle Ammendorf","Südost 408":"Halle Ammendorf"},"Südost 408":{"Südost 404#2":"Halle Ammendorf","Südost 405/210":"Halle Ammendorf"},"Südost 410/610":{"Südost 200/300":"Leipzig Hbf","Südost 300/1":"Leipzig Hbf","Südost 400/2":"Großkorbetha","Südost 400/3":"Großkorbetha","Südost 500":"Leipzig Hbf"},"Südost 419":{"Süd 500":"Erfurt Hbf","Südost 400/4":"Erfurt Hbf","Südost 400/5":"Erfurt Hbf","Südost 500":"Erfurt Hbf","Südost 600":"Großheringen"},"Südost 500":{"Süd 500":"Erfurt Hbf","Südost 200/300":"Leipzig Hbf","Südost 300/1":"Leipzig Hbf","Südost 400/4":"Erfurt Hbf","Südost 400/5":"Erfurt Hbf","Südost 410/610":"Leipzig Hbf","Südost 419":"Erfurt Hbf"},"Südost 600":{"Süd 048/3":"Probstzella","Südost 400/3":"Abzw Saaleck","Südost 400/4":"Abzw Saaleck","Südost 419":"Großheringen"}},"obs":{"Süd 005/1":["Süd 005/2"],"Süd 005/2":["Süd 005/1","Süd 005/3","Süd 044"],"Süd 005/3":["Süd 005/2"],"Süd 015/1":["Süd 015/2"],"Süd 015/2":["Süd 015/1","Süd 015/3","Süd 061"],"Süd 015/3":["Süd 015/2"],"Süd 061":["Süd 015/2"],"Süd 018/1":["Süd 018","Süd 018/2","Süd 035/2"],"Süd 018/2":["Süd 001/4","Süd 018/1","Süd 035/3"],"Süd 001/4":["Süd 018/2"],"Süd 035/2":["Süd 018/1","Süd 035/1","Süd 035/3"],"Süd 035/1":["Süd 035/2","Süd 108","Süd 350"],"Süd 108":["Süd 035/1"],"Süd 023":["Süd 018"],"Süd 018":["Süd 018/1","Süd 023"],"Süd 024":["Mitte 025/5","Mitte 300/1"],"Mitte 300/1":["Mitte 300/2","Mitte 361","Süd 024"],"Mitte 300/2":["Mitte 023/3","Mitte 300/1","Mitte 300/3","Mitte 360"],"Mitte 300/3":["Mitte 023/2","Mitte 023/3","Mitte 300/2","Nord 300/1"],"Nord 300/1":["Mitte 300/3","Nord 300/2"],"Nord 300/2":["Nord 300/1"],"Mitte 361":["Mitte 025/4","Mitte 300/1"],"Mitte 025/4":["Mitte 025/3","Mitte 025/5","Mitte 3201","Mitte 361"],"Mitte 025/3":["Mitte 025/2","Mitte 025/4"],"Mitte 025/2":["Mitte 023/1","Mitte 025/1","Mitte 025/3"],"Mitte 023/1":["Mitte 012/370","Mitte 023/2","Mitte 025/1","Mitte 025/2"],"Mitte 012/370":["Mitte 023/1","Mitte 025/1"],"Mitte 025/1":["Mitte 012/370","Mitte 023/1","Mitte 023/2","Mitte 025/2"],"Mitte 023/3":["Mitte 023/2","Mitte 300/2","Mitte 300/3","Südost 400/5"],"Südost 400/5":["Mitte 023/3","Südost 500"],"Südost 500":["Süd 500","Süd 501","Südost 200/1","Südost 200/2","Südost 400/5","Südost 408"],"Südost 408":["Südost 400/2","Südost 500"],"Südost 400/2":["Südost 340","Südost 400/1","Südost 400/3","Südost 405/210","Südost 408"],"Südost 400/1":["Ost 400/1","Südost 300/1","Südost 400/2"],"Ost 400/1":["Ost 400/2","Südost 400/1"],"Ost 400/2":["Ost 400/1","Ost 400/3"],"Ost 400/3":["Ost 400/2"],"Mitte 360":["Mitte 032","Mitte 300/2"],"Mitte 032":["Mitte 023/2","Mitte 025/5","Mitte 033","Mitte 3201","Mitte 360"],"Mitte 033":["Mitte 023/2","Mitte 032"],"Mitte 023/2":["Mitte 023/1","Mitte 023/3","Mitte 025/1","Mitte 032","Mitte 033","Mitte 300/3"],"Mitte 025/5":["Mitte 025/4","Mitte 032","Süd 024","Süd 035/4"],"Süd 048/1":["Süd 048/2"],"Süd 048/2":["Süd 048/1","Süd 048/3","Süd 500"],"Süd 500":["Süd 048/2","Süd 501","Südost 400/4","Südost 500"],"Südost 340":["Südost 300/1","Südost 400/2"],"Südost 300/1":["Südost 340","Südost 400/1"],"Südost 200/2":["Südost 200/1","Südost 200/300","Südost 500"],"Südost 200/300":["Südost 200/2"],"Süd 501":["Süd 500","Südost 500"],"Südost 400/4":["Süd 500","Südost 400/3","Südost 419"],"Südost 400/3":["Südost 400/2","Südost 400/4","Südost 410/610","Südost 600"],"Süd 048/3":["Süd 048/2","Südost 600"],"Südost 600":["Süd 048/3","Südost 400/3","Südost 419"],"Südost 405/210":["Südost 200/1","Südost 400/2"],"Südost 200/1":["Südost 200/2","Südost 405/210","Südost 500"],"Südost 410/610":["Südost 400/3"],"Südost 419":["Südost 400/4","Südost 600"],"Süd 350":["Süd 035/1","Süd 044"],"Süd 044":["Süd 005/2","Süd 350"],"Mitte 3201":["Mitte 025/4","Mitte 032"],"Süd 035/3":["Süd 018/2","Süd 035/2","Süd 035/4"],"Süd 035/4":["Mitte 025/5","Süd 035/3"]}};
+  KD.lb = {}; KD.dead = {};
   var KET = (function () {
     var S = KD.s, LS1 = 'fk-ketten-v1', LS2 = 'fk-uebergaenge-v1';
     function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
@@ -1853,11 +1854,15 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     var ctx = null, ov = $('#ks'), opener = null;
     var XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     var REG = ['Süd', 'Mitte', 'Südost', 'Ost', 'Nord'];
-    var ALL = Object.keys(S).sort(function (a, b) {
-      var ra = REG.indexOf(a.split(' ')[0]), rb = REG.indexOf(b.split(' ')[0]);
-      return ra !== rb ? ra - rb : (a < b ? -1 : a > b ? 1 : 0);
-    });
-    function kn(k) { return k.replace('#2', ' (2)'); }
+    var ALL = [];
+    function refreshAll() {
+      ALL = Object.keys(S).filter(function (k) { return !KD.dead[k]; }).sort(function (a, b) {
+        var ka = KD.lb[a] || a, kb = KD.lb[b] || b, ra = REG.indexOf(ka.split(' ')[0]), rb = REG.indexOf(kb.split(' ')[0]);
+        return ra !== rb ? ra - rb : (ka < kb ? -1 : ka > kb ? 1 : 0);
+      });
+    }
+    refreshAll();
+    function kn(k) { return KD.lb[k] || k.replace('#2', ' (2)'); }
     function text(k) { return S[k] ? S[k].n : ''; }
     function vnOf(arr) {
       var f = S[arr[0]], l = S[arr[arr.length - 1]];
@@ -1949,11 +1954,12 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
 
     function body() {
+      refreshAll();
       var h = '', q = ctx.q.trim().toLowerCase(), c = chain();
       if (ctx.mode === 'add') {
         if (!c.length) {
           var cnt = {};
-          KD.p.forEach(function (p) { [p.k[0], p.k[p.k.length - 1]].forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
+          KD.p.forEach(function (p) { [p.k[0], p.k[p.k.length - 1]].forEach(function (k) { if (!KD.dead[k]) cnt[k] = (cnt[k] || 0) + 1; }); });
           if (!q) {
             var top5 = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 8);
             h += '<p class="ks-h">Häufig als Anfang oder Ende</p>' + top5.map(function (k) { return item(k); }).join('');
@@ -1965,9 +1971,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           var L = ctx.side === 'end' ? c[c.length - 1] : c[0];
           var used = {}; c.forEach(function (k) { used[k] = 1; });
           var seen = {}, g1 = [], g2 = [];
-          (KD.obs[L] || []).concat(linked(L)).forEach(function (k) { if (!used[k] && !seen[k]) { seen[k] = 1; g1.push(k); } });
+          (KD.obs[L] || []).concat(linked(L)).forEach(function (k) { if (!used[k] && !seen[k] && !KD.dead[k]) { seen[k] = 1; g1.push(k); } });
           var ad = KD.adj[L] || {};
-          Object.keys(ad).forEach(function (k) { if (!used[k] && !seen[k]) { seen[k] = 1; g2.push(k); } });
+          Object.keys(ad).forEach(function (k) { if (!used[k] && !seen[k] && !KD.dead[k]) { seen[k] = 1; g2.push(k); } });
           var f1 = g1.filter(function (k) { return match(k, q); }), f2 = g2.filter(function (k) { return match(k, q); });
           h += '<p class="ks-h">Aus deinen Ketten nach ' + esc(kn(L)) + '</p>';
           h += f1.length ? f1.map(function (k) { return item(k); }).join('') : '<p class="empty">' + (g1.length ? 'Keine Treffer.' : 'Hier gibt es noch keine bekannte Fortsetzung.') + '</p>';
@@ -2122,7 +2128,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function diff(a, b) { return Math.round((a - b) / 864e5); }
     function tage(n) { return n + (n === 1 ? ' Tag' : ' Tage'); }
     function uniq(a) { var o = {}; return a.filter(function (x) { return o[x] ? false : (o[x] = 1); }).sort(); }
-    function kn(k) { return k.replace('#2', ' (2)'); }
+    function kn(k) { return KD.lb[k] || k.replace('#2', ' (2)'); }
 
     /* ---------- Fahrten aus den gespeicherten Schichten ---------- */
     function brItems() {
@@ -2230,7 +2236,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       return { c: 'g', t: 'noch ' + tage(d) };
     }
     function stText(s) { return s.pill ? '<span class="k-pill">' + esc(s.t) + '</span>' : esc(s.t); }
-    var sS = { q: '', f: 'faellig', d: '', form: '' };
+    var sS = { q: '', f: 'faellig', d: '', form: '', edit: false, neu: false, conf: false };
     function monthGrid(ds) {
       var map = {};
       ds.forEach(function (s) { var p = s.split('-'); var key = p[0] + '-' + p[1]; (map[key] = map[key] || []).push(+p[2]); });
@@ -2243,11 +2249,12 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       }
       return '<div class="k-grid">' + out + '</div>';
     }
-    function sRows(T) { return Object.keys(KD.s).map(function (k) { var r = sInfo(k, T); r.s = status(r.vb); return r; }); }
+    function sRows(T) { return Object.keys(KD.s).map(function (k) { var r = sInfo(k, T); r.s = status(r.vb); r.dead = !!KD.dead[k]; return r; }); }
     function sFilter(rows) {
       var q = sS.q.trim().toLowerCase(), pos = {};
       SEED.o.forEach(function (k, i) { pos[k] = i; });
       return rows.filter(function (r) {
+        if (sS.f === 'geloescht') { if (!r.dead) return false; } else if (r.dead) return false;
         if (sS.f === 'faellig' && !(r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y')) return false;
         return !q || (kn(r.k) + ' ' + KD.s[r.k].n).toLowerCase().indexOf(q) >= 0;
       }).sort(function (a, b) {
@@ -2259,53 +2266,71 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems());
+      if (sS.neu) return renderSN(body);
       if (sS.d) return renderSD(body, T);
       $('#h-strecke').textContent = 'Strecke';
       $('#st-back-t').textContent = 'Start';
       var rows = sRows(T);
-      var due = rows.filter(function (r) { return r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y'; }).length;
+      var live = rows.filter(function (r) { return !r.dead; }), nd = rows.length - live.length;
+      var due = live.filter(function (r) { return r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y'; }).length;
       var l = sFilter(rows);
-      var chips = [['faellig', 'Fällig', due], ['alle', 'Alle', rows.length]];
+      var chips = [['faellig', 'Fällig', due], ['alle', 'Alle', live.length]];
+      if (nd) chips.push(['geloescht', 'Gelöscht', nd]);
       body.innerHTML = '<div class="k-top"><input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
           return '<button type="button" class="k-chip" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
-        }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>';
+        }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
+        '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button></div>';
     }
     function listS(l) {
       if (!l.length) return '<p class="k-empty">' + (sS.f === 'faellig' && !sS.q ? 'Keine Strecke fällig.' : 'Keine Strecke gefunden.') + '</p>';
       return l.map(function (r) {
         return '<button type="button" class="k-it ' + r.s.c + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
-          '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' + vbHtml(r.k) +
+          (KD.s[r.k].n ? '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' : '') + vbHtml(r.k) +
           (r.last ? '<div class="tt">zuletzt befahren ' + fmt(r.last) + '</div>' : '') + '</button>';
       }).join('');
     }
+    function sField(id, label, val, ph, type) {
+      return '<label class="lbl" for="' + id + '">' + label + '</label><input class="in" id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '" autocomplete="off">';
+    }
+    function sFormCard(o, title) {
+      var vbh = '<div class="vb-f">' + [['v', 'Von'], ['b', 'Bis']].map(function (f) {
+        return '<div><label class="lbl" for="sv-' + f[0] + '">' + f[1] + '</label><input class="in" id="sv-' + f[0] + '" data-vbf="' + f[0] + '" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. FNIS" value="' + esc(o[f[0]]) + '"><div class="vb-n" id="sv-' + f[0] + '-n">' + vbName(o[f[0]]) + '</div></div>';
+      }).join('') + '</div>';
+      return '<div class="k-card k-form"><h3>' + title + '</h3>' + sField('se-lb', 'Bezeichnung', o.lb, 'z. B. Süd 024') + sField('se-n', 'Streckenname', o.n, 'z. B. Nürnberg Hbf - Würzburg Hbf') +
+        sField('se-z', 'Kundig bis (Zettel)', o.z, '', 'date') + vbh + '<p class="msg err" id="se-err" hidden></p></div>';
+    }
+    function sRead() {
+      var u = function (id) { return ($(id).value || '').trim(); };
+      return { lb: u('#se-lb'), n: u('#se-n'), z: $('#se-z').value || '', v: u('#sv-v').toUpperCase().replace(/\s+/g, ' '), b: u('#sv-b').toUpperCase().replace(/\s+/g, ' ') };
+    }
+    function renderSN(body) {
+      $('#h-strecke').textContent = 'Neue Strecke';
+      $('#st-back-t').textContent = 'Strecke';
+      body.innerHTML = sFormCard({ lb: '', n: '', z: '', v: '', b: '' }, 'Neue Strecke') +
+        '<div class="k-act"><button type="button" class="btn2 main" data-sesave="1">Speichern</button><button type="button" class="btn2" data-secancel="1">Abbrechen</button></div>';
+    }
     function renderSD(body, T) {
-      var r = sInfo(sS.d, T), s = status(r.vb);
+      var r = sInfo(sS.d, T), s = status(r.vb), dead = !!KD.dead[r.k], vb = vbOf(r.k), h = '';
       $('#h-strecke').textContent = kn(r.k);
       $('#st-back-t').textContent = 'Strecke';
-      var h = '<p class="k-sub">' + esc(KD.s[r.k].n) + '</p>' +
+      if (sS.edit && !dead) {
+        body.innerHTML = sFormCard({ lb: kn(r.k), n: KD.s[r.k].n, z: r.z || '', v: vb[0], b: vb[1] }, 'Strecke bearbeiten') +
+          '<div class="k-act"><button type="button" class="btn2 main" data-sesave="1">Speichern</button><button type="button" class="btn2" data-secancel="1">Abbrechen</button>' +
+          '<button type="button" class="btn2' + (sS.conf ? ' k-danger' : '') + '" data-sdel="1">' + (sS.conf ? 'Wirklich löschen?' : 'Strecke löschen') + '</button></div>' +
+          '<p class="vw-p" style="margin-bottom:12px">Eine gelöschte Strecke verschwindet aus Liste und Auswahl. Deine bisherigen Fahrten bleiben gespeichert, und du kannst sie unter „Gelöscht“ wiederherstellen.</p>';
+        return;
+      }
+      if (dead) h += '<div class="k-card"><p class="vw-p"><b>Diese Strecke ist gelöscht.</b> Deine bisherigen Fahrten darauf bleiben gespeichert.</p></div>';
+      h += (KD.s[r.k].n ? '<p class="k-sub">' + esc(KD.s[r.k].n) + '</p>' : '') +
         '<div class="k-card"><div class="k-kv"><span>Kundig bis</span><b class="k-big s ' + s.c + '">' + (r.vb ? fmt(I(r.vb)) : '–') + '</b></div>' +
         '<div class="s ' + s.c + '" style="font-weight:700;font-size:15px">' + stText(s) + '</div>' +
         '<div class="k-kv" style="margin-top:6px"><span>zuletzt befahren</span><b>' + fmt(r.last) + '</b></div>' +
         '<div class="k-kv"><span>Kundig bis (Zettel)</span><b>' + fmt(r.z) + '</b></div>' +
         '<div class="k-kv"><span>Befahrungen gesamt</span><b>' + r.ds.length + '</b></div></div>' +
-        '<div class="k-card"><h3>Von / Bis</h3><div class="vb-f">' +
-        [['v', 'Von'], ['b', 'Bis']].map(function (f, i) {
-          var c = vbOf(r.k)[i];
-          return '<div><label class="lbl" for="sv-' + f[0] + '">' + f[1] + '</label><input class="in" id="sv-' + f[0] + '" data-vbf="' + f[0] + '" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. FNIS" value="' + esc(c) + '"><div class="vb-n" id="sv-' + f[0] + '-n">' + vbName(c) + '</div></div>';
-        }).join('') + '</div></div>' +
+        '<div class="k-card"><h3>Von / Bis</h3>' + (vbHtml(r.k) || '<p class="vw-p">keine Angabe</p>') + '</div>' +
         '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.ds) + '</div>';
-      h += '<div class="k-act"><button type="button" class="btn2" data-sform="x">Befahrung von Hand nachtragen</button>';
-      if (sS.form === 'x') {
-        h += '<div class="k-card k-form"><label class="lbl" for="sx-d">Datum der Befahrung</label><input class="in" id="sx-d" type="date" value="' + I(today()) + '">' +
-          '<button type="button" class="btn2" style="background:var(--tile);border-color:var(--tile);color:var(--tile-fg)" data-sxadd="1">Hinzufügen</button></div>';
-      }
-      h += '<button type="button" class="btn2" data-sform="z">Zettel-Datum ändern</button>';
-      if (sS.form === 'z') {
-        h += '<div class="k-card k-form"><label class="lbl" for="sz-d">Kundig bis (Zettel)</label><input class="in" id="sz-d" type="date" value="' + esc(r.z || '') + '">' +
-          '<button type="button" class="btn2" style="background:var(--tile);border-color:var(--tile);color:var(--tile-fg)" data-szsave="1">Speichern</button></div>';
-      }
-      h += '</div>';
+      h += '<div class="k-act">' + (dead ? '<button type="button" class="btn2 main" data-srest="1">Wiederherstellen</button>' : '<button type="button" class="btn2" data-sedit="1">Bearbeiten</button>') + '</div>';
       if (r.own.length) {
         h += '<div class="k-card"><h3>Von Hand nachgetragen</h3>' + r.own.slice().sort().reverse().map(function (d) {
           return '<div class="k-x"><span>' + fmt(d) + '</span><button type="button" data-sxdel="' + d + '" aria-label="Eintrag ' + fmt(d) + ' entfernen">' + XI + '</button></div>';
@@ -2321,6 +2346,23 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function sOwn(k) { st[k] = st[k] || {}; return st[k]; }
     function sSave() { save(KS, st); }
+    var N0 = {}; Object.keys(KD.s).forEach(function (k) { N0[k] = { n: KD.s[k].n, v: KD.s[k].v, b: KD.s[k].b }; });
+    function applyS() {
+      KD.lb = {}; KD.dead = {};
+      Object.keys(st).forEach(function (k) {
+        var o = st[k]; if (!o) return;
+        if (o.add && !KD.s[k]) KD.s[k] = { n: '', v: '', b: '' };
+        var e = KD.s[k]; if (!e) return;
+        var n0 = N0[k] || { n: '', v: '', b: '' };
+        e.n = o.add ? (o.n || '') : (o.nn !== undefined ? o.nn : n0.n);
+        var sd = VB[k] || ['', ''];
+        e.v = o.v && o.v !== sd[0] ? (rlName(o.v) || o.v) : (n0.v || (o.add && o.v ? (rlName(o.v) || o.v) : ''));
+        e.b = o.b && o.b !== sd[1] ? (rlName(o.b) || o.b) : (n0.b || (o.add && o.b ? (rlName(o.b) || o.b) : ''));
+        if (o.lb) KD.lb[k] = o.lb;
+        if (o.del) KD.dead[k] = 1;
+      });
+    }
+    applyS();
 
     /* ---------- Baureihen ---------- */
     var bS = { d: '', sort: false, add: false, form: '', conf: false, fz: '', fq: '', tab: 'f', fall: '' };
@@ -2471,7 +2513,25 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     $('#st-body').addEventListener('click', function (e) {
       var t = e.target, b;
       if ((b = t.closest('[data-sf]'))) { sS.f = b.dataset.sf; renderS(); return; }
-      if ((b = t.closest('[data-sd]'))) { sS.d = b.dataset.sd; sS.form = ''; renderS(); window.scrollTo(0, 0); return; }
+      if ((b = t.closest('[data-sd]'))) { sS.d = b.dataset.sd; sS.form = ''; sS.edit = false; sS.conf = false; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-snew]')) { sS.neu = true; sS.edit = false; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-sedit]')) { sS.edit = true; sS.conf = false; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-secancel]')) { sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-srest]')) { delete sOwn(sS.d).del; applyS(); sSave(); sS.f = 'alle'; renderS(); return; }
+      if (t.closest('[data-sdel]')) {
+        if (!sS.conf) { sS.conf = true; renderS(); return; }
+        sOwn(sS.d).del = 1; applyS(); sSave(); sS.d = ''; sS.edit = false; sS.conf = false; renderS(); window.scrollTo(0, 0); return;
+      }
+      if (t.closest('[data-sesave]')) {
+        var f = sRead(), er = $('#se-err');
+        if (!f.lb) { er.textContent = 'Bitte eine Bezeichnung eintragen, zum Beispiel Süd 024.'; er.hidden = false; $('#se-lb').focus(); return; }
+        var o;
+        if (sS.neu) { var nk = 'N' + Date.now().toString(36); o = sOwn(nk); o.add = 1; o.n = f.n; sS.d = nk; sS.neu = false; sS.f = 'alle'; }
+        else { o = sOwn(sS.d); if (o.add) o.n = f.n; else o.nn = f.n; }
+        if (f.lb === sS.d.replace('#2', ' (2)')) delete o.lb; else o.lb = f.lb;
+        o.z = f.z; o.v = f.v; o.b = f.b;
+        applyS(); sSave(); sS.edit = false; sS.conf = false; renderS(); window.scrollTo(0, 0); return;
+      }
       if ((b = t.closest('[data-sform]'))) { sS.form = sS.form === b.dataset.sform ? '' : b.dataset.sform; renderS(); var i = $(sS.form === 'x' ? '#sx-d' : '#sz-d'); if (i) i.focus({ preventScroll: true }); return; }
       if (t.closest('[data-sxadd]')) { var v = $('#sx-d').value; if (v) { var o = sOwn(sS.d); o.x = uniq((o.x || []).concat(v)); sSave(); sS.form = ''; renderS(); } return; }
       if (t.closest('[data-szsave]')) { sOwn(sS.d).z = $('#sz-d').value || ''; sSave(); sS.form = ''; renderS(); return; }
@@ -2479,10 +2539,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     });
     $('#st-body').addEventListener('input', function (e) {
       var vf = e.target.dataset && e.target.dataset.vbf;
-      if (vf && sS.d) {
+      if (vf && (sS.d || sS.neu)) {
         var c = e.target.value.toUpperCase().replace(/\s+/g, ' ').trimStart();
         if (c !== e.target.value) e.target.value = c;
-        sOwn(sS.d)[vf] = c.trim(); sSave();
         var n = $('#sv-' + vf + '-n'); n.innerHTML = vbName(c);
         n.className = 'vb-n' + (c.trim() && !rlName(c) ? ' no' : '');
         return;
@@ -2493,7 +2552,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       $('#st-list').innerHTML = listS(l);
     });
     $('#st-back').addEventListener('click', function (e) {
-      if (sS.d) { e.preventDefault(); sS.d = ''; sS.form = ''; renderS(); window.scrollTo(0, 0); }
+      if (sS.d || sS.neu) { e.preventDefault(); sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); }
     });
     $('#br-back').addEventListener('click', function (e) {
       if (bS.d) { e.preventDefault(); bS.d = ''; bS.fz = ''; bS.tab = 'f'; bS.fall = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); }
@@ -2610,7 +2669,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     /* ---------- Erinnerung Start-Kachel ---------- */
     function badge() {
       var T = fromTrips(brItems()), t0 = today(), lim = addM(t0, 3), n = 0, ab = 0;
-      Object.keys(KD.s).forEach(function (k) {
+      Object.keys(KD.s).filter(function (k) { return !KD.dead[k]; }).forEach(function (k) {
         var r = sInfo(k, T);
         if (!r.vb) return;
         if (r.vb < t0) ab++; else if (r.vb <= lim) n++;
@@ -2621,7 +2680,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       sp.textContent = c + ' fällig';
       a.appendChild(sp);
     }
-    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.d = ''; sS.form = ''; renderS(); }, showB: function () { bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
