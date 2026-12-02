@@ -3171,11 +3171,40 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var ks = []; for (var i = 0; i < localStorage.length; i++) { if (isData(localStorage.key(i))) ks.push(localStorage.key(i)); }
       ks.forEach(function (k) { rawRem.call(localStorage, k); });
     }
-    function post(cfg, body) {
-      body.token = cfg.token;
-      var ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ac ? setTimeout(function () { ac.abort(); }, 40000) : 0;
-      return fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ac ? ac.signal : undefined })
-        .then(function (r) { clearTimeout(to); return r.json(); });
+    function jsonp(cfg, obj) {
+      return new Promise(function (resolve, reject) {
+        var cb = 'fkcb' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), el = document.createElement('script'), to;
+        function clean() { clearTimeout(to); try { delete window[cb]; } catch (e) { window[cb] = undefined; } el.remove(); }
+        window[cb] = function (d) { clean(); resolve(d); };
+        el.onerror = function () { clean(); reject(new Error('net')); };
+        to = setTimeout(function () { clean(); reject(new Error('net')); }, 30000);
+        obj.token = cfg.token;
+        el.src = cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cb + '&p=' + encodeURIComponent(JSON.stringify(obj));
+        document.head.appendChild(el);
+      });
+    }
+    function postForm(cfg, body) {
+      var n = 'fkf' + Date.now().toString(36), fr = document.createElement('iframe'), fo = document.createElement('form'), inp = document.createElement('input');
+      fr.name = n; fr.style.display = 'none'; fr.setAttribute('aria-hidden', 'true');
+      fo.method = 'POST'; fo.action = cfg.url; fo.target = n; fo.style.display = 'none';
+      inp.type = 'hidden'; inp.name = 'p'; inp.value = JSON.stringify(body); fo.appendChild(inp);
+      document.body.appendChild(fr); document.body.appendChild(fo); fo.submit();
+      setTimeout(function () { fr.remove(); fo.remove(); }, 90000);
+    }
+    function exch(cfg, since, changes) {
+      var keys = Object.keys(changes);
+      if (!keys.length) return jsonp(cfg, { since: since });
+      postForm(cfg, { token: cfg.token, changes: changes });
+      var tries = 0;
+      function step() {
+        return new Promise(function (r) { setTimeout(r, tries ? 1500 : 700); }).then(function () { return jsonp(cfg, { since: since }); }).then(function (res) {
+          if (res.error) return res;
+          var ok = keys.every(function (u) { return res.units && res.units[u]; });
+          if (ok || ++tries >= 20) { if (!ok) res.writeFail = true; return res; }
+          return step();
+        });
+      }
+      return step();
     }
     var busy = false, again = false, timer = 0, st = { s: '', t: 0 }, loadT = Date.now(), pend = null, msgT = '';
     function chip() {
@@ -3201,8 +3230,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var snap = ld(SNAP, {}), meta = ld(META, { seq: 0 }), cur = units(), now = Date.now(), changes = {};
       Object.keys(cur).forEach(function (u) { var h = hash(cur[u]); if (!snap[u] || snap[u].h !== h) changes[u] = { t: now, v: cur[u] }; });
       Object.keys(snap).forEach(function (u) { if (!(u in cur) && !snap[u].del) changes[u] = { t: now, v: null }; });
-      return post(cfg, { since: opt.full ? 0 : (meta.seq || 0), changes: changes }).then(function (res) {
+      return exch(cfg, opt.full ? 0 : (meta.seq || 0), changes).then(function (res) {
         if (res.error) throw new Error(res.error === 'token' ? 'Geheimwort stimmt nicht' : 'Serverfehler');
+        if (res.writeFail) throw new Error('Schreiben in Google Drive fehlgeschlagen');
         var remote = {}, nrem = 0, ours = {};
         Object.keys(res.units || {}).forEach(function (u) {
           var x = res.units[u], c = changes[u];
@@ -3224,7 +3254,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         st.s = 'ok';
         if (nrem) { if (opt.apply || autoReloadOk()) location.reload(); else banner(true); }
       }).catch(function (e) {
-        st.s = 'err'; msgT = e && e.message === 'Geheimwort stimmt nicht' ? e.message : (navigator.onLine === false ? 'Kein Netz' : 'Keine Verbindung zum Speicher');
+        st.s = 'err'; msgT = e && (e.message === 'Geheimwort stimmt nicht' || e.message === 'Schreiben in Google Drive fehlgeschlagen') ? e.message : (navigator.onLine === false ? 'Kein Netz' : 'Keine Verbindung zum Speicher');
       }).then(function () {
         busy = false; chip(); if ($('#vw-body') && !$('#view-verwaltung').hidden) paint();
         if (again) { again = false; sched(500); }
@@ -3292,7 +3322,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (!m) { V.err = 'Der Kopplungscode ist nicht lesbar. Er sieht so aus: https://script.google.com/…|Geheimwort'; paint(); return; }
       var cfg = { url: m[1], token: m[2] };
       V.info = 'Prüfe Verbindung …'; paint();
-      post(cfg, { since: 0, changes: {} }).then(function (res) {
+      jsonp(cfg, { since: 0 }).then(function (res) {
         if (res.error) { V.info = ''; V.err = res.error === 'token' ? 'Das Geheimwort stimmt nicht.' : 'Der Speicher hat einen Fehler gemeldet.'; paint(); return; }
         var remoteN = Object.keys(res.units || {}).length, localN = Object.keys(units()).length;
         V.info = '';
