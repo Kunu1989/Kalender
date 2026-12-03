@@ -327,10 +327,11 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .dd li[aria-selected="true"]::after { content: "\2713"; }
 .dd li .h { margin-left: auto; margin-right: 10px; color: var(--muted); font-weight: 500; font-size: 14px; }
 .pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
-.rowhz { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; }
-.acc summary .sumbtn { margin-left: auto; margin-right: 2px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.acc summary .sumbtn svg, .acc[open] summary .sumbtn svg { width: 20px; height: 20px; stroke: currentColor; transform: none; }
-.acc summary .sumbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.rowz { display: flex; align-items: flex-end; gap: 12px; }
+.rowz .zf { flex: none; width: 92px; }
+.zedit { flex: none; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.zedit svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zedit:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .hoadd { display: flex; gap: 8px; }
 .hoadd .in { flex: 1; min-width: 0; min-height: 44px; }
 .hoadd .btn2, .hrow .btn2 { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 15px; }
@@ -881,18 +882,19 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       </details>
 
       <details class="acc accx" id="acc-hotel">
-        <summary>Hotel<button type="button" class="sumbtn" id="hotel-edit" aria-label="Hotels bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
+        <summary>Hotel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
         <div class="accbody">
-          <div class="rowhz">
-            <div class="fld combo" id="combo-hotel">
+          <div class="fld combo" id="combo-hotel">
               <label class="lbl" for="hotel">Hotel</label>
               <div class="inwrap">
                 <input class="in hasbtn" id="hotel" data-k="hotel" type="text" autocomplete="off">
                 <button type="button" class="inbtn" id="hotelbtn" aria-label="Hotel aus Liste wählen" aria-haspopup="listbox" aria-expanded="false" aria-controls="hotellist" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               </div>
               <ul class="dd" id="hotellist" role="listbox" aria-label="Hotel" hidden></ul>
-            </div>
-            <div class="fld"><label class="lbl" for="zimmer">Zimmernr.</label><input class="in" id="zimmer" data-k="zimmer" type="text" inputmode="numeric" autocomplete="off"></div>
+          </div>
+          <div class="rowz">
+            <div class="fld zf"><label class="lbl" for="zimmer">Zimmernr.</label><input class="in" id="zimmer" data-k="zimmer" type="text" inputmode="numeric" autocomplete="off"></div>
+            <button type="button" class="zedit" id="hotel-edit" aria-label="Hotels bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
           </div>
         </div>
       </details>
@@ -1668,10 +1670,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); add(); }
       else if (e.key === 'Enter' && e.target.id === 'ho-ed') { e.preventDefault(); saveEdit(); }
     });
-    /* Knopf sitzt in der Überschriftenzeile: darf den Bereich nicht auf-/zuklappen */
     var eb = $('#hotel-edit');
-    eb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(eb); });
-    ['keydown', 'keyup'].forEach(function (n) { eb.addEventListener(n, function (e) { e.stopPropagation(); }); });
+    eb.addEventListener('click', function () { open(eb); });
     return { open: open, close: close };
   })();
 
@@ -2387,12 +2387,13 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (p === '401' || p === '407' || p === '408') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
       return null;
     }
+    function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
     function fromTrips(items) {
       var all = loadAll(), S = {}, B = {}, V = {}, K = {}, KB = {}, VT = {}, BT = {};
       Object.keys(all).forEach(function (day) {
         var e = all[day] || {};
         (e.trips || []).forEach(function (t) {
-          (t.kette || []).forEach(function (k) { (S[k] = S[k] || []).push(day); });
+          if (!isGf(t.zug)) (t.kette || []).forEach(function (k) { (S[k] = S[k] || []).push(day); });
           var km = parseFloat(String(t.km || '').replace(',', '.')) || 0;
           var b = brOf(t.lok, items); if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
           parseLok(t.lok).forEach(function (k) {
