@@ -485,10 +485,12 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .mo-tabs button { flex: 1 1 0; min-height: 44px; font: inherit; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
 .mo-tabs button[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: var(--card); }
 .mo-tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.az-r { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 44px; }
+.az-r { display: grid; grid-template-columns: 24px minmax(0, 1fr) 92px; gap: 6px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 44px; }
 .az-r:first-child { border-top: 0; }
 .az-r > span { font-size: 13px; min-width: 0; overflow-wrap: break-word; }
 .az-r .mo-i { font-size: 14px; }
+.az-r.ex { background: var(--ex-bg); color: var(--ex-fg); border-radius: 8px; }
+.az-r.ex .mo-i { text-decoration: line-through; }
 .az-b { display: grid; grid-template-columns: 38px repeat(5, minmax(0, 1fr)); gap: 2px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 40px; }
 .az-b > * { min-width: 0; }
 .az-b.az-h { border-top: 0; font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 4px; min-height: 0; }
@@ -3199,20 +3201,20 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function prevKey(mk) { var p = mk.split('-'); return mkey(new Date(+p[0], +p[1] - 2, 1)); }
     var AZA = ['streik', 'az', 's1', 's2', 'wf', 'mw', 'zoa', 'k1007'];
     function azC(mk, depth) {
-      var w = (ms[mk] && ms[mk].w) || {}, V = {}, M = {}, sm = azSums(mk), prev = null;
+      var w = (ms[mk] && ms[mk].w) || {}, X = (ms[mk] && ms[mk].wx) || {}, V = {}, M = {}, sm = azSums(mk), prev = null;
       if (+mk.split('-')[1] > 1 && (depth || 0) < 12) prev = azC(prevKey(mk), (depth || 0) + 1);
       function g(k, auto) { if (w[k] !== undefined) { V[k] = w[k]; M[k] = 1; } else V[k] = auto; }
       g('streik', 0); g('az', sm.az); g('s1', 0); g('s2', 0); g('wf', sm.wf); g('mw', sm.mw); g('zoa', sm.zoa); g('k1007', sm.k1007);
-      V.total = 0; AZA.forEach(function (k) { V.total += V[k]; });
+      V.total = 0; AZA.forEach(function (k) { if (!X[k]) V.total += V[k]; });
       ['soll', 'iso', 'ist'].forEach(function (r) {
         g(r + '_u', prev ? prev.V[r + '_s'] : 0); g(r + '_k', 0);
-        g(r + '_l', r === 'soll' ? 0 : r === 'iso' ? V.streik : V.total);
+        g(r + '_l', r === 'soll' ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
         V[r + '_s'] = V[r + '_u'] + V[r + '_k'] + V[r + '_l'];
         g(r + '_a', r === 'soll' ? (prev ? prev.V.soll_a : 0) + V.soll_k + V.soll_l : V[r + '_s']);
       });
       ['u', 'k', 'l', 's', 'a'].forEach(function (c) { V['isoll_' + c] = V['soll_' + c] + V['iso_' + c]; V['saldo_' + c] = V['isoll_' + c] - V['ist_' + c]; });
       g('vfk_u', prev ? prev.V.vfk_s : 0); g('vfk_l', 0); V.vfk_s = V.vfk_u - V.vfk_l;
-      return { V: V, M: M };
+      return { V: V, M: M, X: X };
     }
     var AZLBL = { streik: 'Abzug wegen Streik', az: 'Arbeitszeit (Tarif) Monat ist', s1: 'Sonstige Buchung 1', s2: 'Sonstige Buchung 2', wf: 'Wf/Vf', mw: 'MWert', zoa: 'ZoA (halbiert)', k1007: '1007' };
     function azInp(k, v, man) {
@@ -3222,7 +3224,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var C = azC(S.m), V = C.V, M = C.M, rc = rec();
       var h = '<div class="k-card mo-tab">';
       AZA.forEach(function (k) {
-        h += '<div class="az-r"><span>' + AZLBL[k] + '</span>' + azInp(k, V[k], M[k]) + '</div>';
+        var ex = !!C.X[k];
+        h += '<div class="az-r' + (ex ? ' ex' : '') + '" data-arow="' + k + '"><button type="button" class="mo-t" data-ax="' + k + '" aria-pressed="' + (!ex) + '" aria-label="' + esc(AZLBL[k]) + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe') + '"></button><span>' + AZLBL[k] + '</span>' + azInp(k, V[k], M[k]) + '</div>';
       });
       h += '<div class="mo-s"><span>Arbeitszeit (Tarif) Monat</span><b data-wt="total"></b></div></div>';
       h += '<div class="k-card mo-tab"><div class="az-b az-h"><span></span><span>Übertr VM</span><span>Korrektur</span><span>lfd. Mon</span><span>Stand</span><span>AbrZr</span></div>';
@@ -3248,6 +3251,11 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         if (document.activeElement !== el || el === force) el.value = fS(V[k]);
       });
       $$('[data-wt]').forEach(function (el) { el.textContent = fS(V[el.dataset.wt]); });
+      $$('[data-arow]').forEach(function (row) {
+        var k = row.dataset.arow, ex = !!C.X[k], tg = $('.mo-t', row);
+        row.classList.toggle('ex', ex);
+        if (tg) { tg.setAttribute('aria-pressed', String(!ex)); tg.setAttribute('aria-label', AZLBL[k] + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe')); }
+      });
     }
     function azCommit(el) {
       var rc = rec(); rc.w = rc.w || {}; var v = el.value.trim(), n = pS(v), k = el.dataset.wk;
@@ -3542,6 +3550,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           ms._c = cust().filter(function (r) { return r.k !== S.del; }); ms._o = (ms._o || []).filter(function (k) { return k !== S.del; }); S.del = ''; S.d = '';
           save(KM, ms); render(); return;
         }
+        if (t.dataset.ax) { var ra = rec(); ra.wx = ra.wx || {}; if (ra.wx[t.dataset.ax]) delete ra.wx[t.dataset.ax]; else ra.wx[t.dataset.ax] = 1; save(KM, ms); azPaint(); return; }
         if (t.dataset.mx) { var rc = rec(); if (rc.x[t.dataset.mx]) delete rc.x[t.dataset.mx]; else rc.x[t.dataset.mx] = 1; save(KM, ms); paint(compute()); return; }
         if (t.dataset.mn) { S.d = t.dataset.mn; render(); window.scrollTo(0, 0); return; }
         if (t.dataset.md) { setDate(parseIso(t.dataset.md)); location.hash = '#fahrt-eintragen'; return; }
