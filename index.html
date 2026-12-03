@@ -545,6 +545,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .fz-s p { margin: 0; color: var(--muted); font-size: 14px; }
 .k-tilew { display: flex; gap: 8px; align-items: stretch; }
 .k-tile { flex: 1; min-width: 0; min-height: 58px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.k-tile.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
 .k-tile b { font-size: 19px; font-weight: 700; white-space: nowrap; }
 .k-tilew.srt .k-tile span { font-size: 12.5px; }
 .k-tile span { font-size: 14px; color: var(--muted); text-align: right; }
@@ -2521,11 +2522,11 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function isWide() { return window.matchMedia('(min-width: 1000px) and (min-height: 480px)').matches; }
     window.matchMedia('(min-width: 1000px) and (min-height: 480px)').addEventListener('change', function () {
-      if ($('#view-strecke').hidden) return;
+      if ($('#view-strecke').hidden && $('#view-baureihen').hidden) return;
       /* Die eingeblendete Tastatur verkleinert die Höhe und kippt die Abfrage: dann nicht neu aufbauen, sonst verschwindet die Tastatur wieder. */
       var a = document.activeElement;
-      if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('#st-body').contains(a)) return;
-      renderS();
+      if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (a.closest('#st-body') || a.closest('#br-body'))) return;
+      if (!$('#view-strecke').hidden) renderS(); else renderB();
     });
     function tabsH() {
       return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten']].map(function (c) {
@@ -2653,7 +2654,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderB() {
       var body = $('#br-body'), items = brItems(), T0 = fromTrips(items);
-      if (bS.d) return renderBD(body, items);
+      var split = isWide();
+      document.body.classList.toggle('split', split);
+      if (bS.d && !split) return renderBD(body, items);
       $('#h-baureihen').textContent = 'Baureihen';
       $('#br-back-t').textContent = 'Start';
       $('#br-tools').hidden = false;
@@ -2669,12 +2672,20 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (bS.sort) h += '<p class="k-hint">Mit ↑ und ↓ verschieben, danach „Fertig“.</p>';
       h += '<div class="k-tiles">' + items.map(function (b, i) {
         var inf = bInfo(b, T0);
-        return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
+        return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile' + (bS.d === b.id ? ' sel' : '') + '" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
           '<span>' + (inf.last ? 'zuletzt gefahren ' + fmt(inf.last) : 'noch nie gefahren') + '</span></button>' +
           (bS.sort ? '<div class="k-mvs"><button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="-1" aria-label="' + esc(b.n) + ' nach oben"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
             '<button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="1" aria-label="' + esc(b.n) + ' nach unten"' + (i === items.length - 1 ? ' disabled' : '') + '>↓</button></div>' : '') + '</div>';
       }).join('') + '</div>';
-      body.innerHTML = h;
+      if (!split) { body.innerHTML = h; }
+      else {
+        var ol = $('.k-left', body), or = $('.k-right', body), sl = ol ? ol.scrollTop : 0, sr = or ? or.scrollTop : 0;
+        body.innerHTML = '<div class="k-split"><div class="k-left">' + h + '</div><div class="k-right" id="br-pane"></div></div>';
+        var pane = $('#br-pane');
+        if (bS.d && items.some(function (x) { return x.id === bS.d; })) { renderBD(pane, items); $('#h-baureihen').textContent = 'Baureihen'; $('#br-back-t').textContent = 'Start'; $('#br-tools').hidden = false; }
+        else { bS.d = ''; pane.innerHTML = '<p class="k-ph">Baureihe links auswählen.</p>'; }
+        $('.k-left', body).scrollTop = sl; $('.k-right', body).scrollTop = sr;
+      }
       if (bS.add) { var f = $('#br-n'); if (f) f.focus({ preventScroll: true }); }
     }
     function renderBD(body, items) {
@@ -3766,7 +3777,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     var h = location.hash;
     var v = h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : 'start';
     ['start', 'fahrt', 'suche', 'verwaltung', 'strecke', 'baureihen', 'monat'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
-    document.body.setAttribute('data-v', v); if (v !== 'strecke') document.body.classList.remove('split');
+    document.body.setAttribute('data-v', v); if (v !== 'strecke' && v !== 'baureihen') document.body.classList.remove('split');
     [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'fahrt') growBem();
     if (v === 'suche') KEN.showQ();
