@@ -329,7 +329,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .dd li .h { margin-left: auto; margin-right: 10px; color: var(--muted); font-weight: 500; font-size: 14px; }
 .pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
 .rowz { display: flex; align-items: flex-end; gap: 12px; }
-.rowz .zf { flex: none; width: 92px; }
+.rowz .zf { flex: 1; min-width: 0; }
 .zedit { flex: none; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .zedit svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .zedit:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -520,7 +520,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .zb { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
 .zb .triphead { margin: 0; }
 .zbe.bem { min-height: 96px; }
-.zbe { resize: none; overflow: hidden; display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; font-family: inherit; }
+.zbe { resize: none !important; overflow: hidden; display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; font-family: inherit; }
 .st { display: inline-flex; align-items: center; }
 .st .dot { width: 9px; height: 9px; border-radius: 50%; background: #1e7a4f; margin-left: 8px; flex: none; }
 .mo-kom { width: 100%; min-height: 80px; resize: vertical; font: inherit; }
@@ -1103,9 +1103,10 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       (k.length && !t.vorlage ? '<button type="button" class="btn2" data-ksave="' + i + '">Als Vorlage speichern</button>' : '') + '</div></div>';
   }
   function growTa(el) { el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 2) + 'px'; }
-  function growBem() { var b = document.getElementById('bemerk'); if (b) growTa(b); }
+  function growBem() { $$('.zbe').forEach(growTa); }
   window.addEventListener('resize', growBem);
   document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('zbe')) growTa(e.target); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.t === 'ueber') e.preventDefault(); });
   function zbHtml(t, i) {
     var h = '';
     (t.zb || []).forEach(function (z, j) {
@@ -1138,10 +1139,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '</div>' +
         ketteHtml(t, i) +
         '<div class="fld"><label class="lbl" for="vn-' + i + '">von / nach</label><input class="in" id="vn-' + i + '" data-t="vn" type="text" autocomplete="off" value="' + esc(t.vn) + '"></div>' +
-        '<div class="row21">' +
-          '<div class="fld"><label class="lbl" for="ueber-' + i + '">über</label><input class="in" id="ueber-' + i + '" data-t="ueber" type="text" autocomplete="off" value="' + esc(t.ueber) + '"></div>' +
-          '<div class="fld"><label class="lbl" for="km-' + i + '">km</label><input class="in" id="km-' + i + '" data-t="km" type="text" inputmode="decimal" autocomplete="off" value="' + esc(t.km) + '"></div>' +
-        '</div>' + zbHtml(t, i) +
+        '<div class="fld"><label class="lbl" for="ueber-' + i + '">über</label><textarea class="in zbe" id="ueber-' + i + '" data-t="ueber" rows="1" autocomplete="off">' + esc(t.ueber) + '</textarea></div>' +
+        '<div class="fld"><label class="lbl" for="km-' + i + '">km</label><input class="in" id="km-' + i + '" data-t="km" type="text" inputmode="decimal" autocomplete="off" value="' + esc(t.km) + '"></div>' +
+        zbHtml(t, i) +
         '</div>';
     });
     $('#trips').innerHTML = h;
