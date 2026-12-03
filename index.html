@@ -2459,7 +2459,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         var d = new Date(n.getFullYear(), n.getMonth() - i, 1);
         var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
         var days = (map[key] || []).sort(function (a, b) { return a - b; });
-        out += '<div class="k-m"><b>' + (days.length ? days.join(', ') : '·') + '</b>' + MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) + '</div>';
+        out += '<div class="k-m"><b>' + (days.length ? days[days.length - 1] : '·') + '</b>' + MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) + '</div>';
       }
       return '<div class="k-grid">' + out + '</div>';
     }
@@ -2540,7 +2540,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (!l.length) return '<p class="k-empty">Keine Kette gefunden.</p>';
       return l.map(function (p) {
         return '<button type="button" class="k-it' + (sS.kd === p.id ? ' sel' : '') + '" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(A.title(p.id)) + '</b></div>' +
-          '<div class="tt">' + (p.k.length ? esc(KET.vnOf(p.k)) + ' · ' + p.k.length + (p.k.length === 1 ? ' Abschnitt' : ' Abschnitte') : 'noch keine Abschnitte') + (p.km ? ' · ' + esc(p.km) + ' km' : '') + '</div></button>';
+          (p.ue || p.km ? '<div class="tt">' + [p.ue ? 'über ' + esc(p.ue) : '', p.km ? esc(p.km) + ' km' : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</button>';
       }).join('');
     }
     function renderK(body) {
@@ -2854,6 +2854,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var f = e.target.dataset && e.target.dataset.kf; if (!f || !sS.kd) return;
       var o = {}; o[f] = e.target.value; KET.api.set(sS.kd, o);
       if (f === 'n') { var p = KET.api.get(sS.kd); if (!e.target.value.trim()) e.target.value = p.n; $('#h-strecke').textContent = p.n; var kl = $('#kt-list'); if (kl) kl.innerHTML = kList(); }
+      else { var tmp = document.createElement('div'); tmp.innerHTML = kList(); var ns = tmp.querySelector('.k-it.sel'), cs = $('#kt-list .k-it.sel'); if (ns && cs) cs.innerHTML = ns.innerHTML; }
     });
     $('#st-back').addEventListener('click', function (e) {
       if (sS.kd) { e.preventDefault(); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
