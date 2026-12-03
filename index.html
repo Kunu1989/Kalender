@@ -164,7 +164,8 @@ body {
 
 /* ---------- Tablet und Notebook ---------- */
 .rail { display: none; }
-@media (min-width: 700px) and (min-height: 480px) {
+/* Höhe des Geräts statt des Fensters: die eingeblendete Tastatur darf das Layout nicht umschalten. */
+@media (min-width: 700px) and (min-device-height: 480px) {
   body { padding-left: 124px; padding-right: 24px; }
   .rail { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 16px; top: 50%; transform: translateY(-50%); width: 88px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; padding: 10px 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 26px; z-index: 5; }
   .rail a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 2px 8px; border-radius: 16px; color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 700; line-height: 1.1; -webkit-tap-highlight-color: transparent; }
@@ -185,7 +186,7 @@ body {
   .k-it.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
   #view-strecke .k-list { gap: 8px; }
 }
-@media (min-width: 1000px) and (min-height: 480px) {
+@media (min-width: 1000px) and (min-device-height: 480px) {
   body[data-v="fahrt"] .wrap { max-width: 1240px; }
   #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
     grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "save save"; }
@@ -199,7 +200,7 @@ body {
   #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
   #view-fahrt > .savebar { grid-area: save; }
 }
-@media (min-width: 700px) and (min-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
+@media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
 /* ---------- Fahrt eintragen ---------- */
 .bar { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
@@ -2520,8 +2521,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       $('.k-left', body).scrollTop = ls;
     }
-    function isWide() { return window.matchMedia('(min-width: 1000px) and (min-height: 480px)').matches; }
-    window.matchMedia('(min-width: 1000px) and (min-height: 480px)').addEventListener('change', function () {
+    function isWide() { return window.matchMedia('(min-width: 1000px) and (min-device-height: 480px)').matches; }
+    window.matchMedia('(min-width: 1000px) and (min-device-height: 480px)').addEventListener('change', function () {
       if ($('#view-strecke').hidden && $('#view-baureihen').hidden) return;
       /* Die eingeblendete Tastatur verkleinert die Höhe und kippt die Abfrage: dann nicht neu aufbauen, sonst verschwindet die Tastatur wieder. */
       var a = document.activeElement;
