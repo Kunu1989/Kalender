@@ -516,6 +516,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .mo-r.drag { position: relative; z-index: 5; background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,.28); border-radius: 10px; touch-action: none; }
 .zb { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
 .zb .triphead { margin: 0; }
+.zbe.bem { min-height: 96px; }
 .zbe { resize: none; overflow: hidden; display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; font-family: inherit; }
 .st { display: inline-flex; align-items: center; }
 .st .dot { width: 9px; height: 9px; border-radius: 50%; background: #1e7a4f; margin-left: 8px; flex: none; }
@@ -864,7 +865,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 
     <section class="panel" aria-labelledby="h-bem">
       <h2 id="h-bem">Bemerkungen</h2>
-      <textarea class="in" id="bemerk" data-k="bemerk" rows="3" aria-labelledby="h-bem"></textarea>
+      <textarea class="in zbe bem" id="bemerk" data-k="bemerk" rows="3" aria-labelledby="h-bem"></textarea>
     </section>
     </div>
 
@@ -1072,7 +1073,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       '<div class="krow"><button type="button" class="btn2 main" data-kvor="' + i + '">Vorlage wählen</button>' +
       (k.length && !t.vorlage ? '<button type="button" class="btn2" data-ksave="' + i + '">Als Vorlage speichern</button>' : '') + '</div></div>';
   }
-  function growTa(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+  function growTa(el) { el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 2) + 'px'; }
+  function growBem() { var b = document.getElementById('bemerk'); if (b) growTa(b); }
+  window.addEventListener('resize', growBem);
   document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('zbe')) growTa(e.target); });
   function zbHtml(t, i) {
     var h = '';
@@ -1312,7 +1315,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     renderTrips();
     msg('');
     autoOpen();
-    AL--; AUTO = {}; autoChips(); recalc();
+    AL--; AUTO = {}; autoChips(); recalc(); growBem();
   }
   function apply(d) {
     AL++;
@@ -1339,7 +1342,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     });
     var zc = zCalc();
     ZAUTO.forEach(function (k) { var el = $('#z-' + k); if (el.value && el.value !== zc[k]) el.dataset.manual = '1'; });
-    AL--; AUTO = {}; autoChips(); recalc();
+    AL--; AUTO = {}; autoChips(); recalc(); growBem();
   }
 
   /* ---- Speicher (nur dieses Gerät) ---- */
@@ -2476,7 +2479,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems());
-      var split = isWide() && sS.tab === 's' && !sS.kd;
+      var split = isWide();
       document.body.classList.toggle('split', split);
       if (!split) {
         if (sS.neu) return renderSN(body);
@@ -2485,7 +2488,18 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       }
       $('#h-strecke').textContent = 'Strecke';
       $('#st-back-t').textContent = 'Start';
-      if (sS.tab === 'k') return renderK(body);
+      if (sS.tab === 'k') {
+        if (!split) return renderK(body);
+        var kold = $('.k-left', body), kls = kold ? kold.scrollTop : 0;
+        body.innerHTML = '<div class="k-split"><div class="k-left" id="kt-left"></div><div class="k-right" id="st-pane"></div></div>';
+        renderK($('#kt-left'));
+        var kp = $('#st-pane');
+        if (sS.kd && KET.api.get(sS.kd)) renderKD(kp); else kp.innerHTML = '<p class="k-ph">Kette links auswählen oder neu hinzufügen.</p>';
+        $('#h-strecke').textContent = sS.kd && KET.api.get(sS.kd) ? KET.api.get(sS.kd).n : 'Strecke';
+        $('#st-back-t').textContent = 'Start';
+        $('.k-left', body).scrollTop = kls;
+        return;
+      }
       var rows = sRows(T);
       var live = rows.filter(function (r) { return !r.dead; }), nd = rows.length - live.length;
       var due = live.filter(function (r) { return r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y'; }).length;
@@ -2506,7 +2520,13 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       $('.k-left', body).scrollTop = ls;
     }
     function isWide() { return window.matchMedia('(min-width: 1000px) and (min-height: 480px)').matches; }
-    window.matchMedia('(min-width: 1000px) and (min-height: 480px)').addEventListener('change', function () { if (!$('#view-strecke').hidden) renderS(); });
+    window.matchMedia('(min-width: 1000px) and (min-height: 480px)').addEventListener('change', function () {
+      if ($('#view-strecke').hidden) return;
+      /* Die eingeblendete Tastatur verkleinert die Höhe und kippt die Abfrage: dann nicht neu aufbauen, sonst verschwindet die Tastatur wieder. */
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && $('#st-body').contains(a)) return;
+      renderS();
+    });
     function tabsH() {
       return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten']].map(function (c) {
         return '<button type="button" class="k-chip" data-stab="' + c[0] + '" aria-pressed="' + (sS.tab === c[0]) + '">' + c[1] + '</button>';
@@ -2518,7 +2538,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       l.sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
       if (!l.length) return '<p class="k-empty">Keine Kette gefunden.</p>';
       return l.map(function (p) {
-        return '<button type="button" class="k-it" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(A.title(p.id)) + '</b></div>' +
+        return '<button type="button" class="k-it' + (sS.kd === p.id ? ' sel' : '') + '" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(A.title(p.id)) + '</b></div>' +
           '<div class="tt">' + (p.k.length ? esc(KET.vnOf(p.k)) + ' · ' + p.k.length + (p.k.length === 1 ? ' Abschnitt' : ' Abschnitte') : 'noch keine Abschnitte') + (p.km ? ' · ' + esc(p.km) + ' km' : '') + '</div></button>';
       }).join('');
     }
@@ -2822,7 +2842,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     $('#st-body').addEventListener('change', function (e) {
       var f = e.target.dataset && e.target.dataset.kf; if (!f || !sS.kd) return;
       var o = {}; o[f] = e.target.value; KET.api.set(sS.kd, o);
-      if (f === 'n') { var p = KET.api.get(sS.kd); if (!e.target.value.trim()) e.target.value = p.n; $('#h-strecke').textContent = p.n; }
+      if (f === 'n') { var p = KET.api.get(sS.kd); if (!e.target.value.trim()) e.target.value = p.n; $('#h-strecke').textContent = p.n; var kl = $('#kt-list'); if (kl) kl.innerHTML = kList(); }
     });
     $('#st-back').addEventListener('click', function (e) {
       if (sS.kd) { e.preventDefault(); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
@@ -3748,6 +3768,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     ['start', 'fahrt', 'suche', 'verwaltung', 'strecke', 'baureihen', 'monat'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
     document.body.setAttribute('data-v', v); if (v !== 'strecke') document.body.classList.remove('split');
     [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v === 'fahrt') growBem();
     if (v === 'suche') KEN.showQ();
     if (v === 'verwaltung') SYNC.show();
     if (v === 'start') KEN.badge();
