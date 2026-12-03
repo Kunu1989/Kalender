@@ -327,6 +327,22 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .dd li[aria-selected="true"]::after { content: "\2713"; }
 .dd li .h { margin-left: auto; margin-right: 10px; color: var(--muted); font-weight: 500; font-size: 14px; }
 .pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
+.rowhz { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; }
+.acc summary .sumbtn { margin-left: auto; margin-right: 2px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.acc summary .sumbtn svg, .acc[open] summary .sumbtn svg { width: 20px; height: 20px; stroke: currentColor; transform: none; }
+.acc summary .sumbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.hoadd { display: flex; gap: 8px; }
+.hoadd .in { flex: 1; min-width: 0; min-height: 44px; }
+.hoadd .btn2, .hrow .btn2 { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 15px; }
+.hrow { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 4px 4px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
+.hrow .hn { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.hrow .in { flex: 1; min-width: 0; min-height: 44px; }
+.hrow.ed, .hrow.cf { flex-wrap: wrap; padding: 10px; }
+.hrow.ed .in, .hrow.cf .hn { flex: 1 1 100%; }
+.hrow.ed .btn2, .hrow.cf .btn2 { flex: 1 1 0; }
+.hib { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.hib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hib:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
 .trip { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
 .trip:first-child { padding-top: 0; border-top: 0; }
@@ -865,11 +881,18 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       </details>
 
       <details class="acc accx" id="acc-hotel">
-        <summary>Hotel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
+        <summary>Hotel<button type="button" class="sumbtn" id="hotel-edit" aria-label="Hotels bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
         <div class="accbody">
-          <div class="row21">
-            <div class="fld"><label class="lbl" for="hotel">Hotel</label><input class="in" id="hotel" data-k="hotel" type="text" autocomplete="off"></div>
-            <div class="fld"><label class="lbl" for="zimmer">Zimmernr.</label><input class="in" id="zimmer" data-k="zimmer" type="text" autocomplete="off"></div>
+          <div class="rowhz">
+            <div class="fld combo" id="combo-hotel">
+              <label class="lbl" for="hotel">Hotel</label>
+              <div class="inwrap">
+                <input class="in hasbtn" id="hotel" data-k="hotel" type="text" autocomplete="off">
+                <button type="button" class="inbtn" id="hotelbtn" aria-label="Hotel aus Liste wählen" aria-haspopup="listbox" aria-expanded="false" aria-controls="hotellist" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              </div>
+              <ul class="dd" id="hotellist" role="listbox" aria-label="Hotel" hidden></ul>
+            </div>
+            <div class="fld"><label class="lbl" for="zimmer">Zimmernr.</label><input class="in" id="zimmer" data-k="zimmer" type="text" inputmode="numeric" autocomplete="off"></div>
           </div>
         </div>
       </details>
@@ -930,6 +953,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
   <div class="mo-bar"><button type="button" class="mo-x" id="ks-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ks-t"></b></div>
   <div class="ks-top" id="ks-top"></div>
   <div class="ks-body" id="ks-body"></div>
+</div>
+<div class="ks" id="ho" role="dialog" aria-modal="true" aria-labelledby="ho-t" hidden>
+  <div class="mo-bar"><button type="button" class="mo-x" id="ho-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ho-t">Hotels</b></div>
+  <div class="ks-top">
+    <div class="hoadd"><input class="in" id="ho-new" type="text" placeholder="Neues Hotel" aria-label="Neues Hotel" autocomplete="off" enterkeyhint="done"><button type="button" class="btn2" id="ho-add">Hinzufügen</button></div>
+    <p class="ks-toast" id="ho-msg" role="status" hidden></p>
+  </div>
+  <div class="ks-body" id="ho-body"></div>
 </div>
 <script>
 (function () {
@@ -1535,6 +1566,116 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
   });
 
 
+  /* ---- Hotels: gemerkte Liste, Dropdown, Bearbeiten ---- */
+  var HOTELS = (function () {
+    var KEY = 'fk-hotels-v1';
+    function norm(x) { return String(x || '').replace(/\s+/g, ' ').trim(); }
+    function load() {
+      try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x.trim(); }) : []; }
+      catch (e) { return []; }
+    }
+    function store(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+    function at(a, x) { var l = x.toLowerCase(); for (var i = 0; i < a.length; i++) { if (a[i].toLowerCase() === l) return i; } return -1; }
+    /* Einmalig: bisher eingetragene Hotels aus den gespeicherten Tagen übernehmen */
+    try {
+      if (localStorage.getItem(KEY) === null) {
+        var all = loadAll(), seed = [];
+        Object.keys(all).sort().forEach(function (d) {
+          var h = norm((all[d] && all[d].fields || {}).hotel);
+          if (h && at(seed, h) < 0) seed.push(h);
+        });
+        if (seed.length) store(seed);
+      }
+    } catch (e) {}
+    return {
+      norm: norm,
+      list: function () { return load().sort(function (x, y) { return x.localeCompare(y, 'de'); }); },
+      has: function (x) { return at(load(), norm(x)) >= 0; },
+      add: function (x) { x = norm(x); if (!x) return false; var a = load(); if (at(a, x) >= 0) return false; a.push(x); store(a); return true; },
+      rename: function (old, nu) { nu = norm(nu); var a = load(), i = at(a, old); if (i < 0 || !nu) return false; a[i] = nu; store(a); return true; },
+      del: function (x) { var a = load(), i = at(a, x); if (i < 0) return false; a.splice(i, 1); store(a); return true; }
+    };
+  })();
+  function hotelBtn() {
+    var any = HOTELS.list().length > 0;
+    $('#hotelbtn').hidden = !any;
+    $('#hotel').classList.toggle('hasbtn', any);
+  }
+  makeCombo({
+    root: $('#combo-hotel'), input: $('#hotel'), btn: $('#hotelbtn'), list: $('#hotellist'),
+    options: function () { return HOTELS.list().map(function (h) { return { v: h }; }); }
+  });
+  hotelBtn();
+  /* Neues Hotel wird beim Verlassen des Feldes gemerkt (nicht schon beim Tippen) */
+  $('#hotel').addEventListener('change', function () { if (HOTELS.add(this.value)) hotelBtn(); });
+
+  var HOEDIT = (function () {
+    var ov = $('#ho'), body = $('#ho-body'), inp = $('#ho-new'), mg = $('#ho-msg'), opener = null, st = { edit: '', conf: '' };
+    var PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+    var BIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    function say(t) { mg.textContent = t || ''; mg.hidden = !t; }
+    function render() {
+      var l = HOTELS.list();
+      if (!l.length) { body.innerHTML = '<p class="empty">Noch keine Hotels gemerkt. Neue Hotels werden beim Eintragen automatisch gespeichert.</p>'; return; }
+      body.innerHTML = l.map(function (h) {
+        if (st.edit === h) {
+          return '<div class="hrow ed"><input class="in" id="ho-ed" type="text" aria-label="Hotelname" autocomplete="off" value="' + esc(h) + '">' +
+            '<button type="button" class="btn2" data-hsave>Speichern</button><button type="button" class="btn2" data-hcancel>Abbrechen</button></div>';
+        }
+        if (st.conf === h) {
+          return '<div class="hrow cf"><span class="hn">„' + esc(h) + '“ löschen?</span>' +
+            '<button type="button" class="btn2" data-hyes>Löschen</button><button type="button" class="btn2" data-hno>Abbrechen</button></div>';
+        }
+        return '<div class="hrow"><span class="hn">' + esc(h) + '</span>' +
+          '<button type="button" class="hib" data-hedit="' + esc(h) + '" aria-label="' + esc(h) + ' bearbeiten">' + PEN + '</button>' +
+          '<button type="button" class="hib" data-hdel="' + esc(h) + '" aria-label="' + esc(h) + ' löschen">' + BIN + '</button></div>';
+      }).join('') + '<p class="knote">Bereits eingetragene Tage bleiben unverändert.</p>';
+    }
+    function open(b) {
+      opener = b || null; st.edit = ''; st.conf = ''; say(''); inp.value = ''; render();
+      ov.hidden = false;
+      $('#ho-x').focus();
+    }
+    function close() {
+      if (ov.hidden) return;
+      ov.hidden = true; hotelBtn();
+      if (opener) opener.focus({ preventScroll: true });
+    }
+    function add() {
+      var v = HOTELS.norm(inp.value);
+      if (!v) { say('Bitte einen Namen eingeben.'); return; }
+      if (!HOTELS.add(v)) { say('Dieses Hotel gibt es schon.'); return; }
+      inp.value = ''; say(''); render();
+    }
+    function saveEdit() {
+      var ed = $('#ho-ed'), nu = HOTELS.norm(ed ? ed.value : '');
+      if (!nu) { say('Der Name darf nicht leer sein.'); return; }
+      if (nu.toLowerCase() !== st.edit.toLowerCase() && HOTELS.has(nu)) { say('Dieses Hotel gibt es schon.'); return; }
+      HOTELS.rename(st.edit, nu); st.edit = ''; say(''); render();
+    }
+    ov.addEventListener('click', function (e) {
+      var t = e.target, b;
+      if (t.closest('#ho-x')) { close(); return; }
+      if (t.closest('#ho-add')) { add(); return; }
+      if ((b = t.closest('[data-hedit]'))) { st.edit = b.dataset.hedit; st.conf = ''; say(''); render(); var ed = $('#ho-ed'); if (ed) ed.focus(); return; }
+      if ((b = t.closest('[data-hdel]'))) { st.conf = b.dataset.hdel; st.edit = ''; say(''); render(); return; }
+      if (t.closest('[data-hyes]')) { HOTELS.del(st.conf); st.conf = ''; say(''); render(); return; }
+      if (t.closest('[data-hno]') || t.closest('[data-hcancel]')) { st.conf = ''; st.edit = ''; say(''); render(); return; }
+      if (t.closest('[data-hsave]')) { saveEdit(); }
+    });
+    ov.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); add(); }
+      else if (e.key === 'Enter' && e.target.id === 'ho-ed') { e.preventDefault(); saveEdit(); }
+    });
+    /* Knopf sitzt in der Überschriftenzeile: darf den Bereich nicht auf-/zuklappen */
+    var eb = $('#hotel-edit');
+    eb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(eb); });
+    ['keydown', 'keyup'].forEach(function (n) { eb.addEventListener(n, function (e) { e.stopPropagation(); }); });
+    return { open: open, close: close };
+  })();
+
+
   /* ---- Laufweg-Karte (Netz aus der Streckenliste) ---- */
   var NET = {"n":[{"id":"HH","s":"Hannover Hbf","x":262.8,"y":104.8,"l":0},{"id":"GOE","s":"Göttingen","x":286.7,"y":272.8,"l":0},{"id":"KW","s":"Kassel-Wilhelmshöhe","x":225.2,"y":317.4,"l":0},{"id":"BEB","s":"Bebra","x":269.6,"y":386.2,"l":0},{"id":"ERF","s":"Erfurt Hbf","x":428.9,"y":385.6,"l":0},{"id":"FUL","s":"Fulda","x":255.6,"y":469.2,"l":0},{"id":"FLI","s":"Flieden","x":238.4,"y":496.0,"l":0},{"id":"GEM","s":"Gemünden (Main)","x":257.6,"y":570.0,"l":0},{"id":"WUE","s":"Würzburg Hbf","x":287.7,"y":620.0,"l":0},{"id":"ASC","s":"Aschaffenburg","x":188.1,"y":584.0,"l":0},{"id":"FFH","s":"Frankfurt (Main) Hbf","x":124.9,"y":558.6,"l":0},{"id":"MZ","s":"Mainz Hbf","x":73.2,"y":579.8,"l":0},{"id":"BER","s":"Berlin Hbf","x":727.2,"y":75.0,"l":0},{"id":"WIT","s":"Lutherstadt Wittenberg","x":635.2,"y":206.6,"l":0},{"id":"HAL","s":"Halle (Saale) Hbf","x":550.3,"y":284.6,"l":0},{"id":"LEI","s":"Leipzig Hbf","x":600.9,"y":311.0,"l":0},{"id":"GKO","s":"Großkorbetha","x":549.4,"y":330.0,"l":0},{"id":"PRO","s":"Probstzella","x":471.4,"y":480.0,"l":0},{"id":"LIC","s":"Lichtenfels","x":431.7,"y":552.0,"l":0},{"id":"COB","s":"Coburg","x":418.9,"y":528.0,"l":1},{"id":"BAM","s":"Bamberg","x":409.9,"y":600.0,"l":0},{"id":"NBG","s":"Nürnberg Hbf","x":434.6,"y":690.8,"l":0},{"id":"ANS","s":"Ansbach","x":369.0,"y":720.0,"l":0},{"id":"CRA","s":"Crailsheim","x":305.0,"y":752.0,"l":0},{"id":"AAL","s":"Aalen","x":307.5,"y":812.0,"l":0},{"id":"STU","s":"Stuttgart Hbf","x":191.0,"y":823.2,"l":0},{"id":"TRE","s":"Treuchtlingen","x":412.5,"y":788.0,"l":0},{"id":"AUG","s":"Augsburg Hbf","x":409.4,"y":906.8,"l":0},{"id":"MUC","s":"München Hbf","x":495.7,"y":952.0,"l":0},{"id":"ING","s":"Ingolstadt Nord","x":480.3,"y":824.0,"l":0},{"id":"REG","s":"Regensburg Hbf","x":564.8,"y":778.0,"l":0},{"id":"PLA","s":"Plattling","x":664.6,"y":826.0,"l":0},{"id":"PSS","s":"Passau Hbf","x":737.6,"y":866.0,"l":0},{"id":"SAA","s":"Abzw Saaleck","x":516.2,"y":352.0,"l":1},{"id":"GRO","s":"Großheringen","x":509.8,"y":366.0,"l":1},{"id":"UNT","s":"Unterleiterbach","x":420.2,"y":580.0,"l":1},{"id":"BUR","s":"Burgsinn","x":253.8,"y":550.0,"l":1},{"id":"RIE","s":"Abzw Rieneck","x":248.6,"y":556.0,"l":1},{"id":"HAN","s":"Hanau Hbf","l":0,"x":169.9,"y":546.6},{"id":"FFS","s":"Frankfurt Süd","l":1,"x":128.9,"y":584.6},{"id":"FFO","s":"Frankfurt Ost","l":1,"x":148.9,"y":552.6},{"id":"OFF","s":"Offenbach","l":1,"x":154.9,"y":572.6},{"id":"NIE","s":"Ffm-Niederrad","l":1,"x":106.9,"y":580.6},{"id":"NEU","s":"Neu Isenburg","l":1,"x":142.9,"y":616.6},{"id":"FLG","s":"Flughafen Fernbf","l":1,"x":80.9,"y":594.6},{"id":"BGS","s":"Berlin Gesundbrunnen","l":1,"x":737.2,"y":47.0},{"id":"BLA","s":"Berlin-Blankenburg","l":1,"x":767.2,"y":19.0},{"id":"BHT","s":"Berlin Hbf tief","l":1,"x":725.2,"y":93.0},{"id":"AMM","s":"Halle Ammendorf","l":1,"x":524.3,"y":302.6},{"id":"GRB","s":"Gröbers","l":1,"x":580.3,"y":278.6},{"id":"HOH","s":"Abzw Hohenthurm","l":1,"x":544.3,"y":252.6},{"id":"DIS","s":"Diskau","l":1,"x":520.3,"y":324.6},{"id":"PLN","s":"Abzw Planena","l":1,"x":552.3,"y":328.6},{"id":"MOC","s":"Leipzig-Mockau","l":1,"x":628.9,"y":281.0},{"id":"WIE","s":"Leipzig-Wiederitzsch","l":1,"x":570.9,"y":271.0},{"id":"LNO","s":"Leipzig Nord","l":1,"x":588.9,"y":289.0},{"id":"DEL","s":"Delitzsch","l":1,"x":614.9,"y":259.0},{"id":"BIT","s":"Bitterfeld","l":0,"x":580.9,"y":229.0},{"id":"PAG","s":"München-Pasing","l":1,"x":483.5,"y":950.3},{"id":"MALS","s":"Abzw München-Landsberger Str","l":1,"x":487.8,"y":951.7},{"id":"LAI","s":"München Laim Pbf","l":1,"x":486.2,"y":950.5},{"id":"LRB","s":"München Laim Rbf","l":1,"x":487.4,"y":949.9},{"id":"ALL","s":"München-Allach","l":1,"x":480.8,"y":940.4},{"id":"KAN","s":"Abzw München-Kanal","l":1,"x":479.9,"y":949.6},{"id":"OBE","s":"München-Obermenzing","l":1,"x":481.7,"y":944.9},{"id":"PET","s":"Petershausen","l":1,"x":475.7,"y":912.0},{"id":"KFD","s":"München-Karlsfeld","l":1,"x":479.7,"y":933.0},{"id":"OLC","s":"Olching","l":1,"x":466.7,"y":940.0},{"id":"OST","s":"München Ost Pbf","l":1,"x":503.1,"y":954.9},{"id":"SUE","s":"München Süd","l":1,"x":496.2,"y":955.4},{"id":"FUR","s":"Fürth (Bay) Hbf","l":1,"x":421.6,"y":687.2},{"id":"VAC","s":"Vach","l":1,"x":419.7,"y":675.1},{"id":"STE","s":"Nürnberg-Stein","l":1,"x":425.1,"y":695.8},{"id":"HMA","s":"Abzw Hohe Marter","l":1,"x":430.3,"y":696.2},{"id":"EIB","s":"Nürnberg-Eibach","l":1,"x":429.9,"y":698.5},{"id":"RBF","s":"Nürnberg Rbf","l":1,"x":437.5,"y":698.0},{"id":"LWA","s":"Nürnberg-Langwasser","l":1,"x":442.0,"y":699.0},{"id":"DUT","s":"Nürnberg-Dutzendteich","l":1,"x":439.7,"y":693.9},{"id":"RWD","s":"Abzw Reichswald","l":1,"x":449.0,"y":700.2},{"id":"ROT","s":"Rottendorf","l":1,"x":296.7,"y":622.0},{"id":"HDW","s":"Würzburg-Heidingsfeld West","l":1,"x":286.7,"y":628.0},{"id":"VEI","s":"Veitshöchheim","l":1,"x":282.7,"y":614.0},{"id":"INH","s":"Ingolstadt Hbf","l":1,"x":480.3,"y":846.0},{"id":"RPF","s":"Regensburg-Prüfening","l":1,"x":556.8,"y":776.0},{"id":"ROS","s":"Regensburg Ost","l":1,"x":568.8,"y":780.0},{"id":"OBT","s":"Obertraubling","l":1,"x":575.8,"y":784.0},{"id":"WBR","s":"Abzw Weißenbrunn","l":1,"x":419.7,"y":538.0},{"id":"BLK","s":"Abzw Blankenheim","l":1,"x":291.6,"y":378.2},{"id":"RHB","s":"Rohrbach","l":1,"x":259.7,"y":592.0},{"id":"BUS","s":"Burgsinn (SFS)","l":1,"x":269.8,"y":540.0},{"id":"LOH","s":"Lohr","l":1,"x":223.6,"y":578.0},{"id":"LAP","s":"Langenprozelten","l":1,"x":239.6,"y":564.0},{"id":"SCH","s":"Schlüchtern","l":1,"x":234.4,"y":514.0},{"id":"ELM","s":"Elm","l":1,"x":228.4,"y":530.0}],"e":[{"k":"Mitte 009","a":"NEU","b":"NIE","m":4},{"k":"Mitte 012/14","a":"FFS","b":"FFH","m":6},{"k":"Mitte 012/370","a":"FFS","b":"FLG","m":12},{"k":"Mitte 014/1","a":"MZ","b":"FFH","m":38},{"k":"Mitte 021/35","a":"FFH","b":"ASC","m":45},{"k":"Mitte 023/1","a":"FFH","b":"OFF","m":7},{"k":"Mitte 023/1","a":"OFF","b":"HAN","m":14},{"k":"Mitte 023/2","a":"HAN","b":"ELM","m":50},{"k":"Mitte 023/2","a":"SCH","b":"FLI","m":16},{"k":"Mitte 023/2","a":"FLI","b":"FUL","m":18},{"k":"Mitte 033","a":"SCH","b":"ELM","m":3},{"k":"Mitte 023/2","a":"ELM","b":"SCH","m":3},{"k":"Mitte 023/3","a":"FUL","b":"BEB","m":59},{"k":"Mitte 023/4","a":"BLK","b":"BEB","m":6},{"k":"Mitte 023/4","a":"BEB","b":"GOE","m":84},{"k":"Mitte 025/1","a":"FFS","b":"FFO","m":5},{"k":"Mitte 025/1","a":"FFO","b":"HAN","m":17},{"k":"Mitte 025/2","a":"HAN","b":"ASC","m":24},{"k":"Mitte 025/3","a":"ASC","b":"LOH","m":40},{"k":"Mitte 025/4","a":"LOH","b":"LAP","m":5},{"k":"Mitte 025/4","a":"LAP","b":"GEM","m":6},{"k":"Mitte 025/5","a":"GEM","b":"WUE","m":44},{"k":"Mitte 032","a":"FLI","b":"BUR","m":36},{"k":"Mitte 032","a":"BUR","b":"RIE","m":10},{"k":"Mitte 032","a":"RIE","b":"GEM","m":6},{"k":"Mitte 300/1","a":"WUE","b":"RHB","m":22},{"k":"Mitte 300/2","a":"RHB","b":"BUS","m":35},{"k":"Mitte 300/2","a":"BUS","b":"FUL","m":37},{"k":"Mitte 300/3","a":"FUL","b":"KW","m":99},{"k":"Mitte 3201","a":"RIE","b":"LAP","m":8},{"k":"Mitte 360","a":"BUR","b":"BUS","m":2},{"k":"Mitte 361","a":"LOH","b":"RHB","m":4},{"k":"Nord 300/1","a":"KW","b":"GOE","m":55},{"k":"Nord 300/2","a":"GOE","b":"HH","m":100},{"k":"Ost 400/1","a":"WIT","b":"BER","m":91},{"k":"Ost 400/2","a":"BHT","b":"BGS","m":3},{"k":"Ost 400/3","a":"BGS","b":"BLA","m":8},{"k":null,"a":"BER","b":"BHT","m":0},{"k":"Süd 005/3","a":"PLA","b":"PSS","m":55},{"k":"Süd 015/2","a":"ANS","b":"CRA","m":40},{"k":"Süd 015/3","a":"CRA","b":"AAL","m":50},{"k":"Süd 015/3","a":"AAL","b":"STU","m":100},{"k":"Süd 018/2","a":"TRE","b":"AUG","m":90},{"k":"Süd 035/2","a":"ING","b":"TRE","m":44},{"k":"Süd 035/3","a":"TRE","b":"ANS","m":49},{"k":"Süd 044","a":"INH","b":"RPF","m":70},{"k":null,"a":"ING","b":"INH","m":4},{"k":"Süd 048/2","a":"BAM","b":"UNT","m":25},{"k":"Süd 048/2","a":"UNT","b":"LIC","m":15},{"k":"Süd 048/3","a":"LIC","b":"PRO","m":50},{"k":"Süd 061","a":"CRA","b":"STU","m":100},{"k":"Süd 500","a":"UNT","b":"WBR","m":55},{"k":"Süd 500","a":"WBR","b":"ERF","m":55},{"k":"Süd 501","a":"COB","b":"WBR","m":12},{"k":"Südost 200/1","a":"HAL","b":"GRB","m":10},{"k":"Südost 200/2","a":"GRB","b":"MOC","m":38},{"k":"Südost 200/300","a":"WIE","b":"LNO","m":3},{"k":"Südost 200/300","a":"LNO","b":"LEI","m":3},{"k":null,"a":"MOC","b":"LNO","m":4},{"k":"Südost 300/1","a":"LEI","b":"BIT","m":33},{"k":"Südost 340","a":"HAL","b":"DEL","m":25},{"k":null,"a":"DEL","b":"BIT","m":15},{"k":"Südost 400/1","a":"WIT","b":"BIT","m":40},{"k":"Südost 400/1","a":"BIT","b":"HAL","m":30},{"k":"Südost 400/2","a":"HAL","b":"GKO","m":25},{"k":"Südost 400/3","a":"GKO","b":"SAA","m":22},{"k":"Südost 400/4","a":"SAA","b":"ERF","m":61},{"k":"Südost 400/5","a":"ERF","b":"BLK","m":100},{"k":"Südost 404","a":"HAL","b":"HOH","m":8},{"k":"Südost 404#2","a":"AMM","b":"HOH","m":14},{"k":"Südost 405/210","a":"AMM","b":"DIS","m":6},{"k":"Südost 408","a":"PLN","b":"AMM","m":9},{"k":null,"a":"HAL","b":"AMM","m":5},{"k":"Südost 410/610","a":"GKO","b":"LEI","m":35},{"k":"Südost 419","a":"GRO","b":"ERF","m":50},{"k":"Südost 500","a":"ERF","b":"LEI","m":120},{"k":"Südost 600","a":"PRO","b":"GRO","m":100},{"k":"Südost 600","a":"GRO","b":"SAA","m":15},{"k":"Süd 001/4","a":"AUG","b":"OLC","m":50},{"k":"Süd 001/4","a":"OLC","b":"PAG","m":6},{"k":"Süd 001/4","a":"PAG","b":"MALS","m":6},{"k":null,"a":"MALS","b":"MUC","m":3},{"k":"Süd 063","a":"PAG","b":"MUC","m":9},{"k":"Süd 107","a":"MUC","b":"LRB","m":5},{"k":"Süd 108","a":"LRB","b":"OBE","m":5},{"k":"Süd 035/1","a":"OBE","b":"ALL","m":5},{"k":null,"a":"LRB","b":"LAI","m":1},{"k":"Süd 035/1","a":"MUC","b":"KAN","m":6},{"k":"Süd 035/1","a":"KAN","b":"OBE","m":2},{"k":"Süd 035/1","a":"ALL","b":"KFD","m":3},{"k":"Süd 035/1","a":"KFD","b":"PET","m":12},{"k":"Süd 035/1","a":"PET","b":"ING","m":53},{"k":"Süd 037","a":"KAN","b":"PAG","m":6},{"k":"Süd 050/1","a":"MUC","b":"SUE","m":4},{"k":"Süd 050/1","a":"SUE","b":"OST","m":6},{"k":"Süd 051","a":"SUE","b":"LRB","m":6},{"k":"Süd 024","a":"NBG","b":"FUR","m":8,"k2":["Süd 048/1"]},{"k":"Süd 024","a":"FUR","b":"ROT","m":91},{"k":"Süd 024","a":"ROT","b":"WUE","m":5},{"k":"Süd 048/1","a":"FUR","b":"VAC","m":5},{"k":"Süd 048/1","a":"VAC","b":"BAM","m":50},{"k":"Süd 005/1","a":"NBG","b":"DUT","m":4},{"k":"Süd 005/1","a":"DUT","b":"RWD","m":8},{"k":"Süd 005/1","a":"RWD","b":"RPF","m":90},{"k":"Süd 005/1","a":"RPF","b":"REG","m":3},{"k":"Süd 023","a":"DUT","b":"LWA","m":2},{"k":"Süd 023","a":"LWA","b":"RBF","m":2},{"k":null,"a":"LWA","b":"RWD","m":5},{"k":"Süd 018","a":"RBF","b":"EIB","m":6},{"k":"Süd 018/1","a":"NBG","b":"EIB","m":8},{"k":"Süd 018/1","a":"EIB","b":"TRE","m":52},{"k":"Süd 015/1","a":"NBG","b":"STE","m":6},{"k":"Süd 015/1","a":"STE","b":"ANS","m":54},{"k":null,"a":"HMA","b":"STE","m":3},{"k":null,"a":"RBF","b":"HMA","m":5},{"k":null,"a":"HMA","b":"EIB","m":3},{"k":"Süd 035/4","a":"ANS","b":"HDW","m":78},{"k":"Süd 035/4","a":"HDW","b":"WUE","m":2},{"k":"Mitte 025/5","a":"WUE","b":"VEI","m":5},{"k":"Süd 005/2","a":"REG","b":"ROS","m":5},{"k":"Süd 005/2","a":"ROS","b":"OBT","m":8},{"k":"Süd 005/2","a":"OBT","b":"PLA","m":62},{"k":"Süd 350","a":"ING","b":"RWD","m":89}],"st":{"Mitte 009":"Mitte La-Str. 009 Neu Isenburg - Frankfurt Niederrad","Mitte 012/14":"Mitte La-Str. 012/14 Frankfurt Süd - Hbf Umleitung FFOR","Mitte 012/370":"Mitte La-Str. 012/370 Frankfurt Süd - Flughafen Fernbf","Mitte 014/1":"Mitte La-Str. 014/1 Mainz Hbf - Frankfurt Hbf","Mitte 021/35":"Mitte La-Str. 021/35 Frankf Hbf - Aschaffenb Umleitung FDA","Mitte 023/1":"Mitte La-Str. 023/1 Frankfurt(M) Hbf - Hanau via Offenbach","Mitte 023/2":"Mitte La-Str. 023/2 Hanau - Fulda Hbf","Mitte 023/3":"Mitte La-Str. 023/3 Fulda Hbf - Bebra Pbf","Mitte 023/4":"Mitte La-Str. 023/4 Abzw. Blankenheim - Bebra - Göttingen","Mitte 025/1":"Mitte La-Str. 025/1 Frankfurt Süd - Ost - Hanau","Mitte 025/2":"Mitte La-Str. 025/2 Hanau - Aschaffenburg","Mitte 025/3":"Mitte La-Str. 025/3 Aschaffenburg - Lohr","Mitte 025/4":"Mitte La-Str. 025/4 Lohr - Gemünden (Main)","Mitte 025/5":"Mitte La-Str. 025/5 Gemünden (Main) - Würzburg Hbf","Mitte 032":"Mitte La-Str. 032 Flieden - Gemünden (Main)","Mitte 033":"Mitte La-Str. 033 Schlüchtern - Elm","Mitte 300/1":"Mitte La-Str. 300/1 SFS Würzburg Hbf - Rohrbach","Mitte 300/2":"Mitte La-Str. 300/2 SFS Rohrbach - Fulda","Mitte 300/3":"Mitte La-Str. 300/3 SFS Fulda Hbf - Kassel Wilhelmshöhe","Mitte 3201":"Mitte La-Str. 3201 Abzw. Rieneck - Langenprozelten","Mitte 360":"Mitte La-Str. 360 Überleitung ABS-SFS Burgsinn","Mitte 361":"Mitte La-Str. 361 Nantenbacher Kurve","Nord 300/1":"Nord La-Str. 300/1 SFS Kassel Wilhelmshöhe - Göttingen","Nord 300/2":"Nord La-Str. 300/2 SFS Göttingen - Hannover Hbf","Ost 400/1":"Ost La-Str. 400/1 Lutherstadt Wittenbg. - Berlin Hbf","Ost 400/2":"Ost La-Str. 400/2 Berlin Hbf tief - Bln Gesundbrunnen","Ost 400/3":"Ost La-Str. 400/3 Bln Gesundbrunnen - Blankenburg","Süd 001/4":"Süd La-Str. 001/4 Augsburg - München (MALS)","Süd 005/1":"Süd La-Str. 005/1 Nürnberg - Regensburg","Süd 005/2":"Süd La-Str. 005/2 Regensburg - Plattling","Süd 005/3":"Süd La-Str. 005/3 Plattling - Passau","Süd 015/1":"Süd La-Str. 015/1 Nürnberg - Ansbach","Süd 015/2":"Süd La-Str. 015/2 Ansbach - Crailsheim","Süd 015/3":"Süd La-Str. 015/3 Crailsheim - Aalen - Stuttgart","Süd 018":"Süd La-Str. 018 Nürnberg-Rbf - Nürnberg-Eibach","Süd 018/1":"Süd La-Str. 018/1 Nürnberg - Treuchtlingen","Süd 018/2":"Süd La-Str. 018/2 Treuchtlingen - Augsburg Hbf","Süd 023":"Süd La-Str. 023 Nürnberg-Dutzendteich - Nürnberg-Rbf","Süd 024":"Süd La-Str. 024 Nürnberg Hbf - Würzburg Hbf","Süd 035/1":"Süd La-Str. 035/1 München Hbf - Ingolstadt Nord","Süd 035/2":"Süd La-Str. 035/2 Ingolstadt Nord - Treuchtlingen(Altmühltal)","Süd 035/3":"Süd La-Str. 035/3 Treuchtlingen - Ansbach","Süd 035/4":"Süd La-Str. 035/4 Ansbach - Würzburg","Süd 037":"Süd La-Str. 037 Abzw. Kanal - Mü.-Pasing","Süd 044":"Süd La-Str. 044 Ingolstadt Hbf - Reg.-Prüfening Umleitung","Süd 048/1":"Süd La-Str. 048/1 Nürnberg - Bamberg","Süd 048/2":"Süd La-Str. 048/2 Bamberg - Lichtenfels","Süd 048/3":"Süd La-Str. 048/3 Lichtenfels - Probstzella","Süd 050/1":"Süd La-Str. 050/1 München Hbf - München Ost Pbf","Süd 051":"Süd La-Str. 051 München Süd - München Laim","Süd 061":"Süd La-Str. 061 Crailsheim - Stuttgart Hbf via TB","Süd 063":"Süd La-Str. 063 München Hbf - Pasing","Süd 107":"Süd La-Str. 107 München Hbf - Laim Rbf","Süd 108":"Süd La-Str. 108 München Laim - München Allach","Süd 350":"Süd La-Str. 350 SFS Ingolstadt Nord - Abzw. Reichswald","Süd 500":"Süd La-Str. 500 Unterleiterbach - Erfurt","Süd 501":"Süd La-Str. 501 SFS VDE 8 via Coburg","Südost 200/1":"Südost La-Str. 200/1 Halle(S) - Gröbers","Südost 200/2":"Südost La-Str. 200/2 Gröbers - Lpz. Mockau","Südost 200/300":"Südost 200/300 Lp. Wiederitzsch - Lp. Nord - Leipzig Hbf","Südost 300/1":"Südost La-Str. 300/1 Leipzig Hbf - Bitterfeld","Südost 340":"Südost La-Str. 340 Halle - Delitzsch","Südost 400/1":"Südost La-Str. 400/1 Lutherstadt Wittenberg - Halle(S) Hbf","Südost 400/2":"Südost La-Str. 400/2 Halle(S) - Großkorbetha","Südost 400/3":"Südost La-Str. 400/3 Großkorbetha - Abzw Saaleck","Südost 400/4":"Südost La-Str. 400/4 Abzw Saaleck - Erfurt Hbf","Südost 400/5":"Südost La-Str. 400/5 Erfurt Hbf - Abzw Blankenheim","Südost 404":"Südost La-Str. 404 Halle(S) - Abzw Hohenthurm via Gbf","Südost 404#2":"Südost La-Str. 404 Halle(S) Ammendorf- Abzw Hohenthurm","Südost 405/210":"Südost La-Str. 405/210 Halle Ammendorf - Diskau","Südost 408":"Südost La-Str. 408 Abzw Planena - Halle(S) Ammendorf","Südost 410/610":"Südost La-Str. 410/610 Großkorbetha - Leipzig Hbf","Südost 419":"Südost La-Str. 419 Bogendreieck Großheringen","Südost 500":"Südost La-Str. 500 Erfurt - Leipzig","Südost 600":"Südost La-Str. 600 Probstzella - Abzw. Saaleck Saalebahn"},"kn":[["NBG","Nürnberg"],["MUC","München"],["FFH","Frankfurt"],["HAL","Halle"],["LEI","Leipzig"],["BER","Berlin"]]};
   var MAP = (function () {
@@ -2075,7 +2216,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         }
       } else if (ctx.mode === 'vor') {
         var CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-        var l = plist().filter(function (p) { return !q || (p.n + ' ' + p.k.join(' ')).toLowerCase().indexOf(q) >= 0; });
+        var l = plist().filter(function (p) { return !q || (p.n + ' ' + (ueb[p.id] || '') + ' ' + p.k.map(kn).join(' ')).toLowerCase().indexOf(q) >= 0; });
         l.sort(function (x, y) { return ((use[y.id] || 0) - (use[x.id] || 0)) || (y.own - x.own) || (x.o - y.o); });
         h += l.length ? l.map(function (p) {
           var op = ctx.open === p.id;
