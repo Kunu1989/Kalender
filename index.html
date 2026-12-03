@@ -8,7 +8,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 <style>
-/* Layout: eine Spalte fürs Handy. Startseite = Kachelrahmen, Fahrt eintragen = Karten untereinander, unten feste Speichern-Leiste */
+/* Layout: eine Spalte fürs Handy. Startseite = Kachelrahmen, Fahrt eintragen = Karten untereinander, unten eine Meldungsleiste (nur bei Fehlern), gespeichert wird automatisch */
 :root {
   --bg: #F5F6F7;
   --card: #FFFFFF;
@@ -670,6 +670,10 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .msg { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
 .msg.ok { background: var(--ok-bg); color: var(--ok-fg); }
 .msg.err { background: var(--err-bg); color: var(--err); }
+.svs { position: fixed; z-index: 5; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--ok-bg); color: var(--ok-fg); font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.18); pointer-events: none; }
+#view-fahrt { padding-bottom: 48px; }
+#view-fahrt .in { font-weight: 700; }
+#view-fahrt .in::placeholder { font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile, .acc summary svg, .inbtn svg { transition: none; }
@@ -906,10 +910,10 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       <div id="zul"></div>
     </section>
 
-    <div class="savebar">
+    <div class="savebar" id="savebar" hidden>
       <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
-      <button type="button" class="btn" id="save">Speichern</button>
     </div>
+    <p class="svs" id="svs" role="status" aria-live="polite" hidden>Gespeichert ✓</p>
   </section>
 </div>
 
@@ -1079,6 +1083,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     $$('.zbe').forEach(growTa);
     lokHints();
     recalc();
+    markDirty();
   }
 
   /* ---- Berechnungen ---- */
@@ -1245,7 +1250,6 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     setDate(parseIso(nx));
   });
   $('#c-pruefen').addEventListener('change', updatePr);
-  $('#save').addEventListener('click', function () { setTimeout(updatePr, 0); });
   function syncDots() {
     $$('details.accx').forEach(function (det) {
       var filled = $$('[data-k]', det).some(function (el) { return el.value.trim() !== ''; }) || $$('[data-c]', det).some(function (el) { return el.checked; });
@@ -1314,12 +1318,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     m.textContent = t || '';
     m.className = 'msg' + (kind ? ' ' + kind : '');
     m.hidden = !t;
+    $('#savebar').hidden = !t;
   }
 
   /* ---- Datumswechsel ---- */
   function onDate() {
+    flushSave();
     var d = parseIso($('#datum').value);
-    if (!d) { $('#wtag').textContent = ''; $('#feier').hidden = true; return; }
+    if (!d) { shown = ''; dirty = false; $('#wtag').textContent = ''; $('#feier').hidden = true; return; }
     $('#wtag').textContent = WK[d.getDay()];
     var h = holiday(d);
     $('#feier').hidden = !h;
@@ -1327,6 +1333,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     var saved = loadAll()[iso(d)];
     delete $('#ex-tausch').dataset.open;
     if (saved) apply(saved); else reset();
+    shown = iso(d); dirty = false; clearTimeout(saveT);
     syncExtra();
   }
   function syncExtra() {
@@ -1379,7 +1386,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       el.setAttribute('aria-invalid', 'true');
       msg('Uhrzeit prüfen: bitte als hh:mm eingeben.', 'err');
     } else if (n !== '') {
+      var was = el.value;
       el.value = n;
+      if (n !== was && inForm(el)) edited();
       el.removeAttribute('aria-invalid');
       if (el.id === 'p1a') syncPause('p1a', 'p1e');
       if (el.id === 'p2a') syncPause('p2a', 'p2e');
@@ -1415,27 +1424,45 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
   $('#prev').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), -1)); });
   $('#next').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), 1)); });
 
-  $('#save').addEventListener('click', function () {
-    var d = parseIso($('#datum').value);
-    if (!d) { msg('Bitte ein Datum wählen.', 'err'); $('#datum').focus(); return; }
-    var bad = $$('.t').filter(function (el) { return el.value.trim() !== '' && normTime(el.value) === null; });
-    if (bad.length) {
-      bad.forEach(function (el) { el.setAttribute('aria-invalid', 'true'); });
-      bad[0].focus();
-      msg('Uhrzeit prüfen: bitte als hh:mm eingeben.', 'err');
-      return;
-    }
-    $$('.t').forEach(function (el) { var n = normTime(el.value); if (n) el.value = n; });
-    recalc();
+  /* ---- Automatisch speichern (ohne Speichern-Knopf) ----
+     Lokal sofort (0,6 s nach der letzten Eingabe), beim Tageswechsel, beim Verlassen der Ansicht
+     und wenn die App in den Hintergrund geht. Der Abgleich mit Google Drive läuft im 60-Sekunden-Takt. */
+  var shown = '', dirty = false, saveT = 0, okT = 0;
+  function flash() {
+    var p = $('#svs'); p.hidden = false;
+    clearTimeout(okT); okT = setTimeout(function () { p.hidden = true; }, 1800);
+  }
+  function flushSave() {
+    clearTimeout(saveT);
+    if (!dirty || !shown) return false;
+    dirty = false;
     try {
       var all = loadAll();
-      all[iso(d)] = collect();
+      all[shown] = collect();
       localStorage.setItem(STORE, JSON.stringify(all));
-      msg('Gespeichert für ' + shortLabel(d) + ', nur auf diesem Gerät.', 'ok');
     } catch (err) {
+      dirty = true;
       msg('Speichern nicht möglich: Der Browser blockiert den Gerätespeicher.', 'err');
+      return false;
     }
-  });
+    if (shown === $('#datum').value) updatePr();
+    flash();
+    return true;
+  }
+  function markDirty() {
+    if (AL || !shown) return;
+    dirty = true;
+    clearTimeout(saveT);
+    saveT = setTimeout(flushSave, 600);
+  }
+  function edited() {
+    if (AL) return;
+    if (!shown) { msg('Bitte ein Datum wählen, sonst wird nichts gespeichert.', 'err'); return; }
+    markDirty();
+  }
+  function inForm(el) { return !!(el && el.closest && el.closest('#view-fahrt') && el.id !== 'datum'); }
+  document.addEventListener('input', function (e) { if (inForm(e.target)) edited(); });
+  document.addEventListener('change', function (e) { var t = e.target; if (inForm(t) && (t.type === 'checkbox' || t.type === 'date')) edited(); });
 
   /* ---- Auswahllisten (Schichtnr., Pause Ende) ---- */
   var SCHICHT = ['Ruhe', 'Büro', 'KFP', 'MFP', 'aus Nacht', 'Urlaub', 'Krank ohne AU', 'Krank mit AU', 'Se 20', 'Se 27', 'A 209', 'So 5'];
@@ -3419,6 +3446,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function run(opt) {
       opt = opt || {};
+      flushSave();
       var cfg = ld(CFG, null);
       if (!cfg || !cfg.url) return Promise.resolve();
       if (busy) { again = true; return Promise.resolve(); }
@@ -3457,11 +3485,12 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       });
     }
     function sched(ms) { clearTimeout(timer); timer = setTimeout(function () { run(); }, ms || 4000); }
-    Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && isData(k)) sched(); };
+    Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && isData(k) && k !== STORE) sched(); };
     Storage.prototype.removeItem = function (k) { rawRem.call(this, k); if (this === localStorage && isData(k)) sched(); };
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
+    document.addEventListener('visibilitychange', function () { run(); });
+    window.addEventListener('pagehide', function () { run(); });
     window.addEventListener('online', function () { run(); });
-    setInterval(function () { if (!document.hidden) run(); }, 90000);
+    setInterval(function () { if (!document.hidden) run(); }, 60000);
     $('#sy-banner').addEventListener('click', function () { banner(false); run({ apply: true }); });
 
     /* ---- Verwaltung ---- */
@@ -3564,7 +3593,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     bind();
     return {
       show: function () { V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; paint(); },
-      start: function () { chip(); run({ startup: true }); }
+      start: function () { chip(); run({ startup: true }); },
+      now: function () { run(); }
     };
   })();
 
@@ -3586,6 +3616,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     if (focus) { var el = $('#h-' + v); if (el) el.focus({ preventScroll: true }); }
   }
   window.addEventListener('hashchange', function () { route(true); });
+  window.addEventListener('hashchange', function (e) { flushSave(); if (/#fahrt-eintragen$/.test(e.oldURL || '') && location.hash !== '#fahrt-eintragen') setTimeout(function () { SYNC.now(); }, 60); });
 
   /* ---- Start ---- */
   (function init() {
