@@ -570,6 +570,23 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .krow .btn2 { flex: 1 1 auto; min-height: 44px; font-size: 15px; }
 .krow .btn2.main, .k-act .btn2.main, .k-card .btn2.main { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .knote { font-size: 13px; color: var(--muted); margin: 0; }
+.abp { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 20, 28, .55); font-family: var(--font); }
+.abp[hidden] { display: none; }
+.abp-c { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: var(--card); color: var(--ink); border-radius: 20px; padding: 18px 18px 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.abp-c h2 { margin: 0 0 4px; font-size: 21px; }
+.abp-s { margin: 0 0 8px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.abp-a { display: flex; gap: 8px; margin-top: 12px; }
+.abp-a .btn2 { flex: 1; }
+.ab-sec { margin: 12px 0 0; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ab-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ab-sec + .ab-r { border-top: 0; }
+.ab-r:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.abx { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--fb); background: var(--fbg); display: inline-flex; align-items: center; justify-content: center; }
+.abx svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.ab-r[aria-checked="true"] .abx { background: var(--k-g); border-color: var(--k-g); }
+.ab-r[aria-checked="true"] .abx svg { opacity: 1; }
+.ab-n { flex: 1; min-width: 0; }
+.ab-d { flex: none; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ks { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: var(--font); }
 .ks[hidden] { display: none; }
 .ks-top { padding: 10px max(16px, env(safe-area-inset-left, 0px)); background: var(--card); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
@@ -958,6 +975,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
   <div class="mo-bar"><button type="button" class="mo-x" id="ks-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ks-t"></b></div>
   <div class="ks-top" id="ks-top"></div>
   <div class="ks-body" id="ks-body"></div>
+</div>
+<div class="abp" id="abp" role="dialog" aria-modal="true" aria-labelledby="abp-t" hidden>
+  <div class="abp-c">
+    <h2 id="abp-t">Monatsabschluss</h2>
+    <p class="abp-s" id="abp-s"></p>
+    <div id="abp-l"></div>
+    <div class="abp-a"><button type="button" class="btn2" id="abp-later">Später</button><button type="button" class="btn2 main" id="abp-go">Zum Monat</button></div>
+  </div>
 </div>
 <div class="ks" id="ho" role="dialog" aria-modal="true" aria-labelledby="ho-t" hidden>
   <div class="mo-bar"><button type="button" class="mo-x" id="ho-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ho-t">Hotels</b></div>
@@ -3014,6 +3039,67 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
   lokHints();
 
   /* ---- Monat: Zulagen, Abzüge, Ausbleibezeit ---- */
+  /* ---- Monatsabschluss: Checkliste und Pop-up ---- */
+  var ABS = (function () {
+    var KEY = 'fk-abschluss-v1';
+    var ITEMS = [['eb1', 'Erfassungsbeleg Fahrtrainer', 1], ['eb2', 'Erfassungsbeleg Büro', 1], ['aus', 'Ausbleibezeit verschickt', 1], ['az', 'Arbeitszeit gecheckt', 2], ['zu', 'Zulagen gecheckt', 2]];
+    var MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    var CHK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var ov = $('#abp'), api = { onChange: null }, popM = '';
+    function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+    function get(m) { return load()[m] || {}; }
+    function fmtD(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
+    function mName(m) { var p = m.split('-'); return MN[+p[1] - 1] + ' ' + p[0]; }
+    function prevMonth() { var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
+    function set(m, k, on) {
+      var all = load(), r = all[m] || {};
+      if (on) r[k] = iso(new Date()); else delete r[k];
+      all[m] = r;
+      try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {}
+    }
+    function row(m, it, r) {
+      var on = !!r[it[0]];
+      return '<button type="button" class="ab-r" role="checkbox" aria-checked="' + on + '" data-abk="' + it[0] + '" data-abm="' + m + '"><span class="abx">' + CHK + '</span><span class="ab-n">' + it[1] + '</span><span class="ab-d">' + fmtD(r[it[0]]) + '</span></button>';
+    }
+    function rows(m, grp) { var r = get(m); return ITEMS.filter(function (it) { return !grp || it[2] === grp; }).map(function (it) { return row(m, it, r); }).join(''); }
+    api.html = function (m) {
+      return '<div class="k-card" id="ab-tab"><h3>Monatsabschluss</h3><p class="ab-sec">Bis Monatsende</p>' + rows(m, 1) + '<p class="ab-sec">Nach der Abrechnung</p>' + rows(m, 2) + '</div>';
+    };
+    function openCount(m) { var r = get(m); return ITEMS.filter(function (it) { return it[2] === 1 && !r[it[0]]; }).length; }
+    function paintPop() {
+      $('#abp-s').textContent = 'Für ' + mName(popM) + ' fehlt noch etwas:';
+      $('#abp-l').innerHTML = rows(popM, 1);
+    }
+    function closePop() { if (!ov.hidden) ov.hidden = true; }
+    function maybeOpen() {
+      if (!ov.hidden || !ov.parentNode) return;
+      var m = prevMonth();
+      if (!openCount(m)) return;
+      popM = m; paintPop(); ov.hidden = false;
+      var f = $('#abp-l .ab-r'); if (f) f.focus({ preventScroll: true });
+    }
+    api.maybeOpen = maybeOpen;
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-abk]') : null;
+      if (!b) return;
+      var m = b.dataset.abm, k = b.dataset.abk, on = b.getAttribute('aria-checked') !== 'true';
+      set(m, k, on);
+      b.setAttribute('aria-checked', on);
+      b.querySelector('.ab-d').textContent = on ? fmtD(iso(new Date())) : '';
+      if (ov.hidden || !ov.contains(b)) return;
+      if (api.onChange) api.onChange();
+      if (!openCount(m)) setTimeout(function () { if (!openCount(popM)) closePop(); }, 500);
+    });
+    $('#abp-later').addEventListener('click', closePop);
+    $('#abp-go').addEventListener('click', function () {
+      closePop();
+      if (api.goMonth) api.goMonth(popM);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closePop(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybeOpen(); });
+    return api;
+  })();
+
   var MON = (function () {
     var KM = 'fk-monat-v1';
     function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
@@ -3152,6 +3238,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       });
       h += '<div class="az-b"><b>VFK</b>' + azInp('vfk_u', V.vfk_u, M.vfk_u) + '<span></span>' + azInp('vfk_l', V.vfk_l, M.vfk_l) + '<span class="az-t" data-wt="vfk_s"></span><span></span></div></div>';
       h += '<div class="k-card"><label class="lbl" for="az-kt">Korrektur</label><textarea class="in mo-kom" id="az-kt" rows="2"></textarea><label class="lbl" for="az-ko">Kommentar</label><textarea class="in mo-kom" id="az-ko" rows="3"></textarea></div>';
+      h += ABS.html(S.m);
       return h;
     }
     function azPaint(force) {
@@ -3500,6 +3587,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     $('#mo-info').addEventListener('click', function () { S.info = true; render(); window.scrollTo(0, 0); });
     bind();
+    ABS.goMonth = function (m) { S.m = m; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
+    ABS.onChange = function () { if (!$('#view-monat').hidden && S.tab === 'a') render(); };
     return { show: function () { S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
   })();
 
@@ -3824,6 +3913,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     setDate(new Date());
     route(false);
     SYNC.start();
+    ABS.maybeOpen();
   })();
 })();
 </script>
