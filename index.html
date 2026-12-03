@@ -2393,11 +2393,11 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
     function fromTrips(items) {
-      var all = loadAll(), S = {}, B = {}, V = {}, K = {}, KB = {}, VT = {}, BT = {};
+      var all = loadAll(), S = {}, ST = {}, B = {}, V = {}, K = {}, KB = {}, VT = {}, BT = {};
       Object.keys(all).forEach(function (day) {
         var e = all[day] || {};
         (e.trips || []).forEach(function (t) {
-          if (!isGf(t.zug)) (t.kette || []).forEach(function (k) { (S[k] = S[k] || []).push(day); });
+          if (!isGf(t.zug)) (t.kette || []).forEach(function (k) { (S[k] = S[k] || []).push(day); (ST[k] = ST[k] || []).push({ day: day, k: k, z: String(t.zug || '').trim(), v: '' }); });
           var km = parseFloat(String(t.km || '').replace(',', '.')) || 0;
           var b = brOf(t.lok, items); if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
           parseLok(t.lok).forEach(function (k) {
@@ -2407,7 +2407,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           });
         });
       });
-      return { S: S, B: B, V: V, K: K, KB: KB, VT: VT, BT: BT };
+      return { S: S, ST: ST, B: B, V: V, K: K, KB: KB, VT: VT, BT: BT };
     }
 
     /* ---------- Strecke ---------- */
@@ -2539,7 +2539,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       l.sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
       if (!l.length) return '<p class="k-empty">Keine Kette gefunden.</p>';
       return l.map(function (p) {
-        return '<button type="button" class="k-it' + (sS.kd === p.id ? ' sel' : '') + '" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(A.title(p.id)) + '</b></div>' +
+        return '<button type="button" class="k-it' + (sS.kd === p.id ? ' sel' : '') + '" data-kd="' + esc(p.id) + '"><div class="a"><b>' + esc(p.n) + '</b></div>' +
           (p.ue || p.km ? '<div class="tt">' + [p.ue ? 'über ' + esc(p.ue) : '', p.km ? esc(p.km) + ' km' : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</button>';
       }).join('');
     }
@@ -2589,6 +2589,22 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       body.innerHTML = sFormCard({ lb: '', n: '', z: '', v: '', b: '' }, 'Neue Strecke') +
         '<div class="k-act"><button type="button" class="btn2 main" data-sesave="1">Speichern</button><button type="button" class="btn2" data-secancel="1">Abbrechen</button></div>';
     }
+    function sVerlauf(r, T) {
+      var L = (T.ST[r.k] || []).slice(), have = {};
+      L.forEach(function (e) { have[e.day] = 1; });
+      var seed = (SEED.s[r.k] || {}).d || [];
+      seed.forEach(function (d) { if (!have[d]) { have[d] = 1; L.push({ day: d, k: r.k, z: '', v: 'aus Excel' }); } });
+      r.own.forEach(function (d) { if (!have[d]) { have[d] = 1; L.push({ day: d, k: r.k, z: '', v: 'von Hand nachgetragen' }); } });
+      if (!L.length) return '<p class="k-empty" style="margin:0">Noch keine Fahrt mit Datum erfasst.</p>';
+      L.sort(function (a, c) { return a.day < c.day ? 1 : a.day > c.day ? -1 : 0; });
+      var h = '', cur = '';
+      L.forEach(function (e) {
+        var m = e.day.slice(0, 7);
+        if (m !== cur) { cur = m; h += '<div class="vl-m">' + VM[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</div>'; }
+        h += vlRow(e, false);
+      });
+      return h;
+    }
     function renderSD(body, T) {
       var r = sInfo(sS.d, T), s = status(r.vb), dead = !!KD.dead[r.k], vb = vbOf(r.k), h = '';
       $('#h-strecke').textContent = kn(r.k);
@@ -2608,7 +2624,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<div class="k-kv"><span>Kundig bis (Zettel)</span><b>' + fmt(r.z) + '</b></div>' +
         '<div class="k-kv"><span>Befahrungen gesamt</span><b>' + r.ds.length + '</b></div></div>' +
         '<div class="k-card"><h3>Von / Bis</h3>' + (vbHtml(r.k) || '<p class="vw-p">keine Angabe</p>') + '</div>' +
-        '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.ds) + '</div>';
+        '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.ds) + '</div>' +
+        '<div class="k-card"><h3>Verlauf</h3>' + sVerlauf(r, T) + '</div>';
       h += '<div class="k-act">' + (dead ? '<button type="button" class="btn2 main" data-srest="1">Wiederherstellen</button>' : '<button type="button" class="btn2" data-sedit="1">Bearbeiten</button>') + '</div>';
       if (r.own.length) {
         h += '<div class="k-card"><h3>Von Hand nachgetragen</h3>' + r.own.slice().sort().reverse().map(function (d) {
@@ -2801,6 +2818,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     /* ---------- Ereignisse ---------- */
     $('#st-body').addEventListener('click', function (e) {
       var t = e.target, b;
+      if ((b = t.closest('[data-goday]'))) { setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
       if ((b = t.closest('[data-stab]'))) { sS.tab = b.dataset.stab; renderS(); return; }
       if ((b = t.closest('[data-kd]'))) { sS.kd = b.dataset.kd; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
       if (t.closest('[data-knew]')) { sS.kd = KET.api.create(); sS.kconf = false; renderS(); window.scrollTo(0, 0); var ni = $('#kf-n'); if (ni) { ni.focus(); ni.select(); } return; }
