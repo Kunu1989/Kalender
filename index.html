@@ -2618,8 +2618,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<div class="k-act"><button type="button" class="btn2 main" data-sesave="1">Speichern</button><button type="button" class="btn2" data-secancel="1">Abbrechen</button></div>';
     }
     function sVerlauf(r, T) {
-      var L = (T.ST[r.k] || []).slice(), have = {};
-      L.forEach(function (e) { have[e.day] = 1; });
+      var L = [], have = {};
+      (T.ST[r.k] || []).forEach(function (e) { if (!have[e.day]) { have[e.day] = 1; L.push(e); } });
       var seed = (SEED.s[r.k] || {}).d || [];
       seed.forEach(function (d) { if (!have[d]) { have[d] = 1; L.push({ day: d, k: r.k, z: '', v: 'aus Excel' }); } });
       r.own.forEach(function (d) { if (!have[d]) { have[d] = 1; L.push({ day: d, k: r.k, z: '', v: 'von Hand nachgetragen' }); } });
@@ -2629,7 +2629,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       L.forEach(function (e) {
         var m = e.day.slice(0, 7);
         if (m !== cur) { cur = m; h += '<div class="vl-m">' + VM[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</div>'; }
-        h += vlRow(e, false);
+        var d = e.day.split('-');
+        h += '<button type="button" class="vl-r" data-goday="' + esc(e.day) + '"><b class="vl-d">' + d[2] + '.' + d[1] + '.' + d[0].slice(2) + '</b></button>';
       });
       return h;
     }
