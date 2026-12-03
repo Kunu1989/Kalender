@@ -808,7 +808,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     <header class="bar">
       <a class="back" id="mo-back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Start</span></a>
       <h1 class="ftitle" id="h-monat" tabindex="-1">Monat</h1>
-      <button type="button" class="k-ib" id="mo-info" style="margin-left:auto" aria-label="Infos zu den Zulagen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+      <button type="button" class="k-ib" id="mo-info" style="margin-left:auto" aria-label="Infos zur Arbeitszeit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
     </header>
     <div id="mo-body"></div>
   </section>
@@ -3399,10 +3399,10 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function sumHtml(id, label) { return '<div class="mo-s"><span>' + label + '</span><b id="' + id + '"></b></div>'; }
     function render() {
       var body = $('#mo-body'), p = S.m.split('-'), rc = rec(), C = compute();
-      $('#mo-info').hidden = !(S.tab === 'z' && !S.info && !S.d);
+      $('#mo-info').hidden = !(S.tab === 'a' && !S.info && !S.d);
       if (S.info) {
-        $('#mo-back-t').textContent = 'Monat'; $('#h-monat').textContent = 'Infos zu Zulagen';
-        var eh = ''; ERL.forEach(function (e) { eh += '<div class="k-card">' + (e.k ? '<span class="er-k">' + esc(e.k) + '</span>' : '') + '<h3>' + esc(e.t) + '</h3><p class="er-x">' + esc(e.x) + '</p></div>'; });
+        $('#mo-back-t').textContent = 'Monat'; $('#h-monat').textContent = 'Infos zur Arbeitszeit';
+        var eh = ''; ERL.filter(function (e) { return !erUsed(e); }).forEach(function (e) { eh += erCard(e); });
         body.innerHTML = eh; return;
       }
       if (S.d) { renderD(body, C); return; }
@@ -3459,6 +3459,18 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       $('#mo-netto').textContent = fE(C.netto);
       $('#mo-ueber').textContent = fE(C.ueber);
     }
+    var ERZ = { sa: ['SaZ'], so: ['SoZ'], fe: ['FeZ'], na: ['NaZ'], pn1: ['pNZ1'], p2: ['pNZ2'], p3: ['pNZ3'], fae: ['FAE'], ptz: ['PTZ'], efz: ['EFZ'], efo: ['EFZ ohne Nachweis / EFZ AU'], au: ['EFZ ohne Nachweis / EFZ AU'] };
+    var ER22 = ['sa', 'na', 'so', 'fe'];
+    function erCard(e) { return '<div class="k-card">' + (e.k ? '<span class="er-k">' + esc(e.k) + '</span>' : '') + '<h3>' + esc(e.t) + '</h3><p class="er-x">' + esc(e.x) + '</p></div>'; }
+    function erUsed(e) {
+      if (!e.k) return true;
+      return Object.keys(ERZ).some(function (z) { return ERZ[z].indexOf(e.k) >= 0; });
+    }
+    function erFor(k) {
+      var l = ERL.filter(function (e) { return e.k && (ERZ[k] || []).indexOf(e.k) >= 0; });
+      if (ER22.indexOf(k) >= 0) l = l.concat(ERL.filter(function (e) { return !e.k; }));
+      return l;
+    }
     function renderD(body, C) {
       var r = zRows().filter(function (x) { return x.k === S.d; })[0], c = C.R[r.k], md = C.MD[r.k], p = S.m.split('-');
       $('#mo-back-t').textContent = 'Monat';
@@ -3474,6 +3486,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       h += '<div class="k-kv"><span>Faktor</span><b>' + fN(c.fak) + '</b></div><div class="k-kv"><span>Betrag</span><b>' + fE(c.bet || 0) + '</b></div></div>';
       var inf = (ms._i || {})[r.k] || {};
       h += '<div class="k-card"><div class="mo-two"><div><label class="lbl" for="mo-bu">BuArt</label><input class="in" id="mo-bu" type="text" autocomplete="off" value="' + esc(inf.b !== undefined ? inf.b : (r.bu || '')) + '"></div><div><label class="lbl" for="mo-la">Lohnart</label><input class="in" id="mo-la" type="text" autocomplete="off" value="' + esc(inf.l || '') + '"></div></div></div>';
+      erFor(r.k).forEach(function (e) { h += erCard(e); });
       if (r.cu) h += '<button type="button" class="btn2" data-mdel="' + r.k + '" style="width:100%;min-height:44px">' + (S.del === r.k ? 'Wirklich löschen?' : 'Zulage löschen') + '</button>';
       body.innerHTML = h;
     }
