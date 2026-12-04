@@ -2357,7 +2357,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     var st = load(KS, {});
     var br = load(KB, {});
-    br.fz = br.fz || {}; br.added = br.added || []; br.hidden = br.hidden || {}; br.e = br.e || {}; br.x = br.x || {}; br.order = br.order || [];
+    br.fz = br.fz || {}; br.added = br.added || []; br.hidden = br.hidden || {}; br.e = br.e || {}; br.x = br.x || {}; br.order = br.order || []; br.sm = br.sm && br.sm.m ? br.sm : { m: 'o', a: false };
     var MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     var XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
     function D(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -2712,6 +2712,17 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderB() {
       var body = $('#br-body'), items = brItems(), T0 = fromTrips(items);
+      var allItems = items;
+      if (br.sm.m !== 'o' && !bS.sort) {
+        var key = function (b) {
+          if (br.sm.m === 'k') return T0.KB[b.id] || 0;
+          var l = bInfo(b, T0).last; return l ? +l.replace(/-/g, '') : 0;
+        };
+        items = items.map(function (b, i) { return { b: b, i: i, k: key(b) }; }).sort(function (x, y) {
+          if (br.sm.m === 'd' && (!x.k !== !y.k)) return x.k ? -1 : 1;
+          return (br.sm.a ? x.k - y.k : y.k - x.k) || x.i - y.i;
+        }).map(function (x) { return x.b; });
+      }
       var split = isWide();
       document.body.classList.toggle('split', split);
       if (bS.d && !split) return renderBD(body, items);
@@ -2728,10 +2739,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           '<div class="krow"><button type="button" class="btn2 main" id="br-ok">Hinzufügen</button><button type="button" class="btn2" id="br-cancel">Abbrechen</button></div></div>';
       }
       if (bS.sort) h += '<p class="k-hint">Mit ↑ und ↓ verschieben, danach „Fertig“.</p>';
+      else h += '<div class="mo-tabs" role="group" aria-label="Sortierung">' + [['o', 'Eigene'], ['k', 'Kilometer'], ['d', 'Letzte Fahrt']].map(function (c) {
+        var on = br.sm.m === c[0];
+        return '<button type="button" data-bsm="' + c[0] + '" aria-pressed="' + on + '">' + c[1] + (c[0] !== 'o' && on ? (br.sm.a ? ' ↑' : ' ↓') : '') + '</button>';
+      }).join('') + '</div>';
       h += '<div class="k-tiles">' + items.map(function (b, i) {
         var inf = bInfo(b, T0);
         return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile' + (bS.d === b.id ? ' sel' : '') + '" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
-          '<span>' + (inf.last ? 'zuletzt gefahren ' + fmt(inf.last) : 'noch nie gefahren') + '</span></button>' +
+          '<span>' + ((T0.KB[b.id] || 0) > 0 ? fkm(T0.KB[b.id]) + ' km · ' : '') + (inf.last ? 'zuletzt gefahren ' + fmt(inf.last) : 'noch nie gefahren') + '</span></button>' +
           (bS.sort ? '<div class="k-mvs"><button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="-1" aria-label="' + esc(b.n) + ' nach oben"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
             '<button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="1" aria-label="' + esc(b.n) + ' nach unten"' + (i === items.length - 1 ? ' disabled' : '') + '>↓</button></div>' : '') + '</div>';
       }).join('') + '</div>';
@@ -2740,7 +2755,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         var ol = $('.k-left', body), or = $('.k-right', body), sl = ol ? ol.scrollTop : 0, sr = or ? or.scrollTop : 0;
         body.innerHTML = '<div class="k-split"><div class="k-left">' + h + '</div><div class="k-right" id="br-pane"></div></div>';
         var pane = $('#br-pane');
-        if (bS.d && items.some(function (x) { return x.id === bS.d; })) { renderBD(pane, items); $('#h-baureihen').textContent = 'Baureihen'; $('#br-back-t').textContent = 'Start'; $('#br-tools').hidden = false; }
+        if (bS.d && items.some(function (x) { return x.id === bS.d; })) { renderBD(pane, allItems); $('#h-baureihen').textContent = 'Baureihen'; $('#br-back-t').textContent = 'Start'; $('#br-tools').hidden = false; }
         else { bS.d = ''; pane.innerHTML = '<p class="k-ph">Baureihe links auswählen.</p>'; }
         $('.k-left', body).scrollTop = sl; $('.k-right', body).scrollTop = sr;
       }
@@ -2923,7 +2938,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (bS.d) { e.preventDefault(); bS.d = ''; bS.fz = ''; bS.tab = 'f'; bS.fall = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); }
     });
     $('#br-add').addEventListener('click', function () { bS.add = !bS.add; bS.sort = false; renderB(); });
-    $('#br-sort').addEventListener('click', function () { bS.sort = !bS.sort; bS.add = false; renderB(); });
+    $('#br-sort').addEventListener('click', function () { if (!bS.sort && br.sm.m !== 'o') { br.sm = { m: 'o', a: false }; bSave(); } bS.sort = !bS.sort; bS.add = false; renderB(); });
     $('#br-body').addEventListener('input', function (e) {
       if (e.target.id !== 'fz-q') return;
       bS.fq = e.target.value;
@@ -2954,6 +2969,11 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         if (!ks.length) { er.textContent = 'Bitte eine Fahrzeugnummer eingeben, z. B. 0812 004.'; er.hidden = false; return; }
         if (!belongs(ks[0], bS.d, its)) { er.textContent = 'Diese Nummer gehört nicht zu dieser Baureihe.'; er.hidden = false; return; }
         (br.fz[ks[0]] = br.fz[ks[0]] || []).push($('#bf-d').value || ''); bSave(); bS.form = ''; bS.fz = ks[0]; renderB(); return;
+      }
+      if ((b = t.closest('[data-bsm]'))) {
+        var sm = b.dataset.bsm;
+        if (sm !== 'o' && br.sm.m === sm) br.sm.a = !br.sm.a; else br.sm = { m: sm, a: false };
+        bSave(); renderB(); return;
       }
       if ((b = t.closest('[data-bd]'))) { if (bS.sort) return; bS.d = b.dataset.bd; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); return; }
       if (t.closest('#br-cancel')) { bS.add = false; renderB(); return; }
