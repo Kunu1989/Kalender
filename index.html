@@ -3368,7 +3368,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         if (!/^\d{4}$/.test(y) || !(m >= 0 && m < 12)) return;
         if (km) { ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km; }
       });
-      var Y = Object.keys(ys).sort().slice(-6);
+      var Y = Object.keys(ys).sort();
       function f(x) { x = r2(x); if (!x) return '–'; var t = x % 1 ? fN(x, 1) : String(x); return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
       var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
       var h = '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -3401,6 +3401,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       T.kr0 = R.krank[0]; T.kr1 = R.krank[1] + vn('krank'); T.bu0 = R.buero[0]; T.bu1 = R.buero[1] + vn('buero');
       T.kf0 = R.kfp[0]; T.kf1 = R.kfp[1] + vn('kfp'); T.kfa0 = R.kfa[0]; T.kfa1 = R.kfa[1] + vn('kfpa');
       T.mf0 = R.mfp[0]; T.mf1 = R.mfp[1] + vn('mfp'); T.mfa0 = R.mfa[0]; T.mfa1 = R.mfa[1] + vn('mfpa');
+      var mw = $('.in-mw'); if (mw && !mw.dataset.sc) { mw.dataset.sc = '1'; mw.scrollLeft = mw.scrollWidth; }
       $$('[data-it]').forEach(function (el) { var x = String(T[el.dataset.it]); if (/^km/.test(el.dataset.it)) x = x.replace(/\B(?=(\d{3})+(?!\d)(?=.*,|$))/g, '.'); el.textContent = x; });
       $$('[data-iv]').forEach(function (el) {
         if (document.activeElement === el) return;
