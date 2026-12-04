@@ -199,6 +199,9 @@ body {
   #view-fahrt > .panel[aria-label="Weitere Angaben"] { grid-area: weitere; }
   #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
   #view-fahrt > .savebar { grid-area: save; }
+  #view-fahrt.cmp { grid-template-areas: "head head" "datum datum" "kp kp" "save save"; }
+  #view-fahrt > .kp { grid-area: kp; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
+  #view-fahrt .kcl, #view-fahrt .kcr { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
 @media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
@@ -380,6 +383,25 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-bar-r { margin-left: auto; display: flex; gap: 6px; }
 .k-ib { min-width: 44px; height: 44px; padding: 0 12px; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .k-ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+#view-fahrt.cmp > .panel:not([aria-label="Datum"]), #view-fahrt.cmp > .fb { display: none; }
+.kp { display: grid; gap: 12px; min-width: 0; }
+.kp[hidden] { display: none; }
+.k-ib[hidden] { display: none; }
+.kp .panel { margin: 0; }
+.kp .panel h2 { margin-bottom: 4px; }
+.kcl, .kcr { display: contents; }
+.kp .k-s { order: 1; } .kp .k-f { order: 2; } .kp .k-b { order: 3; } .kp .k-w { order: 4; } .kp .k-z { order: 5; }
+.cg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.cv { min-width: 0; margin-bottom: 12px; }
+.cv.w { grid-column: 1 / -1; }
+.cl { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.cx { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ct { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+.cft + .cft { border-top: 1px solid var(--line); padding-top: 12px; }
+.cs { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+.cs + .cg, .cs + .cx { margin-bottom: 4px; }
+.cgrp + .cgrp { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+.kpill { display: inline-block; border: 1.5px solid var(--focus); background: var(--tile); color: var(--tile-fg); border-radius: 12px; padding: 6px 13px; font-size: 14px; font-weight: 700; margin: 0 6px 12px 0; }
 .k-ib[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .k-ib:focus-visible, .k-chip:focus-visible, .k-it:focus-visible, .k-tile:focus-visible, .k-mv:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .k-top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
@@ -857,6 +879,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     <header class="bar">
       <a class="back" href="#start" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Start</a>
       <h1 class="ftitle" id="h-fahrt" tabindex="-1">Fahrt eintragen</h1>
+      <div class="k-bar-r"><button type="button" class="k-ib" id="fk-edit" aria-label="Tag bearbeiten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
     </header>
 
     <section class="panel" aria-label="Datum">
@@ -869,6 +892,8 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         </div>
       </div>
     </section>
+
+    <div class="kp" id="kp" hidden></div>
 
     <section class="panel" aria-labelledby="h-schicht">
       <h2 id="h-schicht">Schicht</h2>
@@ -1425,6 +1450,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     if (saved) apply(saved); else reset();
     shown = iso(d); dirty = false; clearTimeout(saveT);
     syncExtra();
+    cmpDecide(shown);
   }
   function syncExtra() {
     ['tausch'].forEach(function (n) {
@@ -1439,6 +1465,72 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     var blk = $('#ex-' + b.dataset.ex); blk.hidden = false; blk.dataset.open = '1'; b.hidden = true;
     var f = $('input', blk); if (f) f.focus();
   });
+  /* ---- Kompakte Ansicht für vergangene Tage mit Werten ---- */
+  var CMP = { on: false, edit: '' };
+  function dayHas(sd) {
+    if (!sd) return false;
+    var f = sd.fields || {}, c = sd.checks || {};
+    return Object.keys(f).some(function (k) { return String(f[k]).trim() !== ''; }) ||
+      Object.keys(c).some(function (k) { return c[k]; }) ||
+      (sd.trips || []).some(function (t) { return ['lok', 'zug', 'vn', 'ueber', 'km'].some(function (k) { return t[k] && String(t[k]).trim() !== ''; }) || (t.zb && t.zb.length); });
+  }
+  function kpRender() {
+    function lab(el) { var l = el.id && document.querySelector('label[for="' + el.id + '"]'); return ((l ? l.textContent : el.getAttribute('aria-label')) || '').trim(); }
+    function it(l, v, w) { return '<div class="cv' + (w ? ' w' : '') + '"><div class="cl">' + esc(l) + '</div><div class="cx">' + esc(v) + '</div></div>'; }
+    function val(el) { var v = String(el.value || '').trim(); if (el.type === 'date' && /^\d{4}-\d\d-\d\d$/.test(v)) v = v.slice(8) + '.' + v.slice(5, 7) + '.' + v.slice(0, 4); return v; }
+    function card(t, cls, body) { return body ? '<section class="panel ' + cls + '"><h2>' + t + '</h2>' + body + '</section>' : ''; }
+    var sh = '';
+    ['schichtnr', 'dbeg', 'dend', 'p1a', 'p1e', 'p2a', 'p2e', 'laenge', 'az1', 'az2', 'sumkm'].forEach(function (k) {
+      var el = $('[data-k="' + k + '"]'); if (!el) return; var v = val(el); if (v) sh += it(lab(el), v, k === 'schichtnr');
+    });
+    var fa = '';
+    readTrips().forEach(function (t, i) {
+      var b = '';
+      if (t.lok) b += it('Loknummer', t.lok); if (t.zug) b += it('Zugnummer', t.zug);
+      if (t.vn) b += it('von / nach', t.vn, true); if (t.ueber) b += it('über', t.ueber, true); if (t.km) b += it('km', t.km, true);
+      (t.zb || []).forEach(function (z) {
+        var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · ');
+        if (p || z.erl) b += it('Zwangsbremsung', p + (z.erl ? (p ? '\n' : '') + z.erl : ''), true);
+      });
+      if (b) fa += '<div class="cft"><div class="ct">Fahrt ' + (i + 1) + '</div><div class="cg">' + b + '</div></div>';
+    });
+    var bm = $('#bemerk').value.trim();
+    var wa = '';
+    $$('details.accx').forEach(function (det) {
+      var sm = $('summary .st', det), title = sm ? sm.textContent.trim() : '', inner = '';
+      if (det.id === 'acc-dabei') {
+        var nm = $$('[data-k]', det).map(val).filter(Boolean);
+        if (nm.length) inner = '<div class="cx" style="margin-bottom:12px">' + esc(nm.join(' · ')) + '</div>';
+      } else {
+        var blks = $$('.blk', det); if (!blks.length) blks = [det];
+        blks.forEach(function (bk) {
+          var g = '';
+          $$('[data-k]', bk).forEach(function (el) { var v = val(el); if (v) g += it(lab(el), v); });
+          var fl = $$('[data-c]', bk).filter(function (c) { return c.checked; }).map(function (c) { var l = c.closest('label'); return '<span class="kpill">' + esc(l ? l.textContent.trim() : '') + '</span>'; }).join('');
+          if (g || fl) { var bt = bk !== det ? $('.blk-t', bk) : null; inner += (bt ? '<div class="cs">' + esc(bt.textContent) + '</div>' : '') + (g ? '<div class="cg">' + g + '</div>' : '') + (fl ? '<div>' + fl + '</div>' : ''); }
+        });
+      }
+      if (inner) wa += '<div class="cgrp">' + (det.id === 'acc-hotel' ? '' : '<div class="cs">' + esc(title) + '</div>') + inner + '</div>';
+    });
+    var za = $$('.chips [data-c]').filter(function (c) { return c.checked; }).map(function (c) { return '<span class="kpill">' + esc($('span', c.parentNode).textContent) + '</span>'; }).join('');
+    var zg = '';
+    $$('#zul .zrow').forEach(function (r) { var el = $('input', r); var v = el ? val(el) : ''; if (v) zg += it($('label', r).textContent, v); });
+    var zb = (za ? '<div>' + za + '</div>' : '') + (zg ? '<div class="cg">' + zg + '</div>' : '');
+    $('#kp').innerHTML = '<div class="kcl">' + card('Schicht', 'k-s', sh ? '<div class="cg">' + sh + '</div>' : '') + card('Weitere Angaben', 'k-w', wa) + card('Zulagen und Zeiten', 'k-z', zb) + '</div>' +
+      '<div class="kcr">' + card('Fahrten', 'k-f', fa) + (bm ? '<section class="panel k-b"><h2>Bemerkungen</h2><div class="cx">' + esc(bm) + '</div></section>' : '') + '</div>';
+  }
+  function cmpApply(on) {
+    CMP.on = on;
+    $('#view-fahrt').classList.toggle('cmp', on);
+    $('#kp').hidden = !on; $('#fk-edit').hidden = !on;
+    var pt = $('.pr-t'); if (pt) pt.style.display = on && !$('#c-pruefen').checked ? 'none' : '';
+    if (on) kpRender(); else growBem();
+  }
+  function cmpDecide(i) {
+    if (CMP.edit !== i) CMP.edit = '';
+    cmpApply(CMP.edit !== i && i < iso(new Date()) && dayHas(loadAll()[i]));
+  }
+  $('#fk-edit').addEventListener('click', function () { CMP.edit = shown || $('#datum').value; cmpApply(false); });
   function setDate(d) { $('#datum').value = iso(d); onDate(); }
 
   /* ---- Ereignisse ---- */
