@@ -556,6 +556,24 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .k-mvs { display: flex; gap: 6px; align-items: center; }
 .k-mv { width: 44px; height: 44px; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1; }
 .k-mv:disabled { opacity: .35; cursor: default; }
+.k-sortpill { margin: 0 0 10px; }
+.k-sortpill span { display: inline-block; background: var(--tile); color: var(--tile-fg); border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.bsh { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.bsh-bg { position: absolute; inset: 0; background: rgba(20, 30, 40, .45); }
+.bsh-p { position: relative; width: 100%; max-width: 480px; background: var(--card); border-radius: 22px 22px 0 0; padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); }
+.bsh-g { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
+.bsh-p h3 { margin: 0 0 6px; font-size: 17px; }
+.bsh-r { display: flex; align-items: center; gap: 8px; border-radius: 12px; padding-right: 8px; }
+.bsh-r.on { background: var(--tile); }
+.bsh-b { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); background: none; border: 0; text-align: left; cursor: pointer; border-radius: 12px; }
+.bsh-r.on .bsh-b { color: var(--tile-fg); font-weight: 700; }
+.bsh-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; }
+.bsh-r.on .bsh-dot { border: 6px solid var(--focus); }
+.bsh-seg { display: flex; border: 1.5px solid var(--focus); border-radius: 10px; overflow: hidden; }
+.bsh-seg button { width: 44px; min-height: 38px; font: inherit; font-size: 17px; font-weight: 700; border: 0; background: var(--card); color: var(--focus); cursor: pointer; }
+.bsh-seg button[aria-pressed="true"] { background: var(--focus); color: var(--card); }
+.bsh-r:not(.on) .bsh-seg { opacity: .45; }
+.bsh-hr { height: 1px; background: var(--line); margin: 6px 8px; }
 .k-hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
 .k-danger { border-color: var(--err) !important; color: var(--err) !important; }
 .kette { display: flex; flex-direction: column; gap: 8px; }
@@ -2739,10 +2757,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
           '<div class="krow"><button type="button" class="btn2 main" id="br-ok">Hinzufügen</button><button type="button" class="btn2" id="br-cancel">Abbrechen</button></div></div>';
       }
       if (bS.sort) h += '<p class="k-hint">Mit ↑ und ↓ verschieben, danach „Fertig“.</p>';
-      else h += '<div class="mo-tabs" role="group" aria-label="Sortierung">' + [['o', 'Eigene'], ['k', 'Kilometer'], ['d', 'Letzte Fahrt']].map(function (c) {
-        var on = br.sm.m === c[0];
-        return '<button type="button" data-bsm="' + c[0] + '" aria-pressed="' + on + '">' + c[1] + (c[0] !== 'o' && on ? (br.sm.a ? ' ↑' : ' ↓') : '') + '</button>';
-      }).join('') + '</div>';
+      else if (br.sm.m !== 'o') h += '<p class="k-sortpill"><span>' + (br.sm.m === 'k' ? 'Kilometer' : 'Letzte Fahrt') + (br.sm.a ? ' ↑' : ' ↓') + '</span></p>';
       h += '<div class="k-tiles">' + items.map(function (b, i) {
         var inf = bInfo(b, T0);
         return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile' + (bS.d === b.id ? ' sel' : '') + '" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
@@ -2938,7 +2953,34 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       if (bS.d) { e.preventDefault(); bS.d = ''; bS.fz = ''; bS.tab = 'f'; bS.fall = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); }
     });
     $('#br-add').addEventListener('click', function () { bS.add = !bS.add; bS.sort = false; renderB(); });
-    $('#br-sort').addEventListener('click', function () { if (!bS.sort && br.sm.m !== 'o') { br.sm = { m: 'o', a: false }; bSave(); } bS.sort = !bS.sort; bS.add = false; renderB(); });
+    $('#br-sort').addEventListener('click', function () { if (bS.sort) { bS.sort = false; renderB(); } else bSheet(true); });
+    function bSheet(open) {
+      var o = $('#bsh'); if (o) o.remove();
+      if (!open) return;
+      var rows = [['o', 'Eigene Reihenfolge'], ['k', 'Kilometer'], ['d', 'Letzte Fahrt']].map(function (c) {
+        var on = br.sm.m === c[0];
+        return '<div class="bsh-r' + (on ? ' on' : '') + '"><button type="button" class="bsh-b" data-sm="' + c[0] + '"><span class="bsh-dot"></span>' + c[1] + '</button>' +
+          (c[0] === 'o' ? '' : '<span class="bsh-seg"><button type="button" data-sm="' + c[0] + '" data-sd="0" aria-label="absteigend" aria-pressed="' + (on && !br.sm.a) + '">↓</button><button type="button" data-sm="' + c[0] + '" data-sd="1" aria-label="aufsteigend" aria-pressed="' + (on && br.sm.a) + '">↑</button></span>') + '</div>';
+      }).join('');
+      var el = document.createElement('div'); el.id = 'bsh'; el.className = 'bsh';
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Sortieren nach');
+      el.innerHTML = '<div class="bsh-bg" data-sx></div><div class="bsh-p"><div class="bsh-g"></div><h3>Sortieren nach</h3>' + rows + '<div class="bsh-hr"></div><button type="button" class="bsh-b" data-sedit>✎ Eigene Reihenfolge bearbeiten</button></div>';
+      el.addEventListener('click', function (e) {
+        var t = e.target, b;
+        if (t.closest('[data-sx]')) { bSheet(false); return; }
+        if (t.closest('[data-sedit]')) { br.sm = { m: 'o', a: false }; bSave(); bS.sort = true; bS.add = false; bSheet(false); renderB(); return; }
+        if ((b = t.closest('[data-sm]'))) {
+          var m = b.dataset.sm, d = b.dataset.sd;
+          if (m === 'o') br.sm = { m: 'o', a: false };
+          else if (d !== undefined) br.sm = { m: m, a: d === '1' };
+          else if (br.sm.m !== m) br.sm = { m: m, a: false };
+          bSave(); bS.add = false; bSheet(false); renderB();
+        }
+      });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { bSheet(false); $('#br-sort').focus(); } });
+      document.body.appendChild(el);
+      var f = $('.bsh-r.on .bsh-b', el) || $('.bsh-b', el); if (f) f.focus({ preventScroll: true });
+    }
     $('#br-body').addEventListener('input', function (e) {
       if (e.target.id !== 'fz-q') return;
       bS.fq = e.target.value;
@@ -2969,11 +3011,6 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         if (!ks.length) { er.textContent = 'Bitte eine Fahrzeugnummer eingeben, z. B. 0812 004.'; er.hidden = false; return; }
         if (!belongs(ks[0], bS.d, its)) { er.textContent = 'Diese Nummer gehört nicht zu dieser Baureihe.'; er.hidden = false; return; }
         (br.fz[ks[0]] = br.fz[ks[0]] || []).push($('#bf-d').value || ''); bSave(); bS.form = ''; bS.fz = ks[0]; renderB(); return;
-      }
-      if ((b = t.closest('[data-bsm]'))) {
-        var sm = b.dataset.bsm;
-        if (sm !== 'o' && br.sm.m === sm) br.sm.a = !br.sm.a; else br.sm = { m: sm, a: false };
-        bSave(); renderB(); return;
       }
       if ((b = t.closest('[data-bd]'))) { if (bS.sort) return; bS.d = b.dataset.bd; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; renderB(); window.scrollTo(0, 0); return; }
       if (t.closest('#br-cancel')) { bS.add = false; renderB(); return; }
@@ -3065,7 +3102,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       sp.textContent = c + ' fällig';
       a.appendChild(sp);
     }
-    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
