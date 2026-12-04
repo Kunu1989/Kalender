@@ -3928,10 +3928,30 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<label class="lbl" for="vw-paste">Sicherung einfügen</label><textarea class="in vw-ta" id="vw-paste" autocomplete="off" spellcheck="false" placeholder="Sicherungstext hier einfügen"></textarea>' +
         '<button type="button" class="btn2' + (V.conf === 'res' ? ' k-danger' : '') + '" data-vw="res">' + (V.conf === 'res' ? 'Wirklich ersetzen?' : 'Wiederherstellen') + '</button>' +
         (V.rmsg ? '<p class="msg ' + (V.rok ? 'ok' : 'err') + '">' + esc(V.rmsg) + '</p>' : '') + '</div>';
-      var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '';
+      h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
+        '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain">' +
+        '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
+        '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
+        (V.imsg ? '<p class="msg ' + (V.iok ? 'ok' : 'err') + '">' + esc(V.imsg) + '</p>' : '') + '</div>';
+      var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '', keepI = $('#vw-imp') ? $('#vw-imp').value : '';
       $('#vw-body').innerHTML = h;
       if ($('#vw-code')) $('#vw-code').value = keep;
       if ($('#vw-paste')) $('#vw-paste').value = keepP;
+      if ($('#vw-imp')) $('#vw-imp').value = keepI;
+    }
+    function importDays() {
+      var o, raw = ($('#vw-imp').value || '').trim();
+      try { o = JSON.parse(raw); } catch (x) { o = null; }
+      if (!o || o.app !== 'fahrtenkalender-tage' || !o.days || typeof o.days !== 'object') { V.imsg = 'Das ist keine Tage-Datei dieser App.'; V.iok = false; return paint(); }
+      var all = loadAll(), add = 0, skip = 0;
+      Object.keys(o.days).forEach(function (k) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !o.days[k] || typeof o.days[k] !== 'object') return;
+        if (all[k]) { skip++; return; }
+        all[k] = o.days[k]; add++;
+      });
+      if (add) { try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (x) { V.imsg = 'Speichern nicht möglich.'; V.iok = false; return paint(); } }
+      V.imsg = add + ' Tage hinzugefügt' + (skip ? ', ' + skip + ' übersprungen (schon vorhanden)' : '') + '.' + (add ? ' Die App lädt neu.' : ''); V.iok = true; paint();
+      if (add) setTimeout(function () { location.reload(); }, 900);
     }
     function backupText() {
       var keys = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (isData(k)) keys[k] = localStorage.getItem(k); }
@@ -3963,9 +3983,15 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       run({ full: true, apply: true, startup: true });
     }
     function bind() {
+      $('#vw-body').addEventListener('change', function (e) {
+        if (e.target.id !== 'vw-file' || !e.target.files || !e.target.files[0]) return;
+        var r = new FileReader(); r.onload = function () { $('#vw-imp').value = String(r.result || ''); V.imsg = 'Datei geladen. Jetzt „Tage hinzufügen“ tippen.'; V.iok = true; paint(); };
+        r.readAsText(e.target.files[0]);
+      });
       $('#vw-body').addEventListener('click', function (e) {
         var b = e.target.closest('[data-vw]'); if (!b) return;
-        var a = b.dataset.vw; V.err = ''; V.info = ''; V.rmsg = '';
+        var a = b.dataset.vw; V.err = ''; V.info = ''; V.rmsg = ''; V.imsg = '';
+        if (a === 'imp') return importDays();
         if (a === 'link') return connect();
         if (a === 'merge') return done(V.ask, false);
         if (a === 'take') return done(V.ask, true);
