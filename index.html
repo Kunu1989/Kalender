@@ -3932,7 +3932,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain">' +
         '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
         '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
-        (V.imsg ? '<p class="msg ' + (V.iok ? 'ok' : 'err') + '">' + esc(V.imsg) + '</p>' : '') + '</div>';
+        '<p id="vw-imsg" class="msg ' + (V.iok ? 'ok' : 'err') + '"' + (V.imsg ? '' : ' hidden') + '>' + esc(V.imsg) + '</p></div>';
       var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '', keepI = $('#vw-imp') ? $('#vw-imp').value : '';
       $('#vw-body').innerHTML = h;
       if ($('#vw-code')) $('#vw-code').value = keep;
@@ -3985,8 +3985,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     function bind() {
       $('#vw-body').addEventListener('change', function (e) {
         if (e.target.id !== 'vw-file' || !e.target.files || !e.target.files[0]) return;
-        var r = new FileReader(); r.onload = function () { $('#vw-imp').value = String(r.result || ''); V.imsg = 'Datei geladen. Jetzt „Tage hinzufügen“ tippen.'; V.iok = true; paint(); };
-        r.readAsText(e.target.files[0]);
+        var f = e.target.files[0], r = new FileReader();
+        r.onload = function () {
+          $('#vw-imp').value = String(r.result || '');
+          var m = $('#vw-imsg'); m.hidden = false; m.className = 'msg ok';
+          m.textContent = 'Geladen: ' + f.name + '. Jetzt „Tage hinzufügen“ tippen.';
+        };
+        r.onerror = function () { var m = $('#vw-imsg'); m.hidden = false; m.className = 'msg err'; m.textContent = 'Die Datei konnte nicht gelesen werden.'; };
+        r.readAsText(f);
       });
       $('#vw-body').addEventListener('click', function (e) {
         var b = e.target.closest('[data-vw]'); if (!b) return;
