@@ -510,6 +510,13 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-g4 .in-t b { font-size: 18px; }
 .in-t.w2 { grid-column: 1 / -1; }
 .in-t .mo-i { text-align: center; margin-top: 4px; }
+.in-mw { overflow-x: auto; }
+.in-m { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.in-m th, .in-m td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.in-m thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.in-m th[scope="row"] { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--card); }
+.in-m td.cur { color: var(--focus); font-weight: 700; }
+.in-m tfoot th, .in-m tfoot td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; }
 .in-v { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 6px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 44px; font-size: 13px; }
 .mo-top { display: flex; justify-content: flex-end; margin-bottom: 6px; }
 .er-k { align-self: flex-start; display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--calc); border: 1px solid var(--line); margin-bottom: 4px; }
@@ -3353,6 +3360,24 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       var cur = (ms[S.m] || {}).ag || {};
       return { R: R, v: v, ag: cur, agY: ag, base: ms._vl || 0 };
     }
+    function kmMonthsHtml() {
+      var all = loadAll(), cy = String(new Date().getFullYear()), cm = new Date().getMonth(), M = {}, ys = {};
+      ys[cy] = 1;
+      Object.keys(all).forEach(function (day) {
+        var km = parseN((all[day].fields || {}).sumkm) || 0, y = day.slice(0, 4), m = +day.slice(5, 7) - 1;
+        if (!/^\d{4}$/.test(y) || !(m >= 0 && m < 12)) return;
+        if (km) { ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km; }
+      });
+      var Y = Object.keys(ys).sort().slice(-6);
+      function f(x) { x = r2(x); if (!x) return '–'; var t = x % 1 ? fN(x, 1) : String(x); return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+      var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      var h = '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
+      NM.forEach(function (n, m) {
+        h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (y === cy && m === cm ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>';
+      });
+      h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + Y.map(function (y) { return '<td>' + f((M[y] || []).reduce(function (a, b) { return a + b; }, 0)) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
+      return h;
+    }
     function infoHtml() {
       var I = infoC(), yr = S.m.slice(0, 4);
       function tile(l, id, w2) { return '<div class="in-t' + (w2 ? ' w2' : '') + '"><small>' + l + '</small><b data-it="' + id + '"></b></div>'; }
@@ -3363,6 +3388,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div></div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div></div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div></div>';
+      h += kmMonthsHtml();
       h += '<div class="k-card"><h3>Startwerte ' + yr + '</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
       IVF.forEach(function (f) { h += '<div class="in-v"><span>' + f[1] + '</span><input class="mo-i" data-iv="' + f[0] + '" type="text" inputmode="' + (f[2] === 't' ? 'text' : 'decimal') + '" autocomplete="off" aria-label="' + f[1] + '"></div>'; });
       return h + '</div>';
