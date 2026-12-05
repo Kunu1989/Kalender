@@ -33,7 +33,7 @@
   --m-bg: #F3F5F6;
   --m-edge: #9AA7B2;
   --m-route: #0F4C5C;
-  --k-g: #1F7A4D; --k-y: #A87400; --k-r: #B3261E; --k-x: #111A21; --k-xf: #FFFFFF; --k-n: #8A97A2; --ex-bg: #FFE9A8; --ex-fg: #5C4300;
+  --k-g: #1F7A4D; --k-y: #B35900; --k-r: #B3261E; --k-x: #B3261E; --k-xf: #FFFFFF; --k-n: #8A97A2; --ex-bg: #FFE9A8; --ex-fg: #5C4300;
   --m-halo: #FFFFFF;
   --m-node: #FFFFFF;
   --m-nodeline: #6B7B88;
@@ -64,7 +64,7 @@
     --m-bg: #10171D;
     --m-edge: #4E5E6B;
     --m-route: #5CC8D9;
-    --k-g: #5FCB93; --k-y: #E8B33A; --k-r: #FF8A80; --k-x: #E8EEF2; --k-xf: #111A21; --k-n: #7C8995; --ex-bg: #4A3B10; --ex-fg: #F2D98A;
+    --k-g: #5FCB93; --k-y: #FF9F43; --k-r: #FF8A80; --k-x: #FF8A80; --k-xf: #111A21; --k-n: #7C8995; --ex-bg: #4A3B10; --ex-fg: #F2D98A;
     --m-halo: #0E1318;
     --m-node: #151C23;
     --m-nodeline: #8EA0AE;
@@ -95,7 +95,7 @@
   --m-bg: #10171D;
   --m-edge: #4E5E6B;
   --m-route: #5CC8D9;
-  --k-g: #5FCB93; --k-y: #E8B33A; --k-r: #FF8A80; --k-x: #E8EEF2; --k-xf: #111A21; --k-n: #7C8995; --ex-bg: #4A3B10; --ex-fg: #F2D98A;
+  --k-g: #5FCB93; --k-y: #FF9F43; --k-r: #FF8A80; --k-x: #FF8A80; --k-xf: #111A21; --k-n: #7C8995; --ex-bg: #4A3B10; --ex-fg: #F2D98A;
   --m-halo: #0E1318;
   --m-node: #151C23;
   --m-nodeline: #8EA0AE;
@@ -419,6 +419,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-list { display: flex; flex-direction: column; gap: 8px; }
 .k-it { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--k-n); border-radius: 14px; padding: 10px 14px; cursor: pointer; }
 .k-it.g { border-left-color: var(--k-g); } .k-it.y { border-left-color: var(--k-y); } .k-it.r { border-left-color: var(--k-r); } .k-it.x { border-left-color: var(--k-x); }
+.k-chip.tx { border-color: var(--k-x); } .k-chip.ty { border-color: var(--k-y); } .k-chip.tg { border-color: var(--k-g); }
+.k-chip.tx[aria-pressed="true"] { background: var(--k-x); border-color: var(--k-x); color: var(--k-xf); } .k-chip.ty[aria-pressed="true"] { background: var(--k-y); border-color: var(--k-y); color: var(--k-xf); } .k-chip.tg[aria-pressed="true"] { background: var(--k-g); border-color: var(--k-g); color: var(--k-xf); }
 .k-it .a { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
 .k-it .a b { font-weight: 700; font-size: 16px; }
 .k-it .a span { color: var(--muted); font-size: 14px; white-space: nowrap; }
@@ -440,7 +442,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .sq-r .m i { font-style: normal; font-weight: 700; color: var(--ink); }
 .sq-r mark { background: var(--ex-bg); color: var(--ex-fg); border-radius: 4px; padding: 0 2px; }
 .k-it .a span.s { margin: 0; font-weight: 700; }
-.k-it .a span.s.g { color: var(--k-g); } .k-it .a span.s.y { color: var(--k-y); } .k-it .a span.s.r { color: var(--k-r); } .k-it .a span.s.x { color: var(--ink); } .k-it .a span.s.n { color: var(--muted); font-weight: 600; }
+.k-it .a span.s.g { color: var(--k-g); } .k-it .a span.s.y { color: var(--k-y); } .k-it .a span.s.r { color: var(--k-r); } .k-it .a span.s.x { color: var(--k-x); } .k-it .a span.s.n { color: var(--muted); font-weight: 600; }
 .k-it .a span.k-pill { background: var(--k-x); color: var(--k-xf); font-size: 14px; }
 .k-vb { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: var(--bg); box-sizing: border-box; }
 .k-vb > div { min-width: 0; }
@@ -453,7 +455,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .vb-n .no { color: var(--k-r); font-weight: 600; }
 .k-it .tt { color: var(--muted); font-size: 14px; margin-top: 1px; overflow-wrap: anywhere; }
 .k-it .s { margin-top: 4px; font-size: 14px; font-weight: 700; }
-.s.g { color: var(--k-g); } .s.y { color: var(--k-y); } .s.r { color: var(--k-r); } .s.x { color: var(--ink); } .s.n { color: var(--muted); }
+.s.g { color: var(--k-g); } .s.y { color: var(--k-y); } .s.r { color: var(--k-r); } .s.x { color: var(--k-x); } .s.n { color: var(--muted); }
 .k-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--k-x); color: var(--k-xf); }
 .k-empty { color: var(--muted); font-size: 15px; padding: 12px 2px; }
 .k-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -2693,12 +2695,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!vb) return { c: 'n', t: 'keine Angaben' };
       var t0 = today(), d = diff(vb, t0);
       if (d < 0) return { c: 'x', t: 'abgelaufen seit ' + tage(-d), pill: 1 };
-      if (vb <= addM(t0, 3)) return { c: 'r', t: 'noch ' + tage(d) };
-      if (vb <= addM(t0, 6)) return { c: 'y', t: 'noch ' + tage(d) };
+      if (vb <= addM(t0, 4)) return { c: 'y', t: 'noch ' + tage(d) };
       return { c: 'g', t: 'noch ' + tage(d) };
     }
     function stText(s) { return s.pill ? '<span class="k-pill">' + esc(s.t) + '</span>' : esc(s.t); }
-    var sS = { q: '', f: 'faellig', d: '', form: '', edit: false, neu: false, conf: false, tab: 's', kd: '', kq: '', kconf: false };
+    var sS = { q: '', f: 'alle', d: '', form: '', edit: false, neu: false, conf: false, tab: 's', kd: '', kq: '', kconf: false };
     function monthGrid(ds) {
       var map = {};
       ds.forEach(function (s) { var p = s.split('-'); var key = p[0] + '-' + p[1]; (map[key] = map[key] || []).push(+p[2]); });
@@ -2717,7 +2718,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       SEED.o.forEach(function (k, i) { pos[k] = i; });
       return rows.filter(function (r) {
         if (sS.f === 'geloescht') { if (!r.dead) return false; } else if (r.dead) return false;
-        if (sS.f === 'faellig' && !(r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y')) return false;
+        var sc = { abgelaufen: 'x', faellig: 'y', aktuell: 'g' }[sS.f]; if (sc && r.s.c !== sc) return false;
         return !q || (kn(r.k) + ' ' + KD.s[r.k].n).toLowerCase().indexOf(q) >= 0;
       }).sort(function (a, b) {
         if (sS.f === 'alle') return (pos[a.k] === undefined ? 999 : pos[a.k]) - (pos[b.k] === undefined ? 999 : pos[b.k]);
@@ -2752,13 +2753,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       var rows = sRows(T);
       var live = rows.filter(function (r) { return !r.dead; }), nd = rows.length - live.length;
-      var due = live.filter(function (r) { return r.s.c === 'x' || r.s.c === 'r' || r.s.c === 'y'; }).length;
+      function cnt(c) { return live.filter(function (r) { return r.s.c === c; }).length; }
       var l = sFilter(rows);
-      var chips = [['faellig', 'Fällig', due], ['alle', 'Alle', live.length]];
+      var chips = [['alle', 'Alle', live.length, ''], ['abgelaufen', 'Abgelaufen', cnt('x'), 'tx'], ['faellig', 'Fällig', cnt('y'), 'ty'], ['aktuell', 'Aktuell', cnt('g'), 'tg']];
       if (nd) chips.push(['geloescht', 'Gelöscht', nd]);
       var lh = '<div class="k-top">' + tabsH() + '<input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
-          return '<button type="button" class="k-chip" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
+          return '<button type="button" class="k-chip ' + (c[3] || '') + '" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
         }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
         '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button><button type="button" class="btn2" data-znew="1">Neuen Zettel prüfen</button></div>';
       if (!split) { body.innerHTML = lh; return; }
@@ -2811,7 +2812,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<button type="button" class="btn2' + (sS.kconf ? ' k-danger' : '') + '" data-kdel="1">' + (sS.kconf ? 'Wirklich löschen?' : 'Kette löschen') + '</button></div>';
     }
     function listS(l) {
-      if (!l.length) return '<p class="k-empty">' + (sS.f === 'faellig' && !sS.q ? 'Keine Strecke fällig.' : 'Keine Strecke gefunden.') + '</p>';
+      if (!l.length) return '<p class="k-empty">' + (!sS.q && sS.f !== 'alle' && sS.f !== 'geloescht' ? 'Keine Strecke ' + { abgelaufen: 'abgelaufen', faellig: 'fällig', aktuell: 'aktuell' }[sS.f] + '.' : 'Keine Strecke gefunden.') + '</p>';
       return l.map(function (r) {
         return '<button type="button" class="k-it ' + r.s.c + (sS.d === r.k ? ' sel' : '') + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
           (KD.s[r.k].n ? '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' : '') + vbHtml(r.k) +
@@ -3628,7 +3629,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#sq-body').addEventListener('input', function (e) { if (e.target.id === 'sq-q') { SQ.q = e.target.value; sqList(); } });
     /* ---------- Erinnerung Start-Kachel ---------- */
     function badge() {
-      var T = fromTrips(brItems()), t0 = today(), lim = addM(t0, 3), n = 0, ab = 0;
+      var T = fromTrips(brItems()), t0 = today(), lim = addM(t0, 4), n = 0, ab = 0;
       Object.keys(KD.s).filter(function (k) { return !KD.dead[k]; }).forEach(function (k) {
         var r = sInfo(k, T);
         if (!r.vb) return;
