@@ -372,6 +372,10 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .vc { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
 .vh { display: flex; align-items: stretch; }
 .vsel { flex: 1; min-width: 0; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-radius: 12px; }
+.vsel .vsub, .vz .vsub { display: block; font-size: 12px; font-weight: 600; color: var(--ok-fg); }
+.vz { flex: none; min-height: 52px; padding: 4px 10px; margin: 0 6px 0 0; align-self: center; border: 2px solid var(--tile); border-radius: 10px; background: var(--card); color: var(--tile); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px; }
+.vz.vhit { background: var(--ok-bg); }
+.vsel.vhit b { color: var(--ink); }
 .vx { flex: none; width: 52px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; border-radius: 0 12px 12px 0; display: inline-flex; align-items: center; justify-content: center; }
 .vx svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .vx[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -2401,14 +2405,29 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
         var l = plist().filter(function (p) { return !q || (p.n + ' ' + (ueb[p.id] || '') + ' ' + p.k.map(kn).join(' ')).toLowerCase().indexOf(q) >= 0; });
         l.sort(function (x, y) { return ((use[y.id] || 0) - (use[x.id] || 0)) || (y.own - x.own) || (x.o - y.o); });
-        h += l.length ? l.map(function (p) {
-          var op = ctx.open === p.id;
-          return '<div class="vc"><div class="vh"><button type="button" class="vsel" data-pre="' + esc(p.id) + '"><b>' + esc(dn(p.id, p.n)) + '</b></button>' +
+        var sug = [], ot = q ? '' : prevOrt();
+        if (ot) {
+          var sg = l.map(function (p) {
+            if (!p.k.length) return null;
+            var f = vSide(p.k[0], 0), e = vSide(p.k[p.k.length - 1], 1);
+            var sc = f.indexOf(ot.t) >= 0 ? 0 : e.indexOf(ot.t) >= 0 ? 1 : (p.n + ' ' + p.k.map(function (k) { return vSide(k, 2); }).join(' ')).toLowerCase().indexOf(ot.t) >= 0 ? 2 : -1;
+            return sc < 0 ? null : { p: p, sc: sc, ex: ((sc === 0 ? f : e) === ot.n.toLowerCase()) ? 0 : 1 };
+          }).filter(Boolean);
+          sg.sort(function (x, y) { return (x.sc - y.sc) || (x.ex - y.ex); });
+          sug = sg.map(function (x) { x.p._sc = x.sc; return x.p; });
+          l = l.filter(function (p) { return sug.indexOf(p) < 0; });
+        }
+        function vrow(p) {
+          var op = ctx.open === p.id, sc = p._sc;
+          return '<div class="vc"><div class="vh"><button type="button" class="vsel' + (sc === 0 ? ' vhit' : '') + '" data-pre="' + esc(p.id) + '"><b>' + esc(dn(p.id, p.n)) + '</b>' + (sc === 0 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
+            '<button type="button" class="vz' + (sc === 1 ? ' vhit' : '') + '" data-prez="' + esc(p.id) + '" aria-label="Zurück verwenden: ' + esc(dn(p.id, revName(p))) + '">⇄ Zurück' + (sc === 1 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
             '<button type="button" class="vx" data-vx="' + esc(p.id) + '" aria-expanded="' + op + '" aria-label="Abschnitte von ' + esc(p.n) + ' ' + (op ? 'einklappen' : 'anzeigen') + '">' + CH + '</button></div>' +
             (op ? '<div class="vd"><ol class="vl">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(text(k)) + '</li>'; }).join('') + '</ol>' +
-              '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button></div>' +
+              '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button><button type="button" class="btn2" data-prez="' + esc(p.id) + '">⇄ Zurück verwenden</button></div>' +
               '</div>' : '') + '</div>';
-        }).join('') : '<p class="empty">Keine Vorlage gefunden.</p>';
+        }
+        if (sug.length) h += '<p class="ks-h">Passend zur letzten Fahrt (' + esc(ot.n) + ')</p>' + sug.map(vrow).join('') + (l.length ? '<p class="ks-h">Alle Vorlagen</p>' : '');
+        h += l.length ? l.map(vrow).join('') : (sug.length ? '' : '<p class="empty">Keine Vorlage gefunden.</p>');
       } else {
         h += '<p class="ks-h">Kette</p><ul class="kl">' + c.map(function (k, j) {
           return '<li><span class="no">' + (j + 1) + '</span><span class="tx"><b>' + esc(kn(k)) + '</b><span>' + esc(text(k)) + '</span></span></li>';
@@ -2432,11 +2451,47 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       $('#ks-body').scrollTop = 0;
       var q = $('#ks-q'); if (q) q.focus({ preventScroll: true });
     }
-    function loadPre(id) {
+    /* Zurück-Richtung: Orte im Namen und in „über“ umdrehen */
+    function revList(t, sep) { return t.split(sep).map(function (x) { return x.trim(); }).filter(Boolean).reverse(); }
+    function revName(p) {
+      var n = String(p.n || ''), a = n.split(/\s[–-]\s/);
+      if (a.length > 1) return a.reverse().join(' – ');
+      if (p.k.length) { var f = S[p.k[0]], l = S[p.k[p.k.length - 1]]; if (f && l) return (l.b || l.v) + ' – ' + f.v; }
+      return n;
+    }
+    function revUeber(u) {
+      u = String(u || '').trim(); if (!u) return u;
+      if (u.indexOf(',') >= 0) return revList(u, ',').join(', ');
+      if (/\s[–-]\s/.test(u)) return revList(u, /\s[–-]\s/).join(' – ');
+      if (u.indexOf('/') >= 0) return revList(u, '/').join('/');
+      return u;
+    }
+    function vSide(k, mode) {
+      var e = S[k]; if (!e) return '';
+      return (mode === 2 ? (e.v + ' ' + e.b) : mode === 1 ? (e.b || e.v) : e.v).toLowerCase();
+    }
+    function ortTok(s) {
+      s = String(s || '').replace(/\([^)]*\)/g, '').trim();
+      var w = s.match(/[A-Za-zÄÖÜäöüß]+/g) || []; if (!w.length) return '';
+      var g = ['neu', 'bad', 'abzw', 'sfs', 'lutherstadt', 'gross', 'groß'];
+      return (g.indexOf(w[0].toLowerCase()) >= 0 && w[1] ? w[0] + ' ' + w[1] : w[0]).toLowerCase();
+    }
+    /* Ziel der Fahrt davor (gleicher Tag) */
+    function prevOrt() {
+      var i = ctx.i, pt = trips[i - 1]; if (!pt) return null;
+      var n = '';
+      if (pt.kette && pt.kette.length) { var l = S[pt.kette[pt.kette.length - 1]]; n = l ? (l.b || l.v) : ''; }
+      if (!n && pt.vn) { var a = String(pt.vn).split(/\s[–-]\s/); n = a[a.length - 1]; }
+      var t = ortTok(n); if (!t) return null;
+      return { t: t, n: n.replace(/\s*\([^)]*\)/g, '').trim() || t, l: t.charAt(0).toUpperCase() + t.slice(1) };
+    }
+    function loadPre(id, rev) {
       var p = getP(id);
       if (!p) return;
       use[id] = (use[id] || 0) + 1; save(LS4, use);
-      var i = ctx.i; close(); setKette(i, p.k.slice(), p.n, kms[id], ueb[id], id);
+      var i = ctx.i; close();
+      if (rev) setKette(i, p.k.slice().reverse(), revName(p), kms[id], revUeber(ueb[id]), id);
+      else setKette(i, p.k.slice(), p.n, kms[id], ueb[id], id);
     }
 
     ov.addEventListener('click', function (e) {
@@ -2447,6 +2502,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         chainSet(c); top(); body(); return;
       }
       if ((b = t.closest('[data-pick]'))) { pick(b.dataset.pick); return; }
+      if ((b = t.closest('[data-prez]'))) { loadPre(b.dataset.prez, true); return; }
       if ((b = t.closest('[data-pre]'))) { loadPre(b.dataset.pre); return; }
       if ((b = t.closest('[data-side]'))) { ctx.side = b.dataset.side; top(); body(); return; }
       if (t.closest('[data-all]')) { ctx.all = true; body(); return; }
