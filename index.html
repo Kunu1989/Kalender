@@ -2423,7 +2423,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             '<button type="button" class="vz' + (sc === 1 ? ' vhit' : '') + '" data-prez="' + esc(p.id) + '" aria-label="Zurück verwenden: ' + esc(dn(p.id, revName(p))) + '">⇄ Zurück' + (sc === 1 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
             '<button type="button" class="vx" data-vx="' + esc(p.id) + '" aria-expanded="' + op + '" aria-label="Abschnitte von ' + esc(p.n) + ' ' + (op ? 'einklappen' : 'anzeigen') + '">' + CH + '</button></div>' +
             (op ? '<div class="vd"><ol class="vl">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(text(k)) + '</li>'; }).join('') + '</ol>' +
-              '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button><button type="button" class="btn2" data-prez="' + esc(p.id) + '">⇄ Zurück verwenden</button></div>' +
+              '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button><button type="button" class="btn2" data-prehin="' + esc(p.id) + '">Hin verwenden</button><button type="button" class="btn2" data-prez="' + esc(p.id) + '">⇄ Zurück verwenden</button></div>' +
               '</div>' : '') + '</div>';
         }
         if (sug.length) h += '<p class="ks-h">Passend zur letzten Fahrt (' + esc(ot.n) + ')</p>' + sug.map(vrow).join('') + (l.length ? '<p class="ks-h">Alle Vorlagen</p>' : '');
@@ -2485,9 +2485,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var t = ortTok(n); if (!t) return null;
       return { t: t, n: n.replace(/\s*\([^)]*\)/g, '').trim() || t, l: t.charAt(0).toUpperCase() + t.slice(1) };
     }
+    /* Richtung automatisch: Die Kette beginnt dort, wo die Fahrt davor endete */
+    function autoRev(p) {
+      var ot = prevOrt(); if (!ot || !p.k.length) return false;
+      var f = vSide(p.k[0], 0).indexOf(ot.t) >= 0, e = vSide(p.k[p.k.length - 1], 1).indexOf(ot.t) >= 0;
+      if (f && !e) return false;
+      if (e && !f) return true;
+      if (f && e) { var pt = trips[ctx.i - 1]; return !!(pt && pt.kette && pt.kette[0] === p.k[0]); }
+      return false;
+    }
     function loadPre(id, rev) {
       var p = getP(id);
       if (!p) return;
+      if (rev === undefined) rev = autoRev(p);
       use[id] = (use[id] || 0) + 1; save(LS4, use);
       var i = ctx.i; close();
       if (rev) setKette(i, p.k.slice().reverse(), revName(p), kms[id], revUeber(ueb[id]), id);
@@ -2503,6 +2513,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       if ((b = t.closest('[data-pick]'))) { pick(b.dataset.pick); return; }
       if ((b = t.closest('[data-prez]'))) { loadPre(b.dataset.prez, true); return; }
+      if ((b = t.closest('[data-prehin]'))) { loadPre(b.dataset.prehin, false); return; }
       if ((b = t.closest('[data-pre]'))) { loadPre(b.dataset.pre); return; }
       if ((b = t.closest('[data-side]'))) { ctx.side = b.dataset.side; top(); body(); return; }
       if (t.closest('[data-all]')) { ctx.all = true; body(); return; }
