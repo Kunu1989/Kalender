@@ -989,11 +989,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       <details class="acc accx" id="acc-dabei">
         <summary>Mit dabei<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></summary>
         <div class="accbody">
-          <div class="row2">
+          <div class="row2" style="grid-template-columns: 1fr">
             <input class="in" id="md1" data-k="md1" type="text" aria-label="Mit dabei 1" autocomplete="off">
-            <input class="in" id="md2" data-k="md2" type="text" aria-label="Mit dabei 2" autocomplete="off">
-            <input class="in" id="md3" data-k="md3" type="text" aria-label="Mit dabei 3" autocomplete="off">
-            <input class="in" id="md4" data-k="md4" type="text" aria-label="Mit dabei 4" autocomplete="off">
+            <input class="in" id="md3" data-k="md3" type="text" aria-label="Mit dabei 2" autocomplete="off">
+            <input id="md2" data-k="md2" type="hidden">
+            <input id="md4" data-k="md4" type="hidden">
           </div>
         </div>
       </details>
@@ -1335,7 +1335,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var b = toMin($('#dbeg').value), e = toMin($('#dend').value), sn = $('#schichtnr').value.toLowerCase();
     return {
       fae: trips.some(function (t) { return t.kette && t.kette.length; }),
-      ptz: ['md1', 'md2', 'md3', 'md4'].some(function (id) { return $('#' + id).value.trim() !== ''; }),
+      ptz: ['md1', 'md3'].some(function (id) { return $('#' + id).value.trim() !== ''; }),
       pnz2: e !== null && e > 0 && e <= 240,
       pnz3: b !== null && b <= 240,
       fpp1: sn.indexOf('kfp') >= 0,
@@ -1646,7 +1646,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var el = $('#lok-' + (trips.length - 1));
     if (el) el.focus();
   });
-  ['md1', 'md2', 'md3', 'md4'].forEach(function (id) { $('#' + id).addEventListener('input', function () { autoChips(); }); });
+  ['md1', 'md3'].forEach(function (id) { $('#' + id).addEventListener('input', function () { autoChips(); }); });
   $('#datum').addEventListener('change', onDate);
   $('#prev').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), -1)); });
   $('#next').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), 1)); });
@@ -4487,7 +4487,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     /* ---------- Tag aus Screenshot (Excel-Vorlage) ---------- */
     var SHF = [['schichtnr', 'Schichtnr.'], ['dbeg', 'Dienstbeginn'], ['dend', 'Dienstende'], ['p1a', 'Pause 1 Anfang'], ['p1e', 'Pause 1 Ende'], ['p2a', 'Pause 2 Anfang'], ['p2e', 'Pause 2 Ende'],
-      ['laenge', 'Schichtlänge'], ['az1', 'AZ (Tarif)'], ['az2', 'AZ (ArbZG)'], ['sumkm', 'Σ km'], ['md1', 'Mit dabei 1'], ['md2', 'Mit dabei 2'], ['md3', 'Mit dabei 3'], ['md4', 'Mit dabei 4'],
+      ['laenge', 'Schichtlänge'], ['az1', 'AZ (Tarif)'], ['az2', 'AZ (ArbZG)'], ['sumkm', 'Σ km'], ['md1', 'Mit dabei 1'], ['md3', 'Mit dabei 2'],
       ['hotel', 'Hotel'], ['zimmer', 'Zimmernr.'], ['st1_am', 'Schichttausch 1 am (TT.MM.JJJJ)'], ['st1_von', 'Tausch 1 von'], ['st1_auf', 'Tausch 1 auf'], ['st2_am', 'Schichttausch 2 am (TT.MM.JJJJ)'], ['st2_von', 'Tausch 2 von'], ['st2_auf', 'Tausch 2 auf']];
     var shLoaded = null;
     function shTess() {
@@ -4591,7 +4591,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           var ws = bw.filter(function (w) { return Math.abs(w.cy - (aM.cy + r * pt)) < pt * 0.5; });
           shJoin(ws).split(/\s*(?:,|&|\bund\b)\s*/i).forEach(function (n) { n = shTxt(n); if (n) names.push(n); });
         });
-        names.slice(0, 4).forEach(function (n, i) { f['md' + (i + 1)] = n; });
+        names.slice(0, 2).forEach(function (n, i) { f['md' + (i ? 3 : 1)] = n; });
       }
       /* Hotel */
       var aH = shFind(lw, /^Hotel/i), aZ = shFind(lw, /^Zimmer/i);
@@ -4633,7 +4633,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (S.note.length) h += '<p class="msg err">' + esc(S.note.join(' ')) + '</p>';
       h += '<div class="fld"><label class="lbl" for="vs-day">Datum</label><input class="in" id="vs-day" type="date" value="' + esc(S.day) + '"></div>';
       SHF.forEach(function (c) {
-        var v = S.f[c[0]]; if (v === undefined && /^(st|md[234]|hotel|zimmer)/.test(c[0])) return;
+        var v = S.f[c[0]]; if (v === undefined && /^(st|md3|hotel|zimmer)/.test(c[0])) return;
         h += '<div class="fld"><label class="lbl" for="vs-' + c[0] + '">' + c[1] + '</label><input class="in" id="vs-' + c[0] + '" data-sf="' + c[0] + '" type="text" autocomplete="off" value="' + esc(v === undefined ? '' : v) + '"></div>';
       });
       S.trips.forEach(function (t, i) {
