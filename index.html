@@ -2576,7 +2576,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       Object.keys(all).forEach(function (day) {
         var e = all[day] || {};
         (e.trips || []).forEach(function (t) {
-          if (!isGf(t.zug)) (t.kette || []).forEach(function (k) { (S[k] = S[k] || []).push(day); (ST[k] = ST[k] || []).push({ day: day, k: k, z: String(t.zug || '').trim(), v: '' }); });
+          var ks = (t.kette || []).slice();
+          if (t.vorlage) { var vp = KET.api.get(t.vorlage); if (vp) vp.k.forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); }
+          if (!isGf(t.zug)) ks.forEach(function (k) { (S[k] = S[k] || []).push(day); (ST[k] = ST[k] || []).push({ day: day, k: k, z: String(t.zug || '').trim(), v: '' }); });
           var km = parseFloat(String(t.km || '').replace(',', '.')) || 0;
           var b = brOf(t.lok, items); if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
           parseLok(t.lok).forEach(function (k) {
