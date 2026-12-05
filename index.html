@@ -189,7 +189,7 @@ body {
 @media (min-width: 1000px) and (min-device-height: 480px) {
   body[data-v="fahrt"] .wrap { max-width: 1240px; }
   #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
-    grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "save save"; }
+    grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "rest fb" "save save"; grid-template-rows: auto auto auto auto auto 1fr auto; }
   #view-fahrt[hidden] { display: none; }
   #view-fahrt > .panel { margin: 0; }
   #view-fahrt > .bar { grid-area: head; margin: 0; }
@@ -199,7 +199,7 @@ body {
   #view-fahrt > .panel[aria-label="Weitere Angaben"] { grid-area: weitere; }
   #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
   #view-fahrt > .savebar { grid-area: save; }
-  #view-fahrt.cmp { grid-template-areas: "head head" "datum datum" "kp kp" "save save"; }
+  #view-fahrt.cmp { grid-template-areas: "head head" "datum datum" "kp kp" "save save"; grid-template-rows: none; }
   #view-fahrt > .kp { grid-area: kp; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
   #view-fahrt .kcl, #view-fahrt .kcr { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
@@ -548,7 +548,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .mo-r.drag { position: relative; z-index: 5; background: var(--card); box-shadow: 0 6px 18px rgba(0,0,0,.28); border-radius: 10px; touch-action: none; }
 .zb { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
 .zb .triphead { margin: 0; }
-.zbe.bem { min-height: 96px; }
+.zbe.bem { min-height: 48px; }
 .zbe { resize: none !important; overflow: hidden; display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; font-family: inherit; }
 .st { display: inline-flex; align-items: center; }
 .st .dot { width: 9px; height: 9px; border-radius: 50%; background: #1e7a4f; margin-left: 8px; flex: none; }
@@ -970,7 +970,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
     <section class="panel" aria-labelledby="h-bem">
       <h2 id="h-bem">Bemerkungen</h2>
-      <textarea class="in zbe bem" id="bemerk" data-k="bemerk" rows="3" aria-labelledby="h-bem"></textarea>
+      <textarea class="in zbe bem" id="bemerk" data-k="bemerk" rows="1" aria-labelledby="h-bem"></textarea>
     </section>
     </div>
 
@@ -1325,7 +1325,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     return {
       fae: trips.some(function (t) { return t.kette && t.kette.length; }),
       ptz: ['md1', 'md2', 'md3', 'md4'].some(function (id) { return $('#' + id).value.trim() !== ''; }),
-      pnz2: e !== null && e <= 240,
+      pnz2: e !== null && e > 0 && e <= 240,
       pnz3: b !== null && b <= 240,
       fpp1: sn.indexOf('kfp') >= 0,
       fpp2: sn.indexOf('mfp') >= 0
@@ -2567,7 +2567,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function partner(k) {
       var p = k.split(' ')[0], n = +k.split(' ')[1];
       if (PAIR[p]) return PAIR[p] + ' ' + k.split(' ')[1];
-      if (p === '401' || p === '407' || p === '408') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
+      if (/^4\d\d$/.test(p) && p !== '402') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
       return null;
     }
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
