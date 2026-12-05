@@ -4578,7 +4578,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
       } else note.push('Der Kopf mit Schichtnr., Dienstbeginn und Pausen wurde nicht gefunden.');
       /* Fahrten */
-      var hL = shFind(lw, /^Loknummer/i), hZ = shFind(lw, /^Z.{1,3}nummer/i), hV = shFind(lw, /^von$/i), hN = shFind(lw, /^nach$/i), hU = shFind(lw, /^[üu]ber$/i), hK = shFind(lw, /^km$/i, hL), stop = shFind(lw, /^erste$/i) || shFind(lw, /^Mit$/i);
+      var hL = shFind(lw, /^Lok/i), hZ = shFind(lw, /^Z.{1,4}nummer|^Zug/i), hV = shFind(lw, /^v[o0]n$/i), hN = shFind(lw, /^nach$/i), hU = shFind(lw, /^[üuÜU]ber$/i), hK = shFind(lw, /^km$/i, hL), stop = shFind(lw, /^erste$/i) || shFind(lw, /^Mit$/i);
       if (hL && hZ && hV && hU && hK) {
         var cols = [['lok', hL.cx], ['zug', hZ.cx], ['vn', hN ? (hV.x0 + hN.x1) / 2 : hV.cx], ['ueber', hU.cx], ['km', hK.cx]], rp = 33 * (hK.y1 - hK.y0) / 14;
         rp = Math.max(18, (stop ? (stop.cy - hL.cy) / 12 : rp));
@@ -4591,7 +4591,23 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           var o = { lok: shTxt(shJoin(t.lok)), zug: shTxt(shJoin(t.zug)), vn: shTxt(shJoin(t.vn)), ueber: shTxt(shJoin(t.ueber)).replace(/\b([A-ZÄÖÜ]{2,6})\.\s+(?=[A-ZÄÖÜ])/g, '$1, '), km: shNum(shJoin(t.km)) };
           if (o.lok || o.zug || o.vn || o.ueber || o.km) trips.push(o);
         });
-      } else note.push('Die Fahrten-Tabelle wurde nicht gefunden.');
+      } else {
+        /* Kopfzeile nicht lesbar oder abgeschnitten: Fahrten nach Inhalt zuordnen */
+        var y0 = anf.length >= 2 ? anf[1].cy : aSch ? aSch.cy + 4 * (aKm ? Math.abs(aKm.cy - aSch.cy) : 30) : 0, pt0 = aKm && aSch ? Math.abs(aKm.cy - aSch.cy) : 30;
+        var st2 = shFind(lw, /^erste$/i) || shFind(lw, /^Mit$/i) || shFind(lw, /^Hotel/i);
+        var fw = bw.filter(function (w) { return w.cy > y0 + pt0 * 0.9 && (!st2 || w.cy < st2.cy - pt0 * 0.4); }).sort(function (a, b) { return a.cy - b.cy; }), fg = [];
+        fw.forEach(function (w) { var g = fg[fg.length - 1]; if (g && Math.abs(w.cy - g.cy) < pt0 * 0.55) g.w.push(w); else fg.push({ cy: w.cy, w: [w] }); });
+        fg.forEach(function (g) {
+          var ws = g.w.slice().sort(function (a, b) { return a.x0 - b.x0; }), o = { lok: '', zug: '', vn: '', ueber: '', km: '' }, vi = -1;
+          ws.forEach(function (w, i) { if (vi < 0 && /^[A-ZÄÖÜa-zäöü0-9]{1,7}\s*[-–—]\s*[A-ZÄÖÜa-zäöü0-9]{1,7}$/.test(w.t.replace(/\s+/g, ''))) vi = i; });
+          var rest = ws.slice();
+          if (rest.length && /^[\d.,Oo]+$/.test(rest[rest.length - 1].t) && (vi < 0 || vi < rest.length - 1)) o.km = shNum(rest.pop().t);
+          if (vi >= 0 && vi < rest.length) { o.vn = shTxt(rest[vi].t).replace(/\s+/g, ''); var after = rest.slice(vi + 1), before = rest.slice(0, vi); o.ueber = shTxt(shJoin(after)).replace(/\b([A-ZÄÖÜ]{2,6})\.\s+(?=[A-ZÄÖÜ])/g, '$1, '); if (before.length) { o.zug = shTxt(before[before.length - 1].t); o.lok = shTxt(shJoin(before.slice(0, -1))); } }
+          else { o.zug = rest.length ? shTxt(rest[0].t) : ''; o.ueber = shTxt(shJoin(rest.slice(1))); }
+          if (o.lok || o.zug || o.vn || o.ueber || o.km) trips.push(o);
+        });
+        note.push(trips.length ? 'Die Kopfzeile der Fahrten war nicht lesbar; die Fahrten wurden nach Inhalt zugeordnet, bitte besonders genau prüfen.' : 'Die Fahrten-Tabelle wurde nicht gefunden.');
+      }
       /* Mit dabei */
       var aM = shFind(lw, /^Mit$/i), names = [];
       if (aM) {
