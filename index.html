@@ -605,6 +605,40 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .bsh-hr { height: 1px; background: var(--line); margin: 6px 8px; }
 .k-hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
 .k-danger { border-color: var(--err) !important; color: var(--err) !important; }
+/* Zettel prüfen */
+.zt-wrap { max-width: 920px; }
+.zt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.zt-tile { border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; min-height: 66px; display: flex; flex-direction: column; gap: 2px; }
+.zt-tile b { font-size: 24px; line-height: 1.1; }
+.zt-tile span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.zt-tile[aria-pressed="true"] { border-color: var(--tile); box-shadow: inset 0 0 0 1.5px var(--tile); }
+.zt-tile.d b { color: var(--k-y); } .zt-tile.n b { color: var(--k-g); } .zt-tile.w b { color: var(--k-r); } .zt-tile.a b { color: var(--focus); }
+.zt-warn { background: var(--warn-bg); color: var(--warn-fg); border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; }
+.zt-warn > button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0; text-align: left; }
+.zt-warn i { font-style: normal; }
+.zt-warn ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }
+.zt-hd { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+.zt-hd input { width: 22px; height: 22px; flex: none; }
+.zt-t { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.zt-t span { color: var(--muted); font-size: 14px; }
+.zt-p { flex: none; font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--calc); color: var(--ink); }
+.zt-p.d { background: var(--ex-bg); color: var(--ex-fg); } .zt-p.n { background: var(--ok-bg); color: var(--ok-fg); } .zt-p.w { background: var(--err-bg); color: var(--err); }
+.zt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zt-col { background: var(--m-bg); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.zt-col h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.zt-kv { display: flex; flex-direction: column; padding: 3px 0; font-size: 14px; overflow-wrap: anywhere; }
+.zt-kv span { font-size: 12px; color: var(--muted); }
+.zt-kv small { color: var(--muted); }
+.zt-ch { background: var(--ex-bg); color: var(--ex-fg); border-radius: 6px; padding: 0 4px; align-self: flex-start; }
+.zt-ch small { color: inherit; }
+.zt-same { display: flex; gap: 8px; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.zt-same span { flex: 1; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.zt-same em { font-style: normal; color: var(--muted); flex: none; }
+.zt-bar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 0; background: var(--bg); }
+.zt-bar .btn2 { flex: 1; min-height: 48px; }
+.zt-bar .btn2:disabled { opacity: .5; }
+details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min-height: 32px; }
+
 .kette { display: flex; flex-direction: column; gap: 8px; }
 .kette .lblrow { margin-bottom: 0; }
 .kl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -2625,6 +2659,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems());
+      if (sS.z && Z) { document.body.classList.remove('split'); return renderZ(body); }
       var split = isWide();
       document.body.classList.toggle('split', split);
       if (!split) {
@@ -2656,7 +2691,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
           return '<button type="button" class="k-chip" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
         }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
-        '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button></div>';
+        '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button><button type="button" class="btn2" data-znew="1">Neuen Zettel prüfen</button></div>';
       if (!split) { body.innerHTML = lh; return; }
       var old = $('.k-left', body), ls = old ? old.scrollTop : 0;
       body.innerHTML = '<div class="k-split"><div class="k-left">' + lh + '</div><div class="k-right" id="st-pane"></div></div>';
@@ -2996,6 +3031,328 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
     }
     function bSave() { save(KB, br); }
     function ids() { return brItems().map(function (b) { return b.id; }); }
+
+    /* ---------- Zettel prüfen: neuen Streckenkunde-Zettel (CSV, Excel, PDF, Foto) mit den App-Daten vergleichen ---------- */
+    var ZK = 'fk-sync-zettel-undo';
+    var Z = null;
+    var ZCAT = [['same', 'Unverändert', ''], ['datum', 'Datum geändert', 'd'], ['neu', 'Neu', 'n'], ['weg', 'Entfallen', 'w'], ['abs', 'Abschnitt geändert', 'a']];
+    var ZRS = '(^|[^A-Za-zÄÖÜäöüß])(Südost|Sudost|Süd|Sud|Mitte|Nord|Ost)\\s*(?:La\\s*-?\\s*Str\\.?\\s*)?([0-9O]{1,4}(?:\\s?\\/\\s?[0-9O]{1,4})?(?:#[0-9])?)(?![0-9A-Za-zÄÖÜäöü])';
+    function zLb(s) { return String(s).replace(' (2)', '#2'); }
+    function zNc(c) { return String(c || '').toUpperCase().replace(/\s+/g, ' ').trim(); }
+    function zIso(d, m, y) {
+      d = +d; m = +m; y = +y; if (y < 100) y += 2000;
+      if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+    }
+    function zTake(t) {
+      var n = t.length; if (!n) return '';
+      var a = t[n - 1];
+      if (n > 1) { var j = t[n - 2] + ' ' + a; if (zKnown(zNc(j))) { t.length = n - 2; return zNc(j); } }
+      if (/^[A-ZÄÖÜ][A-ZÄÖÜ0-9]{0,5}$/.test(a)) { t.length = n - 1; return a; }
+      return '';
+    }
+    /* Text -> Zeilen {k, n, v, b, z, bad[], raw}. Jede Strecke beginnt mit ihrer Bezeichnung (z. B. Süd 024). */
+    function zKnown(c) {
+      if (rlName(c)) return true;
+      var m = {}; Object.keys(VB).forEach(function (k) { m[VB[k][0]] = 1; m[VB[k][1]] = 1; });
+      return !!m[c];
+    }
+    function zParse(text) {
+      text = String(text || '').replace(/ /g, ' ').replace(/[|;\t]/g, ' ').replace(/[ ]{2,}/g, ' ');
+      var re = new RegExp(ZRS, 'g'), hits = [], m;
+      while ((m = re.exec(text))) {
+        var reg = m[2].replace('Sudost', 'Südost').replace(/^Sud$/, 'Süd');
+        hits.push({ s: m.index + m[1].length, e: re.lastIndex, k: reg + ' ' + m[3].replace(/O/g, '0').replace(/\s/g, '') });
+      }
+      var rows = [], seen = {};
+      hits.forEach(function (h, i) {
+        var chunk = text.slice(h.e, i + 1 < hits.length ? hits[i + 1].s : text.length), bad = [], z = null, dm = /(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})(?!\d)/.exec(chunk), before = chunk;
+        if (dm) { before = chunk.slice(0, dm.index); z = zIso(dm[1], dm[2], dm[3]); if (!z) bad.push('Datum unklar'); } else bad.push('Datum fehlt');
+        var t = before.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        var b = zTake(t), v = zTake(t);
+        if (!v || !b) { bad.push('Von/Bis nicht erkannt'); v = ''; b = ''; }
+        else { if (!zKnown(v)) bad.push('Kürzel ' + v + ' unbekannt'); if (!zKnown(b)) bad.push('Kürzel ' + b + ' unbekannt'); }
+        var n = t.join(' ').replace(/^[-–\s]+|[-–\s]+$/g, '');
+        if (seen[h.k]) return;
+        seen[h.k] = 1;
+        rows.push({ k: h.k, n: n, v: v, b: b, z: z, bad: bad, raw: (h.k + ' ' + chunk).replace(/\s+/g, ' ').trim().slice(0, 140) });
+      });
+      return rows;
+    }
+    function zEff(k) {
+      var o = st[k] || {}, sd = SEED.s[k] || {}, vb = vbOf(k);
+      return { v: vb[0] || '', b: vb[1] || '', z: o.z !== undefined ? (o.z || null) : (sd.z || null) };
+    }
+    function zCompare(rows) {
+      var by = {}, res = { same: [], datum: [], neu: [], weg: [], abs: [] }, seen = {};
+      Object.keys(KD.s).forEach(function (k) { by[zLb(kn(k))] = k; });
+      rows.forEach(function (r) {
+        var k = by[r.k], to = { v: r.v, b: r.b, z: r.z };
+        if (!k) { res.neu.push({ cat: 'neu', lb: r.k, n: r.n, to: to, bad: r.bad, raw: r.raw }); return; }
+        seen[k] = 1;
+        if (KD.dead[k]) { res.neu.push({ cat: 'neu', k: k, lb: r.k, n: r.n || KD.s[k].n, from: zEff(k), to: to, bad: r.bad, raw: r.raw, dead: 1 }); return; }
+        var f = zEff(k), sec = (r.v && zNc(r.v) !== zNc(f.v)) || (r.b && zNc(r.b) !== zNc(f.b)), dat = r.z && r.z !== f.z;
+        var it = { cat: sec ? 'abs' : dat ? 'datum' : 'same', k: k, lb: r.k, n: KD.s[k].n || r.n, from: f, to: { v: r.v || f.v, b: r.b || f.b, z: r.z || f.z }, bad: r.bad, raw: r.raw };
+        res[it.cat].push(it);
+      });
+      Object.keys(KD.s).forEach(function (k) {
+        if (seen[k] || KD.dead[k]) return;
+        res.weg.push({ cat: 'weg', k: k, lb: zLb(kn(k)), n: KD.s[k].n, from: zEff(k), bad: [] });
+      });
+      return res;
+    }
+    function zKetten(res) {
+      var aff = {};
+      res.abs.concat(res.weg).forEach(function (it) { aff[it.k] = it.cat; });
+      var out = [];
+      KET.api.list().forEach(function (p) {
+        var hit = p.k.filter(function (k) { return aff[k]; });
+        if (hit.length) out.push({ n: p.n, h: hit.map(function (k) { return { lb: kn(k), c: aff[k] }; }) });
+      });
+      return out;
+    }
+    /* ----- Einlesen ----- */
+    var zLoaded = {};
+    function zJs(src) {
+      if (zLoaded[src]) return zLoaded[src];
+      return (zLoaded[src] = new Promise(function (ok, no) {
+        var s = document.createElement('script'); s.src = src; s.onload = ok;
+        s.onerror = function () { delete zLoaded[src]; no(new Error('Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.')); };
+        document.head.appendChild(s);
+      }));
+    }
+    function zAbs(p) { return new URL(p, location.href).href; }
+    function zProg(t) { var e = $('#z-prog'); if (e) e.textContent = t; }
+    function zReadText(file) {
+      return new Promise(function (ok, no) {
+        var r = new FileReader();
+        r.onload = function () {
+          var s = String(r.result || '');
+          if (s.indexOf('�') >= 0) { var r2 = new FileReader(); r2.onload = function () { ok(String(r2.result || '')); }; r2.onerror = no; r2.readAsText(file, 'windows-1252'); } else ok(s);
+        };
+        r.onerror = no; r.readAsText(file);
+      });
+    }
+    function zReadBuf(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsArrayBuffer(file); }); }
+    function zBitmap(file, max) {
+      var p = window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); }) : Promise.reject();
+      return p.then(function (bm) { return { w: bm.width, h: bm.height, d: bm }; });
+    }
+    /* Bild auf ca. 2200 px Breite bringen und hohe Bilder in überlappende Streifen teilen (bessere Erkennung). */
+    function zStrips(src, w, h) {
+      var sc = Math.min(1, 2200 / w), W = Math.round(w * sc), H = Math.round(h * sc), out = [], SH = 2400, ov = 80, y = 0;
+      while (true) {
+        var hh = Math.min(SH, H - y), c = document.createElement('canvas'); c.width = W; c.height = hh;
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, hh);
+        try { x.filter = 'grayscale(1) contrast(1.3)'; } catch (e) {}
+        x.drawImage(src, 0, y / sc, w, hh / sc, 0, 0, W, hh);
+        out.push(c);
+        if (y + hh >= H) break;
+        y += SH - ov;
+      }
+      return out;
+    }
+    function zOcr(canvases) {
+      zProg('Texterkennung wird geladen …');
+      return zJs('vendor/tesseract.min.js').then(function () {
+        return Tesseract.createWorker('deu', 1, {
+          workerPath: zAbs('vendor/worker.min.js'), corePath: zAbs('vendor'), langPath: zAbs('vendor'), workerBlobURL: false,
+          logger: function (m) { if (m && m.status === 'recognizing text') zProg('Foto wird gelesen … ' + Math.round((m.progress || 0) * 100) + ' %'); }
+        });
+      }).then(function (w) {
+        return w.setParameters({ tessedit_pageseg_mode: '4', preserve_interword_spaces: '1' }).then(function () {
+          var out = [], p = Promise.resolve();
+          canvases.forEach(function (c, i) { p = p.then(function () { zProg('Seite ' + (i + 1) + ' von ' + canvases.length + ' wird gelesen …'); return w.recognize(c); }).then(function (r) { out.push(r.data.text); }); });
+          return p.then(function () { return w.terminate(); }).then(function () { return out.join('\n'); });
+        });
+      });
+    }
+    function zPdf(file) {
+      zProg('PDF wird geladen …');
+      return Promise.all([zJs('vendor/pdf.min.js'), zReadBuf(file)]).then(function (a) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = zAbs('vendor/pdf.worker.min.js');
+        return pdfjsLib.getDocument({ data: a[1] }).promise;
+      }).then(function (doc) {
+        var pages = [], p = Promise.resolve();
+        for (var i = 1; i <= doc.numPages; i++) (function (n) {
+          p = p.then(function () { return doc.getPage(n); }).then(function (pg) {
+            return pg.getTextContent().then(function (tc) {
+              var lines = [];
+              tc.items.forEach(function (it) {
+                var y = Math.round(it.transform[5] / 3), l = lines.filter(function (q) { return q.y === y; })[0];
+                if (!l) { l = { y: y, a: [] }; lines.push(l); }
+                l.a.push({ x: it.transform[4], s: it.str });
+              });
+              lines.sort(function (a, b) { return b.y - a.y; });
+              pages.push({ pg: pg, text: lines.map(function (l) { return l.a.sort(function (a, b) { return a.x - b.x; }).map(function (q) { return q.s; }).join(' '); }).join('\n') });
+            });
+          });
+        })(i);
+        return p.then(function () {
+          var txt = pages.map(function (q) { return q.text; }).join('\n');
+          if (txt.replace(/\s/g, '').length >= 40) return txt;
+          /* Gescanntes PDF ohne Text: Seiten als Bild rendern und per Texterkennung lesen */
+          var cv = [], q = Promise.resolve();
+          pages.forEach(function (pp, i) {
+            q = q.then(function () {
+              zProg('Seite ' + (i + 1) + ' wird vorbereitet …');
+              var vp0 = pp.pg.getViewport({ scale: 1 }), sc = 2200 / vp0.width, vp = pp.pg.getViewport({ scale: sc });
+              var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+              return pp.pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { cv = cv.concat(zStrips(c, c.width, c.height)); });
+            });
+          });
+          return q.then(function () { return zOcr(cv); });
+        });
+      });
+    }
+    function zRead(file) {
+      var n = (file.name || '').toLowerCase(), ty = file.type || '';
+      if (/\.pdf$/.test(n) || ty === 'application/pdf') return zPdf(file);
+      if (/\.(xlsx|xls)$/.test(n)) {
+        zProg('Tabelle wird gelesen …');
+        return Promise.all([zJs('vendor/xlsx.mini.min.js'), zReadBuf(file)]).then(function (a) {
+          var wb = XLSX.read(a[1], { type: 'array' }), out = [];
+          wb.SheetNames.forEach(function (s) {
+            XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, raw: false, dateNF: 'dd.mm.yyyy', defval: '' }).forEach(function (r) { out.push(r.join(' ; ')); });
+          });
+          return out.join('\n');
+        });
+      }
+      if (/^image\//.test(ty) || /\.(jpe?g|png|heic|webp|bmp)$/.test(n)) {
+        zProg('Foto wird vorbereitet …');
+        return zBitmap(file).then(function (b) { return zOcr(zStrips(b.d, b.w, b.h)); });
+      }
+      return zReadText(file);
+    }
+    /* ----- Übernehmen ----- */
+    function zApply() {
+      var all = []; ['datum', 'neu', 'abs', 'weg'].forEach(function (c) { Z.res[c].forEach(function (it) { if (Z.sel[it.id]) all.push(it); }); });
+      if (!all.length) return;
+      try { localStorage.setItem(ZK, JSON.stringify({ t: Date.now(), n: all.length, st: JSON.parse(JSON.stringify(st)) })); } catch (e) {}
+      var j = 0;
+      all.forEach(function (it) {
+        if (it.cat === 'weg') { sOwn(it.k).del = 1; return; }
+        if (it.cat === 'neu') {
+          if (it.k) { delete sOwn(it.k).del; var o0 = sOwn(it.k); if (it.to.v) o0.v = it.to.v; if (it.to.b) o0.b = it.to.b; if (it.to.z) o0.z = it.to.z; return; }
+          var nk = 'N' + (Date.now() + (j++)).toString(36), o = sOwn(nk);
+          o.add = 1; o.n = it.n || ''; o.lb = it.lb; o.v = it.to.v || ''; o.b = it.to.b || ''; if (it.to.z) o.z = it.to.z; return;
+        }
+        var o2 = sOwn(it.k);
+        if (it.cat === 'abs') { if (it.to.v) o2.v = it.to.v; if (it.to.b) o2.b = it.to.b; }
+        if (it.to.z) o2.z = it.to.z;
+      });
+      sSave(); applyS();
+      Z.step = 'done'; Z.applied = all.length; renderS(); window.scrollTo(0, 0);
+    }
+    function zUndoInfo() { try { return JSON.parse(localStorage.getItem(ZK)); } catch (e) { return null; } }
+    function zUndo() {
+      var u = zUndoInfo(); if (!u || !u.st) return;
+      save(KS, u.st);
+      try { localStorage.removeItem(ZK); } catch (e) {}
+      location.reload();
+    }
+    /* ----- Anzeige ----- */
+    function zEval() {
+      var rows = zParse(Z.text);
+      if (!rows.length) { Z.step = 'pick'; Z.err = 'Auf dem Zettel wurden keine Strecken erkannt. Prüfe den Text unten und korrigiere ihn, oder wähle eine andere Datei.'; renderS(); return; }
+      Z.res = zCompare(rows); Z.sel = {}; Z.n = rows.length; var id = 0;
+      ZCAT.forEach(function (c) { Z.res[c[0]].forEach(function (it) { it.id = id++; Z.sel[it.id] = c[0] !== 'same' && c[0] !== 'weg' && !(it.bad && it.bad.length); }); });
+      Z.ket = zKetten(Z.res); Z.f = 'alle'; Z.kopen = false; Z.err = ''; Z.step = 'result'; renderS(); window.scrollTo(0, 0);
+    }
+    function zNm(c) { if (!c) return '–'; var n = rlName(c); return n ? esc(n) + ' <small>' + esc(c) + '</small>' : esc(c); }
+    function zD(z) { return z ? fmt(z) : '–'; }
+    function zSide(o, ch, none) {
+      if (!o) return '<div class="zt-col"><h4>' + none[0] + '</h4><p class="vw-p">' + none[1] + '</p></div>';
+      function row(l, f, h) { return '<div class="zt-kv"><span>' + l + '</span><b' + (ch[f] ? ' class="zt-ch"' : '') + '>' + h + '</b></div>'; }
+      return '<div class="zt-col' + (none[2] ? ' zt-new' : '') + '"><h4>' + none[0] + '</h4>' + row('Von', 'v', zNm(o.v)) + row('Bis', 'b', zNm(o.b)) + row('Kündig bis', 'z', zD(o.z)) + '</div>';
+    }
+    function zCard(it) {
+      var f = it.from, t = it.to, ch = {};
+      if (f && t) { ch.v = zNc(f.v) !== zNc(t.v); ch.b = zNc(f.b) !== zNc(t.b); ch.z = (f.z || '') !== (t.z || ''); }
+      var lab = { datum: 'Datum geändert', neu: it.dead ? 'Neu (war gelöscht)' : 'Neu', weg: 'Entfallen', abs: 'Abschnitt geändert' }[it.cat], cl = { datum: 'd', neu: 'n', weg: 'w', abs: 'a' }[it.cat];
+      var h = '<div class="k-card zt-card"><label class="zt-hd"><input type="checkbox" data-zchk="' + it.id + '"' + (Z.sel[it.id] ? ' checked' : '') + '><span class="zt-t"><b>' + esc(it.lb) + '</b>' + (it.n ? ' <span>' + esc(it.n) + '</span>' : '') + '</span><i class="zt-p ' + cl + '">' + lab + '</i></label>';
+      h += '<div class="zt-cols">' + zSide(f, ch, ['Vorher (App)', 'noch nicht in der App']) + zSide(t, ch, ['Nachher (Zettel)', 'nicht auf dem neuen Zettel']) + '</div>';
+      if (it.cat === 'weg') h += '<p class="vw-p">Ankreuzen blendet die Strecke aus (unter „Gelöscht“ wiederherstellbar). Ohne Haken bleibt sie unverändert.</p>';
+      if (it.bad && it.bad.length) h += '<p class="msg err" style="font-weight:500">Bitte prüfen: ' + esc(it.bad.join(', ')) + '<br><small>' + esc(it.raw) + '</small></p>';
+      return h + '</div>';
+    }
+    function zNum() { var n = 0; Object.keys(Z.sel).forEach(function (i) { if (Z.sel[i]) n++; }); return n; }
+    function renderZ(body) {
+      $('#h-strecke').textContent = 'Zettel prüfen'; $('#st-back-t').textContent = 'Start';
+      var h = '<div class="zt-wrap">', u = zUndoInfo();
+      h += '<div class="k-act" style="margin-bottom:8px"><button type="button" class="btn2" data-zback="1">‹ Zurück zu den Strecken</button></div>';
+      if (Z.step === 'busy') {
+        return void (body.innerHTML = h + '<div class="k-card"><h3>Zettel wird gelesen</h3><p class="vw-p" id="z-prog" role="status">Einen Moment …</p><p class="vw-p">Fotos und eingescannte PDFs brauchen etwas länger.</p></div></div>');
+      }
+      if (Z.step === 'done') {
+        return void (body.innerHTML = h + '<div class="k-card"><p class="msg ok">' + Z.applied + (Z.applied === 1 ? ' Änderung übernommen.' : ' Änderungen übernommen.') + '</p>' +
+          '<div class="k-act" style="margin:8px 0 0"><button type="button" class="btn2 main" data-zback="1">Fertig</button><button type="button" class="btn2" data-zundo="1">Rückgängig machen</button></div></div></div>');
+      }
+      if (Z.step === 'pick') {
+        h += '<div class="k-card k-form"><h3>Neuen Zettel hochladen</h3><p class="vw-p">Datei als Tabelle (CSV, Excel), PDF oder Foto. Die App vergleicht ihn mit deinen Strecken und zeigt dir jede Änderung vorher und nachher. Es wird erst etwas geändert, wenn du „Übernehmen“ tippst.</p>' +
+          '<input class="in" id="z-file" type="file" accept=".csv,.txt,.xlsx,.xls,.pdf,application/pdf,image/*">' +
+          (Z.err ? '<p class="msg err">' + esc(Z.err) + '</p>' : '') +
+          '<label class="vw-p" for="z-txt"><b>Erkannter Text</b> (oder Text hier einfügen)</label><textarea class="in" id="z-txt" rows="6" spellcheck="false" placeholder="Süd 024;Würzburg – Nürnberg;WWB;NN;12.05.27">' + esc(Z.text || '') + '</textarea>' +
+          '<button type="button" class="btn2 main" data-zre="1">Text auswerten</button></div>';
+        if (u) h += '<div class="k-card"><p class="vw-p">Letzte Übernahme: ' + u.n + ' Änderungen am ' + new Date(u.t).toLocaleDateString('de-DE') + '.</p><button type="button" class="btn2" data-zundo="1">Rückgängig machen</button></div>';
+        return void (body.innerHTML = h + '</div>');
+      }
+      var R = Z.res, nch = R.datum.length + R.neu.length + R.weg.length + R.abs.length;
+      h += '<p class="k-sub">' + esc(Z.name || 'Zettel') + ' · ' + Z.n + ' Strecken auf dem Zettel erkannt</p>';
+      h += '<div class="zt-tiles" role="group" aria-label="Kategorie">' + ZCAT.map(function (c) {
+        return '<button type="button" class="zt-tile ' + c[2] + '" data-zf="' + c[0] + '" aria-pressed="' + (Z.f === c[0]) + '"><b>' + R[c[0]].length + '</b><span>' + c[1] + '</span></button>';
+      }).join('') + '</div>';
+      var nb = 0; ['datum', 'neu', 'abs'].forEach(function (c) { R[c].forEach(function (it) { if (it.bad && it.bad.length) nb++; }); });
+      if (nb) h += '<p class="msg err">' + nb + (nb === 1 ? ' Zeile ist unsicher gelesen' : ' Zeilen sind unsicher gelesen') + ' und nicht vorausgewählt. Bitte mit dem Zettel vergleichen.</p>';
+      if (Z.n < Object.keys(KD.s).length * 0.5) h += '<p class="msg err">Auf dem Zettel stehen nur ' + Z.n + ' von ' + Object.keys(KD.s).length + ' Strecken der App. Ist der Zettel vollständig gelesen? Ohne Haken bleibt „Entfallen“ unverändert.</p>';
+      if (Z.ket.length) {
+        h += '<div class="zt-warn"><button type="button" data-zk="1" aria-expanded="' + Z.kopen + '">⚠ ' + Z.ket.length + (Z.ket.length === 1 ? ' Kette betroffen' : ' Ketten betroffen') + '<i>' + (Z.kopen ? '▲' : '▼') + '</i></button>';
+        if (Z.kopen) h += '<ul>' + Z.ket.map(function (k) { return '<li><b>' + esc(k.n) + '</b>: ' + k.h.map(function (x) { return esc(x.lb) + (x.c === 'weg' ? ' (entfällt)' : ' (Abschnitt geändert)'); }).join(', ') + '</li>'; }).join('') + '</ul>';
+        h += '</div>';
+      } else h += '<p class="msg ok">Keine Kette betroffen.</p>';
+      var cats = Z.f === 'alle' ? ['abs', 'datum', 'neu', 'weg'] : [Z.f];
+      if (Z.f === 'same') {
+        h += '<div class="k-card">' + (R.same.length ? R.same.map(function (it) { return '<div class="zt-same"><b>' + esc(it.lb) + '</b> <span>' + esc(it.n) + '</span><em>bis ' + zD(it.to.z) + '</em></div>'; }).join('') : '<p class="vw-p">Keine unveränderten Strecken.</p>') + '</div>';
+      } else {
+        var cnt = 0;
+        cats.forEach(function (c) { R[c].forEach(function (it) { cnt++; h += zCard(it); }); });
+        if (!cnt) h += '<p class="k-empty">' + (nch ? 'In dieser Kategorie gibt es nichts.' : 'Der Zettel stimmt mit der App überein. Es gibt keine Änderungen.') + '</p>';
+        else h += '<div class="k-act"><button type="button" class="btn2" data-zall="1">Alle auswählen</button><button type="button" class="btn2" data-znone="1">Keine auswählen</button></div>';
+      }
+      h += '<details class="k-card"><summary>Erkannter Text prüfen oder ändern</summary><textarea class="in" id="z-txt" rows="8" spellcheck="false">' + esc(Z.text) + '</textarea><button type="button" class="btn2" data-zre="1">Neu auswerten</button></details>';
+      h += '<div class="zt-bar"><button type="button" class="btn2 main" data-zapply="1" id="z-ap"' + (zNum() ? '' : ' disabled') + '>Übernehmen (' + zNum() + ')</button><button type="button" class="btn2" data-zback="1">Abbrechen</button></div></div>';
+      body.innerHTML = h;
+    }
+    function zUpd() { var b = $('#z-ap'); if (b) { b.textContent = 'Übernehmen (' + zNum() + ')'; b.disabled = !zNum(); } }
+    function zStart(file) {
+      Z.step = 'busy'; Z.name = file.name || 'Foto'; renderS();
+      zRead(file).then(function (t) { Z.text = t; zEval(); }).catch(function (e) {
+        Z.step = 'pick'; Z.err = 'Die Datei konnte nicht gelesen werden' + (e && e.message ? ': ' + e.message : '.'); renderS();
+      });
+    }
+    $('#st-body').addEventListener('click', function (e) {
+      var t = e.target, b;
+      if (t.closest('[data-znew]')) { sS.z = true; Z = { step: 'pick', text: '', err: '' }; renderS(); window.scrollTo(0, 0); return; }
+      if (!sS.z || !Z) return;
+      if (t.closest('[data-zback]')) { sS.z = false; Z = null; renderS(); window.scrollTo(0, 0); return; }
+      if (t.closest('[data-zundo]')) { zUndo(); return; }
+      if (t.closest('[data-zre]')) { var ta = $('#z-txt'); Z.text = ta ? ta.value : Z.text; Z.name = Z.name || 'Eingefügter Text'; zEval(); return; }
+      if ((b = t.closest('[data-zf]'))) { var tx = $('#z-txt'); if (tx) Z.text = tx.value; Z.f = Z.f === b.dataset.zf ? 'alle' : b.dataset.zf; renderS(); return; }
+      if (t.closest('[data-zk]')) { Z.kopen = !Z.kopen; renderS(); return; }
+      if (t.closest('[data-zall]') || t.closest('[data-znone]')) {
+        var on = !!t.closest('[data-zall]');
+        (Z.f === 'alle' ? ['abs', 'datum', 'neu', 'weg'] : [Z.f]).forEach(function (c) { Z.res[c].forEach(function (it) { Z.sel[it.id] = on; }); });
+        [].forEach.call(document.querySelectorAll('[data-zchk]'), function (c) { c.checked = on; }); zUpd(); return;
+      }
+      if (t.closest('[data-zapply]')) zApply();
+    });
+    $('#st-body').addEventListener('change', function (e) {
+      var t = e.target;
+      if (!sS.z || !Z) return;
+      if (t.id === 'z-file' && t.files && t.files[0]) { zStart(t.files[0]); return; }
+      if (t.dataset && t.dataset.zchk !== undefined) { Z.sel[t.dataset.zchk] = t.checked; zUpd(); }
+    });
+    $('#st-body').addEventListener('input', function (e) { if (sS.z && Z && e.target.id === 'z-txt') Z.text = e.target.value; });
 
     /* ---------- Ereignisse ---------- */
     $('#st-body').addEventListener('click', function (e) {
