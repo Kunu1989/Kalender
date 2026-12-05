@@ -992,8 +992,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           <div class="row2" style="grid-template-columns: 1fr">
             <input class="in" id="md1" data-k="md1" type="text" aria-label="Mit dabei 1" autocomplete="off">
             <input class="in" id="md3" data-k="md3" type="text" aria-label="Mit dabei 2" autocomplete="off">
-            <input id="md2" data-k="md2" type="hidden">
-            <input id="md4" data-k="md4" type="hidden">
           </div>
         </div>
       </details>
@@ -1473,6 +1471,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   function loadAll() {
     try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
   }
+  /* Einmalig: die entfernten rechten „Mit dabei“-Felder (md2, md4) aus allen Tagen löschen */
+  (function () {
+    var M = 'fk-sync-mdweg-2026-12';
+    try {
+      if (localStorage.getItem(M)) return;
+      var all = loadAll(), ch = false;
+      Object.keys(all).forEach(function (k) { var f = all[k] && all[k].fields; if (f && (f.md2 !== undefined || f.md4 !== undefined)) { delete f.md2; delete f.md4; ch = true; } });
+      if (ch) localStorage.setItem(STORE, JSON.stringify(all));
+      localStorage.setItem(M, '1');
+    } catch (e) {}
+  })();
   function msg(t, kind) {
     var m = $('#msg');
     m.textContent = t || '';
@@ -3585,7 +3594,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     });
     /* ---------- Suche ---------- */
     var SQ = { q: '' };
-    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md2: 'Mit dabei', md3: 'Mit dabei', md4: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch' };
+    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md3: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch' };
     function sqEntries(e) {
       var out = [];
       var f = e.fields || {};
