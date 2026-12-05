@@ -4479,8 +4479,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<label class="lbl" for="vw-paste">Sicherung einfügen</label><textarea class="in vw-ta" id="vw-paste" autocomplete="off" spellcheck="false" placeholder="Sicherungstext hier einfügen"></textarea>' +
         '<button type="button" class="btn2' + (V.conf === 'res' ? ' k-danger' : '') + '" data-vw="res">' + (V.conf === 'res' ? 'Wirklich ersetzen?' : 'Wiederherstellen') + '</button>' +
         (V.rmsg ? '<p class="msg ' + (V.rok ? 'ok' : 'err') + '">' + esc(V.rmsg) + '</p>' : '') + '</div>';
-      h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
-        '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain">' +
+      h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei (Tage-Datei oder Fahrtenbuch als Excel) oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
+        '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain,.xlsx,.xls">' +
         '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
         '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
         '<p id="vw-imsg" class="msg ' + (V.iok ? 'ok' : 'err') + '"' + (V.imsg ? '' : ' hidden') + '>' + esc(V.imsg) + '</p></div>';
@@ -4666,6 +4666,77 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       V.shot = null; V.smsg = 'Der ' + day.slice(8) + '.' + day.slice(5, 7) + '.' + day.slice(0, 4) + ' wurde ' + (rep ? 'ersetzt' : 'hinzugefügt') + '. Die App lädt neu.'; V.sok = true; paint();
       setTimeout(function () { location.reload(); }, 900);
     }
+    /* ---------- Fahrtenbuch aus Excel einlesen (Blätter mit 6 Monaten nebeneinander, je Tag ein Block von 48 Zeilen) ---------- */
+    function xlsLoad() {
+      if (window.XLSX) return Promise.resolve();
+      return new Promise(function (ok, no) {
+        var s = document.createElement('script'); s.src = 'vendor/xlsx.mini.min.js'; s.onload = ok;
+        s.onerror = function () { no(new Error('Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.')); };
+        document.head.appendChild(s);
+      });
+    }
+    function xlsDays(wb) {
+      var days = {}, n = 0;
+      function tx(c) { if (!c || c.v === undefined || c.v === null) return ''; if (c.t === 'n') return c.v === Math.floor(c.v) ? String(c.v) : String(Math.round(c.v * 10) / 10).replace('.', ','); return String(c.v).replace(/\s+/g, ' ').trim(); }
+      function hm(c) {
+        if (!c || c.v === undefined) return '';
+        var m = null;
+        if (c.t === 'n' && c.v > 0 && c.v < 40000) m = Math.round(c.v * 1440);
+        else if (c.t === 's') { var q = /^(\d{1,2}):(\d{2})/.exec(String(c.v).trim()); if (q) m = +q[1] * 60 + +q[2]; }
+        return m ? p2(Math.floor(m / 60)) + ':' + p2(m % 60) : '';
+      }
+      function km(c) { if (!c || c.v === undefined || c.v === '') return ''; var v = c.t === 'n' ? c.v : parseFloat(String(c.v).replace(',', '.')); if (!isFinite(v) || !v) return ''; return String(Math.round(v * 10) / 10).replace('.', ','); }
+      var off = wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904 ? 1462 : 0;
+      function dt(c) { return c && c.t === 'n' && c.v > 35000 ? new Date(Math.round((c.v + off - 25569) * 86400) * 1000).toISOString().slice(0, 10) : ''; }
+      wb.SheetNames.forEach(function (sn) {
+        var ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) return;
+        var rg = XLSX.utils.decode_range(ws['!ref']);
+        for (var m = 0; m < 6; m++) for (var d = 0; d < 31; d++) (function (c0, r0) {
+          if (c0 > rg.e.c || r0 > rg.e.r) return;
+          function C(o, oc) { return ws[XLSX.utils.encode_cell({ r: r0 + o - 1, c: c0 + oc })]; }
+          var dc = C(1, 1); if (!dc || dc.t !== 'n' || dc.v < 35000) return;
+          var day = dt(dc), f = {}, ck = {}, trips = [], bem = [];
+          function set(k, v) { if (v) f[k] = v; }
+          set('schichtnr', tx(C(2, 4))); set('sumkm', km(C(3, 4)));
+          var beg = hm(C(2, 18)), end = hm(C(3, 18)), p1a = hm(C(4, 5)), p1e = hm(C(4, 18)), p2a = hm(C(5, 5)), p2e = hm(C(5, 18));
+          set('dbeg', beg); if (end || beg) set('dend', end || '00:00');
+          set('p1a', p1a); if (p1a) set('p1e', p1e || '00:00'); else set('p1e', p1e);
+          set('p2a', p2a); if (p2a) set('p2e', p2e || '00:00'); else set('p2e', p2e);
+          set('laenge', hm(C(2, 29))); set('az1', hm(C(3, 29))); set('az2', hm(C(4, 29)));
+          for (var r = 8; r <= 12; r++) {
+            var t = { lok: tx(C(r, 0)), zug: tx(C(r, 8)), vn: tx(C(r, 16)) || tx(C(r, 15)), ueber: tx(C(r, 23)) || tx(C(r, 22)), km: km(C(r, 30)) };
+            if (!t.zug && !t.vn && !t.ueber && !t.km) { if (t.lok.length > 14) bem.push(t.lok); else if (t.lok) trips.push(t); continue; }
+            trips.push(t);
+          }
+          for (r = 13; r <= 18; r++) { var b = tx(C(r, 0)); if (b) bem.push(b); }
+          var em = [4, 11, 18, 25].map(function (oc) { return tx(C(19, oc)); }).filter(Boolean);
+          if (em.length) bem.push('Erste Mal: ' + em.join(', '));
+          set('bemerk', bem.join('\n'));
+          set('md1', tx(C(21, 4))); set('md3', tx(C(21, 20)));
+          set('hotel', tx(C(24, 4))); set('zimmer', tx(C(24, 28)));
+          [[26, 27, 1], [29, 30, 2]].forEach(function (q) {
+            var am = dt(C(q[0], 7)), von = tx(C(q[1], 2)), auf = tx(C(q[1], 20));
+            if (am) f['st' + q[2] + '_am'] = am; set('st' + q[2] + '_von', von); set('st' + q[2] + '_auf', auf);
+            if (tx(C(q[0], 32)) === '1') ck['st' + q[2] + '_flexi'] = true;
+          });
+          [['fae', 39, 3], ['ptz', 39, 8], ['pnz2', 40, 3], ['fpp1', 40, 8], ['pnz3', 41, 3], ['fpp2', 41, 8]].forEach(function (q) { var c = C(q[1], q[2]); if (c && c.v === 1) ck[q[0]] = true; });
+          /* Zwangsbremsungen gehören zu der Fahrt mit dieser Zugnummer, sonst zur ersten Fahrt */
+          [[33, 34], [36, 37]].forEach(function (q) {
+            var zug = tx(C(q[0], 4)), ze = hm(C(q[0], 12)), ort = tx(C(q[0], 19)), erl = tx(C(q[1], 0));
+            if (!zug && !ze && !ort && !erl) return;
+            if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
+            var tt = trips.filter(function (x) { return zug && x.zug === zug; })[0], own = !!tt; tt = tt || trips[0];
+            (tt.zb = tt.zb || []).push({ zeit: ze, ort: ort, erl: (own || !zug ? '' : 'Zug ' + zug + (erl ? ': ' : '')) + erl });
+          });
+          var has = Object.keys(f).length || trips.length;
+          if (!has) return;
+          if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
+          if (days[day]) return;
+          days[day] = { fields: f, checks: ck, trips: trips }; n++;
+        })(35 * m, 48 * d);
+      });
+      return { app: 'fahrtenkalender-tage', days: days, n: n };
+    }
     function importDays() {
       var o, raw = ($('#vw-imp').value || '').trim();
       try { o = JSON.parse(raw); } catch (x) { o = null; }
@@ -4722,6 +4793,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         }
         if (e.target.id !== 'vw-file' || !e.target.files || !e.target.files[0]) return;
         var f = e.target.files[0], r = new FileReader();
+        if (/\.xlsx?$/i.test(f.name)) {
+          var xm = $('#vw-imsg'); xm.hidden = false; xm.className = 'msg ok'; xm.textContent = 'Excel wird gelesen …';
+          Promise.all([xlsLoad(), new Promise(function (ok, no) { r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsArrayBuffer(f); })]).then(function (a) {
+            var res = xlsDays(XLSX.read(a[1], { type: 'array' })), ks = Object.keys(res.days).sort();
+            if (!res.n) { xm.className = 'msg err'; xm.textContent = 'In der Excel wurden keine Tage gefunden.'; return; }
+            $('#vw-imp').value = JSON.stringify({ app: res.app, days: res.days });
+            xm.textContent = 'Excel gelesen: ' + res.n + ' Tage (' + ks[0].split('-').reverse().join('.') + ' bis ' + ks[ks.length - 1].split('-').reverse().join('.') + '). Jetzt „Tage hinzufügen“ tippen. Vorhandene Tage bleiben unverändert.';
+          }).catch(function (er) { xm.className = 'msg err'; xm.textContent = 'Die Excel konnte nicht gelesen werden' + (er && er.message ? ': ' + er.message : '.'); });
+          return;
+        }
         r.onload = function () {
           $('#vw-imp').value = String(r.result || '');
           var m = $('#vw-imsg'); m.hidden = false; m.className = 'msg ok';
