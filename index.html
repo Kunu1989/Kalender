@@ -416,6 +416,11 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-chip { flex: none; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--fb); border-radius: 999px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .k-chip[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .k-chip i { font-style: normal; opacity: .75; margin-left: 4px; }
+.k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.k-chip .ct { display: none; }
+.k-chip .ct.keep { display: inline; }
+.k-chip svg + i { margin-left: 6px; }
+@media (min-width: 700px) and (min-device-height: 480px) { .k-chip .ct { display: inline; } .k-chip svg + .ct { margin-left: 6px; } }
 .k-list { display: flex; flex-direction: column; gap: 8px; }
 .k-it { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--k-n); border-radius: 14px; padding: 10px 14px; cursor: pointer; }
 .k-it.g { border-left-color: var(--k-g); } .k-it.y { border-left-color: var(--k-y); } .k-it.r { border-left-color: var(--k-r); } .k-it.x { border-left-color: var(--k-x); }
@@ -2755,11 +2760,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var live = rows.filter(function (r) { return !r.dead; }), nd = rows.length - live.length;
       function cnt(c) { return live.filter(function (r) { return r.s.c === c; }).length; }
       var l = sFilter(rows);
-      var chips = [['alle', 'Alle', live.length, ''], ['abgelaufen', 'Abgelaufen', cnt('x'), 'tx'], ['faellig', 'Fällig', cnt('y'), 'ty'], ['aktuell', 'Aktuell', cnt('g'), 'tg']];
-      if (nd) chips.push(['geloescht', 'Gelöscht', nd]);
+      var chips = [['alle', 'Alle', live.length, ''], ['abgelaufen', 'Abgelaufen', cnt('x'), 'tx', 'warn'], ['faellig', 'Fällig', cnt('y'), 'ty', 'clock'], ['aktuell', 'Aktuell', cnt('g'), 'tg', 'check']];
+      if (nd) chips.push(['geloescht', 'Gelöscht', nd, '', 'trash']);
+      var CI = {
+        warn: '<path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.6v.01"/>',
+        clock: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5"/><path d="M4.5 5 2.5 7M19.5 5l2 2"/>',
+        check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
+      };
       var lh = '<div class="k-top">' + tabsH() + '<input class="in" id="st-q" type="search" placeholder="Suchen, z. B. 024 oder Würzburg" autocomplete="off" value="' + esc(sS.q) + '">' +
         '<div class="k-chips" role="group" aria-label="Filter">' + chips.map(function (c) {
-          return '<button type="button" class="k-chip ' + (c[3] || '') + '" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '">' + c[1] + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
+          return '<button type="button" class="k-chip ' + (c[3] || '') + '" data-sf="' + c[0] + '" aria-pressed="' + (sS.f === c[0]) + '"' + (c[4] ? ' aria-label="' + c[1] + ' ' + c[2] + '" title="' + c[1] + '"' : '') + '>' + (c[4] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CI[c[4]] + '</svg>' : '') + '<span class="ct' + (c[4] ? '' : ' keep') + '">' + c[1] + '</span>' + (c[2] !== undefined ? '<i>' + c[2] + '</i>' : '') + '</button>';
         }).join('') + '</div></div><div class="k-list" id="st-list">' + listS(l) + '</div>' +
         '<div class="k-act" style="margin-top:12px"><button type="button" class="btn2" data-snew="1">+ Strecke hinzufügen</button><button type="button" class="btn2" data-znew="1">Neuen Zettel prüfen</button></div>';
       if (!split) { body.innerHTML = lh; return; }
