@@ -2722,7 +2722,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var q = sS.q.trim().toLowerCase(), pos = {};
       SEED.o.forEach(function (k, i) { pos[k] = i; });
       return rows.filter(function (r) {
-        if (sS.f === 'geloescht') { if (!r.dead) return false; } else if (r.dead) return false;
+        if (r.dead) return false;
         var sc = { abgelaufen: 'x', faellig: 'y', aktuell: 'g' }[sS.f]; if (sc && r.s.c !== sc) return false;
         return !q || (kn(r.k) + ' ' + KD.s[r.k].n).toLowerCase().indexOf(q) >= 0;
       }).sort(function (a, b) {
@@ -2761,7 +2761,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       function cnt(c) { return live.filter(function (r) { return r.s.c === c; }).length; }
       var l = sFilter(rows);
       var chips = [['alle', 'Alle', live.length, ''], ['abgelaufen', 'Abgelaufen', cnt('x'), 'tx', 'warn'], ['faellig', 'Fällig', cnt('y'), 'ty', 'clock'], ['aktuell', 'Aktuell', cnt('g'), 'tg', 'check']];
-      if (nd) chips.push(['geloescht', 'Gelöscht', nd, '', 'trash']);
       var CI = {
         warn: '<path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.6v.01"/>',
         clock: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5"/><path d="M4.5 5 2.5 7M19.5 5l2 2"/>',
@@ -2823,7 +2822,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<button type="button" class="btn2' + (sS.kconf ? ' k-danger' : '') + '" data-kdel="1">' + (sS.kconf ? 'Wirklich löschen?' : 'Kette löschen') + '</button></div>';
     }
     function listS(l) {
-      if (!l.length) return '<p class="k-empty">' + (!sS.q && sS.f !== 'alle' && sS.f !== 'geloescht' ? 'Keine Strecke ' + { abgelaufen: 'abgelaufen', faellig: 'fällig', aktuell: 'aktuell' }[sS.f] + '.' : 'Keine Strecke gefunden.') + '</p>';
+      if (!l.length) return '<p class="k-empty">' + (!sS.q && sS.f !== 'alle' ? 'Keine Strecke ' + { abgelaufen: 'abgelaufen', faellig: 'fällig', aktuell: 'aktuell' }[sS.f] + '.' : 'Keine Strecke gefunden.') + '</p>';
       return l.map(function (r) {
         return '<button type="button" class="k-it ' + r.s.c + (sS.d === r.k ? ' sel' : '') + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
           (KD.s[r.k].n ? '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' : '') + vbHtml(r.k) +
@@ -2875,7 +2874,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         body.innerHTML = sFormCard({ lb: kn(r.k), n: KD.s[r.k].n, z: r.z || '', v: vb[0], b: vb[1] }, 'Strecke bearbeiten') +
           '<div class="k-act"><button type="button" class="btn2 main" data-sesave="1">Speichern</button><button type="button" class="btn2" data-secancel="1">Abbrechen</button>' +
           '<button type="button" class="btn2' + (sS.conf ? ' k-danger' : '') + '" data-sdel="1">' + (sS.conf ? 'Wirklich löschen?' : 'Strecke löschen') + '</button></div>' +
-          '<p class="vw-p" style="margin-bottom:12px">Eine gelöschte Strecke verschwindet aus Liste und Auswahl. Deine bisherigen Fahrten bleiben gespeichert, und du kannst sie unter „Gelöscht“ wiederherstellen.</p>';
+          '<p class="vw-p" style="margin-bottom:12px">Eine gelöschte Strecke wird entfernt und verschwindet aus Liste und Auswahl. Deine bisherigen Fahrten bleiben gespeichert.</p>';
         return;
       }
       if (dead) h += '<div class="k-card"><p class="vw-p"><b>Diese Strecke ist gelöscht.</b> Deine bisherigen Fahrten darauf bleiben gespeichert.</p></div>';
@@ -3354,7 +3353,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var lab = { datum: 'Datum geändert', neu: it.dead ? 'Neu (war gelöscht)' : 'Neu', weg: 'Entfallen', abs: 'Abschnitt geändert' }[it.cat], cl = { datum: 'd', neu: 'n', weg: 'w', abs: 'a' }[it.cat];
       var h = '<div class="k-card zt-card"><label class="zt-hd"><input type="checkbox" data-zchk="' + it.id + '"' + (Z.sel[it.id] ? ' checked' : '') + '><span class="zt-t"><b>' + esc(it.lb) + '</b>' + (it.n ? ' <span>' + esc(it.n) + '</span>' : '') + '</span><i class="zt-p ' + cl + '">' + lab + '</i></label>';
       h += '<div class="zt-cols">' + zSide(f, ch, ['Vorher (App)', 'noch nicht in der App']) + zSide(t, ch, ['Nachher (Zettel)', 'nicht auf dem neuen Zettel']) + '</div>';
-      if (it.cat === 'weg') h += '<p class="vw-p">Ankreuzen blendet die Strecke aus (unter „Gelöscht“ wiederherstellbar). Ohne Haken bleibt sie unverändert.</p>';
+      if (it.cat === 'weg') h += '<p class="vw-p">Ankreuzen entfernt die Strecke. Ohne Haken bleibt sie unverändert.</p>';
       if (it.bad && it.bad.length) h += '<p class="msg err" style="font-weight:500">Bitte prüfen: ' + esc(it.bad.join(', ')) + '<br><small>' + esc(it.raw) + '</small></p>';
       return h + '</div>';
     }
