@@ -24,8 +24,8 @@
   --fb: #7C8995;
   --fbg: #FFFFFF;
   --calc: #EAF0F4;
-  --warn-bg: #FFF1D6;
-  --warn-fg: #7A4E00;
+  --warn-bg: #FDE8D2;
+  --warn-fg: #7A3300;
   --ok-bg: #E5F4EC;
   --ok-fg: #1F6B43;
   --err: #B3261E;
@@ -55,8 +55,8 @@
     --fb: #6B7B88;
     --fbg: #0E1318;
     --calc: #1B2630;
-    --warn-bg: #3A2E10;
-    --warn-fg: #F2CD7A;
+    --warn-bg: #3D2814;
+    --warn-fg: #FFC48A;
     --ok-bg: #17331F;
     --ok-fg: #8BD3A6;
     --err: #FFB4AB;
@@ -86,8 +86,8 @@
   --fb: #6B7B88;
   --fbg: #0E1318;
   --calc: #1B2630;
-  --warn-bg: #3A2E10;
-  --warn-fg: #F2CD7A;
+  --warn-bg: #3D2814;
+  --warn-fg: #FFC48A;
   --ok-bg: #17331F;
   --ok-fg: #8BD3A6;
   --err: #FFB4AB;
@@ -277,14 +277,14 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pr-t input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .pr-t span, .pr-j { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 11px; border-radius: 99px; border: 1.5px solid var(--fb); background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; box-sizing: border-box; }
 .pr-t svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.pr-t input:checked + span { background: #f08a24; border-color: #f08a24; color: #fff; }
+.pr-t input:checked + span { background: var(--k-y); border-color: var(--k-y); color: var(--k-xf); }
 .pr-t input:checked + span svg { fill: currentColor; }
 .pr-t input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-.pr-j { border-color: #f08a24; color: #b85f0b; cursor: pointer; }
+.pr-j { border-color: var(--k-y); color: var(--k-y); cursor: pointer; }
 .pr-j:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .datefield { position: relative; }
 .datefield.mk .dinput::-webkit-calendar-picker-indicator { opacity: 0; }
-.flg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; display: inline-flex; color: #f08a24; }
+.flg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; display: inline-flex; color: var(--k-y); }
 @media (max-width: 400px) { .flg { right: 8px; } }
 .flg svg { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lblrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; min-height: 22px; }
@@ -338,7 +338,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .dd li:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; background: var(--calc); }
 .dd li[aria-selected="true"]::after { content: "\2713"; }
 .dd li .h { margin-left: auto; margin-right: 10px; color: var(--muted); font-weight: 500; font-size: 14px; }
-.pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
+.pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); border: 1.5px solid var(--k-y); }
 .rowz { display: flex; align-items: flex-end; gap: 12px; }
 .rowz .zf { flex: 1; min-width: 0; }
 .zedit { flex: none; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -347,8 +347,9 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .hoadd { display: flex; gap: 8px; }
 .hoadd .in { flex: 1; min-width: 0; min-height: 44px; }
 .hoadd .btn2, .hrow .btn2 { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 15px; }
-.hrow { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 4px 4px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
-.hrow .hn { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.hrow { display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 4px 4px 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.hrow .hn small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.hrow .hn { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
 .hrow .in { flex: 1; min-width: 0; min-height: 44px; }
 .hrow.ed, .hrow.cf { flex-wrap: wrap; padding: 10px; }
 .hrow.ed .in, .hrow.cf .hn { flex: 1 1 100%; }
@@ -430,7 +431,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-chip svg + i { margin-left: 6px; }
 @media (min-width: 700px) and (min-device-height: 480px) { .k-chip .ct { display: inline; } .k-chip svg + .ct { margin-left: 6px; } }
 .k-list { display: flex; flex-direction: column; gap: 8px; }
-.k-it { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--k-n); border-radius: 14px; padding: 10px 14px; cursor: pointer; }
+.k-it { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--k-n); border-radius: 14px; padding: 10px 14px; min-height: 58px; cursor: pointer; }
 .k-it.g { border-left-color: var(--k-g); } .k-it.y { border-left-color: var(--k-y); } .k-it.r { border-left-color: var(--k-r); } .k-it.x { border-left-color: var(--k-x); }
 .k-chip.tx { border-color: var(--k-x); } .k-chip.ty { border-color: var(--k-y); } .k-chip.tg { border-color: var(--k-g); }
 .k-chip.tx[aria-pressed="true"] { background: var(--k-x); border-color: var(--k-x); color: var(--k-xf); } .k-chip.ty[aria-pressed="true"] { background: var(--k-y); border-color: var(--k-y); color: var(--k-xf); } .k-chip.tg[aria-pressed="true"] { background: var(--k-g); border-color: var(--k-g); color: var(--k-xf); }
@@ -570,7 +571,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .zbe.bem { min-height: 48px; }
 textarea.in.zbe { resize: none !important; overflow: hidden; display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding-top: 12px; padding-bottom: 12px; line-height: 1.35; font-family: inherit; }
 .st { display: inline-flex; align-items: center; }
-.st .dot { width: 9px; height: 9px; border-radius: 50%; background: #1e7a4f; margin-left: 8px; flex: none; }
+.st .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k-g); margin-left: 8px; flex: none; }
 .mo-kom { width: 100%; min-height: 80px; resize: vertical; font: inherit; }
 .fz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .fz-t { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); display: flex; flex-direction: column; justify-content: center; border-radius: 12px; padding: 8px 12px; min-height: 52px; min-width: 0; cursor: pointer; }
@@ -595,11 +596,14 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .fz-s h4 { margin: 0 0 2px; font-size: 15px; }
 .fz-s p { margin: 0; color: var(--muted); font-size: 14px; }
 .k-tilew { display: flex; gap: 8px; align-items: stretch; }
-.k-tile { flex: 1; min-width: 0; min-height: 58px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.k-tile { flex: 1; min-width: 0; min-height: 58px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t r" "s s"; align-items: center; column-gap: 10px; row-gap: 1px; text-align: left; }
+.k-tile b { grid-area: t; }
+.k-tile .r { grid-area: r; }
+.k-tile small { grid-area: s; font-size: 14px; color: var(--muted); }
 .k-tile.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
-.k-tile b { font-size: 19px; font-weight: 700; white-space: nowrap; }
+.k-tile b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .k-tilew.srt .k-tile span { font-size: 12.5px; }
-.k-tile span { font-size: 14px; color: var(--muted); text-align: right; }
+.k-tile span { font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; }
 .k-tilew.srt .k-tile { cursor: default; }
 .k-mvs { display: flex; gap: 6px; align-items: center; }
 .k-mv { width: 44px; height: 44px; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; line-height: 1; }
@@ -632,7 +636,7 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .zt-tile span { font-size: 13px; color: var(--muted); font-weight: 600; }
 .zt-tile[aria-pressed="true"] { border-color: var(--tile); box-shadow: inset 0 0 0 1.5px var(--tile); }
 .zt-tile.d b { color: var(--k-y); } .zt-tile.n b { color: var(--k-g); } .zt-tile.w b { color: var(--k-r); } .zt-tile.a b { color: var(--focus); }
-.zt-warn { background: var(--warn-bg); color: var(--warn-fg); border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; }
+.zt-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1.5px solid var(--k-y); border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; }
 .zt-warn > button { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0; text-align: left; }
 .zt-warn i { font-style: normal; }
 .zt-warn ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }
@@ -1835,6 +1839,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function render() {
       var l = HOTELS.list();
       if (!l.length) { body.innerHTML = '<p class="empty">Noch keine Hotels gemerkt. Neue Hotels werden beim Eintragen automatisch gespeichert.</p>'; return; }
+      var hStat = {}, al = loadAll();
+      Object.keys(al).sort().forEach(function (d) { var hv = String((al[d].fields || {}).hotel || '').trim().toLowerCase(); if (hv) { var q = hStat[hv] || (hStat[hv] = { n: 0, last: d }); q.n++; q.last = d; } });
       body.innerHTML = l.map(function (h) {
         if (st.edit === h) {
           return '<div class="hrow ed"><input class="in" id="ho-ed" type="text" aria-label="Hotelname" autocomplete="off" value="' + esc(h) + '">' +
@@ -1844,7 +1850,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           return '<div class="hrow cf"><span class="hn">„' + esc(h) + '“ löschen?</span>' +
             '<button type="button" class="btn2" data-hyes>Löschen</button><button type="button" class="btn2" data-hno>Abbrechen</button></div>';
         }
-        return '<div class="hrow"><span class="hn">' + esc(h) + '</span>' +
+        var hs = hStat[h.toLowerCase()];
+        return '<div class="hrow"><span class="hn">' + esc(h) + (hs ? '<small>' + hs.n + '× · zuletzt ' + hs.last.split('-').reverse().join('.') + '</small>' : '') + '</span>' +
           '<button type="button" class="hib" data-hedit="' + esc(h) + '" aria-label="' + esc(h) + ' bearbeiten">' + PEN + '</button>' +
           '<button type="button" class="hib" data-hdel="' + esc(h) + '" aria-label="' + esc(h) + ' löschen">' + BIN + '</button></div>';
       }).join('') + '<p class="knote">Bereits eingetragene Tage bleiben unverändert.</p>';
@@ -3010,7 +3017,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-tiles">' + items.map(function (b, i) {
         var inf = bInfo(b, T0);
         return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile' + (bS.d === b.id ? ' sel' : '') + '" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
-          '<span>' + ((T0.KB[b.id] || 0) > 0 ? fkm(T0.KB[b.id]) + ' km · ' : '') + (inf.last ? 'zuletzt gefahren ' + fmt(inf.last) : 'noch nie gefahren') + '</span></button>' +
+          '<span class="r">' + (inf.last ? 'zuletzt ' + fmt(inf.last) : 'noch nie gefahren') + '</span>' + ((T0.KB[b.id] || 0) > 0 ? '<small>' + fkm(T0.KB[b.id]) + ' km</small>' : '') + '</button>' +
           (bS.sort ? '<div class="k-mvs"><button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="-1" aria-label="' + esc(b.n) + ' nach oben"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
             '<button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="1" aria-label="' + esc(b.n) + ' nach unten"' + (i === items.length - 1 ? ' disabled' : '') + '>↓</button></div>' : '') + '</div>';
       }).join('') + '</div>';
