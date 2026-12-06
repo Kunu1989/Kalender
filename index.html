@@ -206,14 +206,22 @@ body {
 @media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
 /* ---------- Fahrt eintragen ---------- */
-.bar { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
+.bar { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; min-height: 52px; }
+.bar .ftitle { margin-right: auto; min-width: 0; }
+.bar > .k-bar-r, .bar > .k-ib { margin-left: 0; flex: none; }
+.bar [hidden] { display: none; }
+.bar > a.k-ib { text-decoration: none; }
+
+@media (max-width: 699px) { #br-sort { width: 44px; padding: 0; } #br-sort[aria-pressed="false"] #br-sort-t { display: none; } #br-sort[aria-pressed="true"] { width: auto; padding: 0 12px; } #br-sort[aria-pressed="true"] svg { display: none; } }
 .back {
   display: inline-flex; align-items: center; gap: 2px;
   min-height: 44px; padding: 0 12px 0 6px; border-radius: 12px;
   color: var(--ink); text-decoration: none; font-weight: 600;
 }
 .back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.back:focus-visible, .ftitle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.back:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ftitle:focus, .ftitle:focus-visible { outline: none; }
+@media (max-width: 430px) { .bar .back span { display: none; } .bar .back { padding: 0 8px 0 2px; } }
 .ftitle { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
 
 .panel {
@@ -303,7 +311,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
   .datefield { gap: 8px; padding: 0 8px; }
   .wd { padding-right: 8px; }
   .dinput { font-size: 15px; letter-spacing: 0; }
-  #br-sort { padding: 0 10px; font-size: 14px; }
+  #br-sort { font-size: 14px; }
   .bar { gap: 4px; }
   .ftitle { font-size: 23px; }
 }
@@ -873,8 +881,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Verwaltung ===== -->
   <section id="view-verwaltung" aria-labelledby="h-verwaltung" hidden>
     <header class="bar">
-      <a class="back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
       <h1 class="ftitle" id="h-verwaltung" tabindex="-1">Verwaltung</h1>
+      <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="vw-body"></div>
   </section>
@@ -882,7 +891,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Suche ===== -->
   <section id="view-suche" aria-labelledby="h-suche" hidden>
     <header class="bar">
-      <a class="back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
       <h1 class="ftitle" id="h-suche" tabindex="-1">Suche</h1>
     </header>
     <div id="sq-body"></div>
@@ -891,8 +900,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Strecke ===== -->
   <section id="view-strecke" aria-labelledby="h-strecke" hidden>
     <header class="bar">
-      <a class="back" id="st-back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="st-back-t">Start</span></a>
+      <a class="back" id="st-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="st-back-t">Start</span></a>
       <h1 class="ftitle" id="h-strecke" tabindex="-1">Strecke</h1>
+      <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="st-body"></div>
   </section>
@@ -900,9 +910,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Monat ===== -->
   <section id="view-monat" aria-labelledby="h-monat" hidden>
     <header class="bar">
-      <a class="back" id="mo-back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Start</span></a>
+      <a class="back" id="mo-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Start</span></a>
       <h1 class="ftitle" id="h-monat" tabindex="-1">Monat</h1>
-      <button type="button" class="k-ib" id="mo-info" style="margin-left:auto" aria-label="Infos zur Arbeitszeit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+      <button type="button" class="k-ib" id="mo-info" aria-label="Infos zur Arbeitszeit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+      <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="mo-body"></div>
   </section>
@@ -910,21 +921,23 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Baureihen ===== -->
   <section id="view-baureihen" aria-labelledby="h-baureihen" hidden>
     <header class="bar">
-      <a class="back" id="br-back" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="br-back-t">Start</span></a>
+      <a class="back" id="br-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="br-back-t">Start</span></a>
       <h1 class="ftitle" id="h-baureihen" tabindex="-1">Baureihen</h1>
       <div class="k-bar-r" id="br-tools">
-        <button type="button" class="k-ib" id="br-sort" aria-pressed="false"><span id="br-sort-t">Sortieren</span></button>
+        <button type="button" class="k-ib" id="br-sort" aria-pressed="false" aria-label="Sortieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="br-sort-t">Sortieren</span></button>
         <button type="button" class="k-ib" id="br-add" aria-label="Baureihe hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
+      <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="br-body"></div>
   </section>
 
   <section id="view-fahrt" aria-labelledby="h-fahrt" hidden>
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Start</a>
+      <a class="back" href="#start" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
       <h1 class="ftitle" id="h-fahrt" tabindex="-1">Fahrt eintragen</h1>
       <div class="k-bar-r"><button type="button" class="k-ib" id="fk-edit" aria-label="Tag bearbeiten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
+      <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
 
     <section class="panel" aria-label="Datum">
@@ -3036,6 +3049,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var XL = {k: ["0812 001", "0812 002", "0812 003", "0812 004", "0812 005", "0812 006", "0812 007", "0812 008", "0812 009", "0812 010", "0812 011", "0812 012", "0812 013", "0812 015", "0812 016", "0812 017", "0812 018", "0812 019", "0812 020", "0812 021", "0812 022", "0812 023", "0812 024", "0812 025", "0812 026", "0812 027", "0812 028", "0812 029", "0812 030", "0812 031", "0812 033", "0812 034", "0812 035", "0812 036", "0812 037", "0812 038", "0812 039", "0812 040", "0812 041", "0812 042", "0812 043", "0812 044", "0812 045", "0812 047", "0812 048", "0812 049", "0812 059", "0812 060", "0812 063", "0812 066", "0812 067", "0812 070", "0812 071", "0812 076", "0812 082", "0812 088", "0812 090", "0812 092", "0812 095", "0812 096", "0812 098", "5812 001", "5812 002", "5812 003", "5812 004", "5812 005", "5812 006", "5812 007", "5812 008", "5812 009", "5812 010", "5812 011", "5812 012", "5812 013", "5812 014", "5812 015", "5812 016", "5812 017", "5812 018", "5812 019", "5812 020", "5812 021", "5812 022", "5812 024", "5812 025", "5812 026", "5812 027", "5812 028", "5812 029", "5812 030", "5812 031", "5812 032", "5812 033", "5812 034", "5812 035", "5812 036", "5812 037", "5812 038", "5812 040", "5812 042", "5812 043", "5812 045", "5812 046", "5812 048", "5812 049", "5812 050", "5812 052", "5812 058", "5812 059", "5812 061", "5812 064", "5812 066", "5812 067", "5812 069", "5812 076", "5812 081", "5812 085", "5812 086", "5812 090", "5812 093", "6812 204", "6812 208", "6812 216", "6812 224", "6812 227", "6812 228", "6812 231", "6812 233", "6812 235", "6812 236", "6812 238", "7812 201", "7812 204", "7812 207", "7812 215", "7812 216", "7812 227", "7812 232", "7812 233", "7812 234"], f: ["0812 004", "5812 004"]}, XLS = {}, XFS = {};
     XL.k.forEach(function (k) { XLS[k] = 1; }); XL.f.forEach(function (k) { XFS[k] = 1; });
     var R412 = []; for (var ri = 1; ri <= 100; ri++) { var rs = ('00' + ri).slice(-3); R412.push('0812 ' + rs, '5812 ' + rs); }
+    for (var rq = 201; rq <= 238; rq++) R412.push('6812 ' + rq, '7812 ' + rq);
     var R147 = []; for (var rk = 551; rk <= 593; rk++) R147.push('147 ' + rk);
     var RSW = []; for (var rw = 877; rw <= 919; rw++) RSW.push('Stwg ' + rw);
     var R248 = []; for (var rj = 501; rj <= 521; rj++) R248.push('248 ' + rj);
