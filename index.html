@@ -4697,7 +4697,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       function hm(c) {
         if (!c || c.v === undefined) return '';
         var m = null;
-        if (c.t === 'n' && c.v > 0 && c.v < 40000) m = Math.round(c.v * 1440);
+        if (c.t === 'n' && c.v > 0 && c.v < 40000) m = Math.round((c.v - Math.floor(c.v)) * 1440) % 1440;
         else if (c.t === 's') { var q = /^(\d{1,2}):(\d{2})/.exec(String(c.v).trim()); if (q) m = +q[1] * 60 + +q[2]; }
         return m ? p2(Math.floor(m / 60)) + ':' + p2(m % 60) : '';
       }
@@ -4706,9 +4706,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       function dt(c) { return c && c.t === 'n' && c.v > 35000 ? new Date(Math.round((c.v + off - 25569) * 86400) * 1000).toISOString().slice(0, 10) : ''; }
       wb.SheetNames.forEach(function (sn) {
         var ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) return;
-        var rg = XLSX.utils.decode_range(ws['!ref']);
-        for (var m = 0; m < 6; m++) for (var d = 0; d < 31; d++) (function (c0, r0) {
-          if (c0 > rg.e.c || r0 > rg.e.r) return;
+        /* Jeder Tag beginnt an der Beschriftung „Schichtnr.“ (Zeile 2 des Tagesblocks) – egal wie viele Monate oder Tage im Blatt stehen */
+        var origins = [];
+        Object.keys(ws).forEach(function (k) {
+          if (k.charAt(0) === '!') return; var c = ws[k];
+          if (c && c.t === 's' && /^Schichtnr/i.test(String(c.v).trim())) { var a = XLSX.utils.decode_cell(k); if (a.r >= 1) origins.push([a.c, a.r - 1]); }
+        });
+        origins.forEach(function (og) { (function (c0, r0) {
           function C(o, oc) { return ws[XLSX.utils.encode_cell({ r: r0 + o - 1, c: c0 + oc })]; }
           var dc = C(1, 1); if (!dc || dc.t !== 'n' || dc.v < 35000) return;
           var day = dt(dc), f = {}, ck = {}, trips = [], bem = [];
@@ -4749,7 +4753,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
           if (days[day]) return;
           days[day] = { fields: f, checks: ck, trips: trips }; n++;
-        })(35 * m, 48 * d);
+        })(og[0], og[1]); });
       });
       return { app: 'fahrtenkalender-tage', days: days, n: n };
     }
