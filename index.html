@@ -1096,6 +1096,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <div class="abp-a"><button type="button" class="btn2" id="abp-later">Später</button><button type="button" class="btn2 main" id="abp-go">Zum Monat</button></div>
   </div>
 </div>
+<div class="abp" id="bkp" role="dialog" aria-modal="true" aria-labelledby="bkp-t" hidden>
+  <div class="abp-c">
+    <h2 id="bkp-t">Sicherung fällig</h2>
+    <p class="abp-s" id="bkp-s"></p>
+    <div class="abp-a"><button type="button" class="btn2" id="bkp-later">Später</button><button type="button" class="btn2 main" id="bkp-go">Jetzt sichern</button></div>
+  </div>
+</div>
 <div class="ks" id="ho" role="dialog" aria-modal="true" aria-labelledby="ho-t" hidden>
   <div class="mo-bar"><button type="button" class="mo-x" id="ho-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ho-t">Hotels</b></div>
   <div class="ks-top">
@@ -3750,7 +3757,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (api.goMonth) api.goMonth(popM);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closePop(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybeOpen(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { maybeOpen(); if (window.__bkPop) setTimeout(window.__bkPop, 800); } });
     return api;
   })();
 
@@ -4498,11 +4505,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (V.err) h += '<p class="msg err">' + esc(V.err) + '</p>';
       if (V.info) h += '<p class="msg ok">' + esc(V.info) + '</p>';
       h += '</div>';
-      h += '<div class="k-card k-form"><h3>Sicherung</h3><p class="vw-p">Alle Daten dieses Geräts als Sicherungstext. Damit lassen sie sich auch in eine andere Version der App übertragen.</p>' +
-        '<button type="button" class="btn2" data-vw="dl">Als Datei herunterladen</button>' +
+      var ag = bkAge(), due = ag === null || ag >= BKDAYS, sf = ld(SAFE, null);
+      h += '<div class="k-card k-form"><h3>Sicherung</h3><p class="vw-p">Alle Daten dieses Geräts in einer Datei. Damit lässt sich im Notfall alles wieder einspielen, auch auf einem anderen Gerät.</p>' +
+        '<p class="vw-p"><b>Letzte Sicherung:</b> <b style="color:var(' + (due ? '--k-y' : '--k-g') + ')">' + bkAgeTxt() + '</b>' + (due ? ' · jetzt sichern' : '') + '</p>' +
+        '<button type="button" class="btn2 main" data-vw="dl">Als Datei herunterladen</button>' +
         '<button type="button" class="btn2" data-vw="cp">In die Zwischenablage kopieren</button>' +
-        '<label class="lbl" for="vw-paste">Sicherung einfügen</label><textarea class="in vw-ta" id="vw-paste" autocomplete="off" spellcheck="false" placeholder="Sicherungstext hier einfügen"></textarea>' +
+        '<label class="lbl" for="vw-bkf">Sicherungsdatei wählen</label><input type="file" id="vw-bkf" accept=".json,application/json,text/plain">' +
+        (V.bk ? '<div class="vw-p" style="background:var(--bg,#f3f5f8);border-radius:12px;padding:10px 12px"><b>' + esc(V.bk.name) + '</b><br>Sicherung vom ' + esc(bkDate(V.bk.o)) + '<br>' + esc(bkSum(V.bk.o)) + '</div>' +
+          '<button type="button" class="btn2 k-danger" data-vw="bkres">' + (V.conf === 'bkres' ? 'Wirklich ersetzen?' : 'Ersetzen und neu laden') + '</button>' +
+          '<p class="vw-p">Die jetzigen Daten werden vorher als Notfallkopie gemerkt.</p>' : '') +
+        '<label class="lbl" for="vw-paste">oder Sicherungstext einfügen</label><textarea class="in vw-ta" id="vw-paste" autocomplete="off" spellcheck="false" placeholder="Sicherungstext hier einfügen"></textarea>' +
         '<button type="button" class="btn2' + (V.conf === 'res' ? ' k-danger' : '') + '" data-vw="res">' + (V.conf === 'res' ? 'Wirklich ersetzen?' : 'Wiederherstellen') + '</button>' +
+        (sf && sf.t ? '<p class="vw-p">Notfallkopie vom letzten Ersetzen: ' + esc(bkDate(sf)) + '</p><button type="button" class="btn2' + (V.conf === 'safe' ? ' k-danger' : '') + '" data-vw="safe">' + (V.conf === 'safe' ? 'Wirklich zurückholen?' : 'Notfallkopie zurückholen') + '</button>' : '') +
         (V.rmsg ? '<p class="msg ' + (V.rok ? 'ok' : 'err') + '">' + esc(V.rmsg) + '</p>' : '') + '</div>';
       h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei (Tage-Datei oder Fahrtenbuch als Excel) oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
         '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain,.xlsx,.xls">' +
@@ -4990,8 +5004,58 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var keys = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (isData(k)) keys[k] = localStorage.getItem(k); }
       return JSON.stringify({ app: 'fahrtenkalender', v: 1, t: new Date().toISOString(), keys: keys });
     }
+    var BK = 'fk-sync-bk', SAFE = 'fk-sync-safety', BKDAYS = 30;
+    function bkLoad() { return ld(BK, {}); }
+    function bkMark(f) { var o = bkLoad(); o[f] = new Date().toISOString(); if (f === 'last') delete o.snooze; sv(BK, o); }
+    function bkAge() { var o = bkLoad(); if (!o.last) return null; return Math.max(0, Math.floor((Date.now() - new Date(o.last).getTime()) / 864e5)); }
+    function bkAgeTxt() { var a = bkAge(); return a === null ? 'noch nie' : a === 0 ? 'heute' : a === 1 ? 'gestern' : 'vor ' + a + ' Tagen'; }
+    function bkFile(text, pre) {
+      var bl = new Blob([text], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a'), n = new Date();
+      l.href = u; l.download = pre + '-' + n.getFullYear() + p2(n.getMonth() + 1) + p2(n.getDate()) + '.json';
+      document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    }
+    function bkNow() { bkFile(backupText(), 'fahrtenkalender'); bkMark('last'); }
+    function bkSum(o) {
+      var k = o.keys || {}, out = [];
+      function cnt(key) { try { var v = JSON.parse(k[key]); return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0; } catch (e) { return 0; } }
+      var t = cnt('fk-schichten-v1'); out.push(t + (t === 1 ? ' Tag' : ' Tage'));
+      var h = cnt('fk-hotels-v1'); if (h) out.push(h + (h === 1 ? ' Hotel' : ' Hotels'));
+      var c = cnt('fk-ketten-v1'); if (c) out.push(c + ' Ketten');
+      out.push(Object.keys(k).length + ' Datenbereiche');
+      return out.join(' · ');
+    }
+    function bkDate(o) { var d = o.t ? new Date(o.t) : null; return d && !isNaN(d) ? p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) : 'unbekannt'; }
+    function bkParse(txt) {
+      var o; try { o = JSON.parse((txt || '').trim()); } catch (x) { o = null; }
+      return o && o.app === 'fahrtenkalender' && o.keys && typeof o.keys === 'object' ? o : null;
+    }
+    function bkRestore(o) {
+      var safe = backupText(), kept = true;
+      try { rawSet.call(localStorage, SAFE, safe); } catch (e) { kept = false; }
+      if (!kept) bkFile(safe, 'fahrtenkalender-notfallkopie');
+      wipe(); Object.keys(o.keys).forEach(function (k) { if (isData(k)) rawSet.call(localStorage, k, o.keys[k]); });
+      V.rmsg = 'Wiederhergestellt' + (kept ? '' : ' (die bisherigen Daten wurden als Datei geladen)') + '. Die App lädt neu.'; V.rok = true; paint();
+      setTimeout(function () { location.reload(); }, 700);
+    }
+    function bkPop() {
+      var ov = $('#bkp'); if (!ov || !ov.hidden) return;
+      var abp = $('#abp'); if (abp && !abp.hidden) return;
+      var o = bkLoad(), now = Date.now();
+      if (!o.last && !o.first) { bkMark('first'); return; }
+      var ref = new Date(o.last || o.first).getTime();
+      if (now - ref < BKDAYS * 864e5) return;
+      if (o.snooze && now - new Date(o.snooze).getTime() < 864e5) return;
+      $('#bkp-s').textContent = o.last ? 'Die letzte Sicherung ist ' + bkAgeTxt() + '. Lade eine neue Datei herunter, damit du im Notfall alles zurückspielen kannst.' : 'Du hast noch keine Sicherung heruntergeladen. Mach jetzt eine, damit du im Notfall alles zurückspielen kannst.';
+      ov.hidden = false;
+    }
+    (function () {
+      var ov = $('#bkp'); if (!ov) return;
+      $('#bkp-later').addEventListener('click', function () { bkMark('snooze'); ov.hidden = true; });
+      $('#bkp-go').addEventListener('click', function () { bkNow(); ov.hidden = true; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) { bkMark('snooze'); ov.hidden = true; } });
+    })();
     function copyText(t) {
-      var ok = function () { V.rmsg = 'Kopiert.'; V.rok = true; paint(); };
+      var ok = function () { bkMark('last'); V.rmsg = 'Kopiert.'; V.rok = true; paint(); };
       var fail = function () { var ta = $('#vw-paste'); ta.value = t; ta.focus(); ta.select(); V.rmsg = 'Automatisches Kopieren nicht möglich. Der Text steht im Feld, bitte von Hand kopieren.'; V.rok = false; paint(); $('#vw-paste').value = t; };
       try { navigator.clipboard.writeText(t).then(ok, fail); } catch (e) { fail(); }
     }
@@ -5023,6 +5087,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (xi === 'vw-xmo') { V.x.month = e.target.value; return; }
         if (xi === 'vw-xy') { V.x.year = e.target.value; return; }
         if (xi === 'vw-xt') { V.x.cards = e.target.checked; return; }
+        if (xi === 'vw-bkf') {
+          var bf = e.target.files && e.target.files[0]; if (!bf) return;
+          var rd = new FileReader();
+          rd.onload = function () {
+            var ob = bkParse(String(rd.result || ''));
+            V.conf = '';
+            if (!ob) { V.bk = null; V.rmsg = 'Das ist keine Sicherung dieser App.'; V.rok = false; }
+            else { V.bk = { o: ob, name: bf.name }; V.rmsg = ''; }
+            paint();
+          };
+          rd.onerror = function () { V.bk = null; V.rmsg = 'Die Datei konnte nicht gelesen werden.'; V.rok = false; paint(); };
+          rd.readAsText(bf); return;
+        }
         if (e.target.id === 'vw-shot' && e.target.files && e.target.files[0]) {
           var sf = e.target.files[0]; V.smsg = '';
           shRead(sf).then(function (r) {
@@ -5068,26 +5145,35 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (a === 'copy') { var c = ld(CFG, {}); return copyText(c.url + '|' + c.token); }
         if (a === 'off') { if (V.conf !== 'off') { V.conf = 'off'; return paint(); } V.conf = ''; try { rawRem.call(localStorage, CFG); rawRem.call(localStorage, SNAP); rawRem.call(localStorage, META); } catch (x) {} chip(); return paint(); }
         if (a === 'dl') {
-          var bl = new Blob([backupText()], { type: 'application/json' }), u = URL.createObjectURL(bl), l = document.createElement('a');
-          var n = new Date(); l.href = u; l.download = 'fahrtenkalender-' + n.getFullYear() + p2(n.getMonth() + 1) + p2(n.getDate()) + '.json';
-          document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+          bkNow();
           V.rmsg = 'Datei wird geladen. Falls nichts passiert, nimm „In die Zwischenablage kopieren“.'; V.rok = true; return paint();
         }
         if (a === 'cp') return copyText(backupText());
         if (a === 'res') {
           if (V.conf !== 'res') { V.conf = 'res'; return paint(); }
           V.conf = '';
-          var o; try { o = JSON.parse(($('#vw-paste').value || '').trim()); } catch (x) { o = null; }
-          if (!o || o.app !== 'fahrtenkalender' || !o.keys) { V.rmsg = 'Das ist keine Sicherung dieser App.'; V.rok = false; return paint(); }
-          wipe(); Object.keys(o.keys).forEach(function (k) { if (isData(k)) rawSet.call(localStorage, k, o.keys[k]); });
-          V.rmsg = 'Wiederhergestellt. Die App lädt neu.'; V.rok = true; paint();
-          setTimeout(function () { location.reload(); }, 600); return;
+          var o = bkParse($('#vw-paste').value);
+          if (!o) { V.rmsg = 'Das ist keine Sicherung dieser App.'; V.rok = false; return paint(); }
+          return bkRestore(o);
+        }
+        if (a === 'bkres') {
+          if (V.conf !== 'bkres') { V.conf = 'bkres'; return paint(); }
+          V.conf = ''; var ob = V.bk && V.bk.o; V.bk = null;
+          if (!ob) return paint();
+          return bkRestore(ob);
+        }
+        if (a === 'safe') {
+          if (V.conf !== 'safe') { V.conf = 'safe'; return paint(); }
+          V.conf = ''; var os = ld(SAFE, null);
+          if (!os || !os.keys) { V.rmsg = 'Keine Notfallkopie vorhanden.'; V.rok = false; return paint(); }
+          return bkRestore(os);
         }
       });
     }
     bind();
     return {
-      show: function () { V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; paint(); },
+      show: function () { V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint(); },
+      bkPop: bkPop,
       start: function () { chip(); run({ startup: true }); },
       now: function () { run(); }
     };
@@ -5127,6 +5213,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     route(false);
     SYNC.start();
     ABS.maybeOpen();
+    window.__bkPop = SYNC.bkPop; setTimeout(SYNC.bkPop, 1500);
   })();
 })();
 </script>
