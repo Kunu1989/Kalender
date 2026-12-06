@@ -3912,7 +3912,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function infoC() {
       var all = loadAll(), yr = S.m.slice(0, 4), R = { km: [0, 0, 0], nacht: [0, 0], krank: [0, 0], buero: [0, 0], kfp: [0, 0], mfp: [0, 0], kfa: [0, 0], mfa: [0, 0] };
       Object.keys(all).forEach(function (day) {
-        var f = all[day].fields || {}, sn = String(f.schichtnr || ''), km = parseN(f.sumkm) || 0, nt = parseT(f.z_nachtzeit) || 0, iy = day.slice(0, 4) === yr, im = day.slice(0, 7) === S.m;
+        var f = all[day].fields || {}, sn = String(f.schichtnr || ''), km = parseN(f.sumkm) || 0, nt = parseT(f.z_nachtzeit) || 0, iy = day.slice(0, 4) === yr && day.slice(0, 7) <= S.m, im = day.slice(0, 7) === S.m;
         R.km[2] += km; if (iy) R.km[1] += km; if (im) R.km[0] += km;
         function add(o, v) { if (iy) o[1] += v; if (im) o[0] += v; }
         add(R.nacht, nt);
