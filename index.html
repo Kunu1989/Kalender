@@ -596,12 +596,10 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .fz-s h4 { margin: 0 0 2px; font-size: 15px; }
 .fz-s p { margin: 0; color: var(--muted); font-size: 14px; }
 .k-tilew { display: flex; gap: 8px; align-items: stretch; }
-.k-tile { flex: 1; min-width: 0; min-height: 58px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t r" "s s"; align-items: center; column-gap: 10px; row-gap: 1px; text-align: left; }
-.k-tile b { grid-area: t; }
-.k-tile .r { grid-area: r; }
-.k-tile small { grid-area: s; font-size: 14px; color: var(--muted); }
+.k-tile { flex: 1; min-width: 0; min-height: 58px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 82px auto; align-items: center; column-gap: 8px; text-align: left; }
+.k-tile .km { text-align: right; font-variant-numeric: tabular-nums; }
 .k-tile.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
-.k-tile b { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.k-tile b { font-size: 19px; font-weight: 700; white-space: nowrap; }
 .k-tilew.srt .k-tile span { font-size: 12.5px; }
 .k-tile span { font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; }
 .k-tilew.srt .k-tile { cursor: default; }
@@ -3017,7 +3015,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-tiles">' + items.map(function (b, i) {
         var inf = bInfo(b, T0);
         return '<div class="k-tilew' + (bS.sort ? ' srt' : '') + '"><button type="button" class="k-tile' + (bS.d === b.id ? ' sel' : '') + '" data-bd="' + esc(b.id) + '"' + (bS.sort ? ' tabindex="-1" aria-disabled="true"' : '') + '><b>' + esc(b.n) + '</b>' +
-          '<span class="r">' + (inf.last ? 'zuletzt ' + fmt(inf.last) : 'noch nie gefahren') + '</span>' + ((T0.KB[b.id] || 0) > 0 ? '<small>' + fkm(T0.KB[b.id]) + ' km</small>' : '') + '</button>' +
+          '<span class="km">' + ((T0.KB[b.id] || 0) > 0 ? fkm(T0.KB[b.id]) + ' km' : '') + '</span><span class="r">' + (inf.last ? 'zuletzt ' + fmt(inf.last) : 'noch nie gefahren') + '</span></button>' +
           (bS.sort ? '<div class="k-mvs"><button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="-1" aria-label="' + esc(b.n) + ' nach oben"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
             '<button type="button" class="k-mv" data-bm="' + esc(b.id) + '" data-dir="1" aria-label="' + esc(b.n) + ' nach unten"' + (i === items.length - 1 ? ' disabled' : '') + '>↓</button></div>' : '') + '</div>';
       }).join('') + '</div>';
