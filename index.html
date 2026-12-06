@@ -1706,6 +1706,30 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   ['md1', 'md3'].forEach(function (id) { $('#' + id).addEventListener('input', function () { autoChips(); }); });
   $('#datum').addEventListener('change', onDate);
   $('#prev').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), -1)); });
+  /* Wischen zwischen den Tagen (nur Fahrt eintragen) */
+  (function () {
+    var vf = $('#view-fahrt'), t0 = null;
+    function blocked(el) {
+      for (var n = el; n && n !== vf; n = n.parentNode) {
+        if (!n.tagName) continue;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) && (n === document.activeElement || n.type === 'range')) return true;
+        if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+      }
+      return false;
+    }
+    vf.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || blocked(e.target) || (window.getSelection && String(window.getSelection()))) { t0 = null; return; }
+      t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    vf.addEventListener('touchend', function (e) {
+      if (!t0 || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y, dt = Date.now() - t0.t; t0 = null;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 700) return;
+      if ($('#fk-pop') && !$('#fk-pop').hidden) return;
+      setDate(addDays(parseIso($('#datum').value) || new Date(), dx < 0 ? 1 : -1));
+    }, { passive: true });
+    vf.addEventListener('touchcancel', function () { t0 = null; }, { passive: true });
+  })();
   $('#next').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), 1)); });
 
   /* ---- Automatisch speichern (ohne Speichern-Knopf) ----
