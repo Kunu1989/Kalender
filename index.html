@@ -1096,13 +1096,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <div class="abp-a"><button type="button" class="btn2" id="abp-later">Später</button><button type="button" class="btn2 main" id="abp-go">Zum Monat</button></div>
   </div>
 </div>
-<div class="abp" id="bkp" role="dialog" aria-modal="true" aria-labelledby="bkp-t" hidden>
-  <div class="abp-c">
-    <h2 id="bkp-t">Sicherung fällig</h2>
-    <p class="abp-s" id="bkp-s"></p>
-    <div class="abp-a"><button type="button" class="btn2" id="bkp-later">Später</button><button type="button" class="btn2 main" id="bkp-go">Jetzt sichern</button></div>
-  </div>
-</div>
 <div class="ks" id="ho" role="dialog" aria-modal="true" aria-labelledby="ho-t" hidden>
   <div class="mo-bar"><button type="button" class="mo-x" id="ho-x" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button><b id="ho-t">Hotels</b></div>
   <div class="ks-top">
@@ -3757,7 +3750,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (api.goMonth) api.goMonth(popM);
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closePop(); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { maybeOpen(); if (window.__bkPop) setTimeout(window.__bkPop, 800); } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { maybeOpen(); } });
     return api;
   })();
 
@@ -5037,23 +5030,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       V.rmsg = 'Wiederhergestellt' + (kept ? '' : ' (die bisherigen Daten wurden als Datei geladen)') + '. Die App lädt neu.'; V.rok = true; paint();
       setTimeout(function () { location.reload(); }, 700);
     }
-    function bkPop() {
-      var ov = $('#bkp'); if (!ov || !ov.hidden) return;
-      var abp = $('#abp'); if (abp && !abp.hidden) return;
-      var o = bkLoad(), now = Date.now();
-      if (!o.last && !o.first) { bkMark('first'); return; }
-      var ref = new Date(o.last || o.first).getTime();
-      if (now - ref < BKDAYS * 864e5) return;
-      if (o.snooze && now - new Date(o.snooze).getTime() < 864e5) return;
-      $('#bkp-s').textContent = o.last ? 'Die letzte Sicherung ist ' + bkAgeTxt() + '. Lade eine neue Datei herunter, damit du im Notfall alles zurückspielen kannst.' : 'Du hast noch keine Sicherung heruntergeladen. Mach jetzt eine, damit du im Notfall alles zurückspielen kannst.';
-      ov.hidden = false;
-    }
-    (function () {
-      var ov = $('#bkp'); if (!ov) return;
-      $('#bkp-later').addEventListener('click', function () { bkMark('snooze'); ov.hidden = true; });
-      $('#bkp-go').addEventListener('click', function () { bkNow(); ov.hidden = true; });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) { bkMark('snooze'); ov.hidden = true; } });
-    })();
     function copyText(t) {
       var ok = function () { bkMark('last'); V.rmsg = 'Kopiert.'; V.rok = true; paint(); };
       var fail = function () { var ta = $('#vw-paste'); ta.value = t; ta.focus(); ta.select(); V.rmsg = 'Automatisches Kopieren nicht möglich. Der Text steht im Feld, bitte von Hand kopieren.'; V.rok = false; paint(); $('#vw-paste').value = t; };
@@ -5173,7 +5149,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     bind();
     return {
       show: function () { V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint(); },
-      bkPop: bkPop,
       start: function () { chip(); run({ startup: true }); },
       now: function () { run(); }
     };
@@ -5213,7 +5188,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     route(false);
     SYNC.start();
     ABS.maybeOpen();
-    window.__bkPop = SYNC.bkPop; setTimeout(SYNC.bkPop, 1500);
   })();
 })();
 </script>
