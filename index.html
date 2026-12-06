@@ -574,6 +574,12 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-g4 .in-t small { font-size: 10.5px; min-height: 2.5em; }
 .in-g4 .in-t b { font-size: 18px; }
 .in-t.w2 { grid-column: 1 / -1; }
+.in-tb { font: inherit; color: inherit; background: var(--card); cursor: pointer; }
+.in-tb[aria-expanded="true"] { border-color: var(--tile); background: var(--calc); }
+.in-tb:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.in-dl { margin-top: 6px; }
+.in-dl[hidden] { display: none; }
+.vl-r.wk { grid-template-columns: 84px minmax(0, 1fr); }
 .in-t .mo-i { text-align: center; margin-top: 4px; }
 .in-mw { overflow-x: auto; }
 .in-m { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -3982,14 +3988,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function infoHtml() {
       var I = infoC(), yr = S.m.slice(0, 4);
-      function tile(l, id, w2) { return '<div class="in-t' + (w2 ? ' w2' : '') + '"><small>' + l + '</small><b data-it="' + id + '"></b></div>'; }
+      var DLK = { n0: 'nacht', kr0: 'krank', bu0: 'buero', kf0: 'kfp', mf0: 'mfp' };
+      function tile(l, id, w2) {
+        if (DLK[id]) return '<button type="button" class="in-t in-tb" data-dl="' + DLK[id] + '" aria-expanded="false"><small>' + l + '</small><b data-it="' + id + '"></b></button>';
+        return '<div class="in-t' + (w2 ? ' w2' : '') + '"><small>' + l + '</small><b data-it="' + id + '"></b></div>';
+      }
+      function dlbox(k, inner) { return '<div class="in-dl" data-dlbox="' + k + '" hidden></div>'; }
       function agIn(k, l) { return '<div class="in-t"><small>' + l + '</small><input class="mo-i" data-ig="' + k + '" type="text" inputmode="numeric" autocomplete="off" value="' + (I.ag[k] || 0) + '" aria-label="' + l + '"></div>'; }
       var h = '<div class="k-card"><div class="in-g">' + tile('Kilometer Monat', 'km0') + tile('Kilometer Jahr', 'km1') + tile('Kilometer Leben', 'km2', 1) + '</div></div>';
-      h += '<div class="k-card"><div class="in-g">' + tile('Nachtzeit Monat', 'n0') + tile('Nachtzeit Jahr', 'n1') + '</div></div>';
-      h += '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div></div>';
-      h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div></div>';
-      h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div></div>';
-      h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div></div>';
+      h += '<div class="k-card"><div class="in-g">' + tile('Nachtzeit Monat', 'n0') + tile('Nachtzeit Jahr', 'n1') + '</div>' + dlbox('nacht') + '</div>';
+      h += '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
+      h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
+      h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
+      h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
       h += kmMonthsHtml();
       h += '<div class="k-card"><h3>Startwerte ' + yr + '</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
       IVF.forEach(function (f) { h += '<div class="in-v"><span>' + f[1] + '</span><input class="mo-i" data-iv="' + f[0] + '" type="text" inputmode="' + (f[2] === 't' ? 'text' : 'decimal') + '" autocomplete="off" aria-label="' + f[1] + '"></div>'; });
@@ -4010,6 +4021,26 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var k = el.dataset.iv, x = k === 'leben' ? I.base : v[k];
         el.value = !x ? '' : k === 'nacht' ? fT(x) : fN(x);
       });
+    }
+    var DLN = { nacht: 'Nachtzeit', krank: 'Krank', buero: 'Büro', kfp: 'KFP', mfp: 'MFP' };
+    function dlHtml(k) {
+      var all = loadAll(), L = [];
+      Object.keys(all).forEach(function (day) {
+        if (day.slice(0, 7) !== S.m) return;
+        var f = all[day].fields || {}, sn = String(f.schichtnr || ''), ok = false, val = sn;
+        if (k === 'nacht') { var nt = parseT(f.z_nachtzeit) || 0; ok = nt > 0; val = fT(nt); }
+        else if (k === 'krank') ok = /krank/i.test(sn);
+        else if (k === 'buero') ok = /b[üu]ro/i.test(sn);
+        else if (k === 'kfp') ok = /kfp/i.test(sn);
+        else if (k === 'mfp') ok = /mfp/i.test(sn);
+        if (ok) L.push({ day: day, v: val });
+      });
+      if (!L.length) return '<p class="k-empty" style="margin:8px 0 0">Keine Tage in diesem Monat.</p>';
+      L.sort(function (a, c) { return a.day < c.day ? 1 : -1; });
+      return '<div class="vl-m">' + DLN[k] + ' · ' + MN[+S.m.slice(5) - 1] + ' ' + S.m.slice(0, 4) + '</div>' + L.map(function (e) {
+        var d = e.day.split('-'), wd = WKS[new Date(+d[0], +d[1] - 1, +d[2]).getDay()];
+        return '<button type="button" class="vl-r wk" data-goday="' + esc(e.day) + '"><b class="vl-d">' + wd + ' ' + d[2] + '.' + d[1] + '.</b><span class="vl-n">' + esc(e.v) + '</span></button>';
+      }).join('');
     }
     function infoCommit(el) {
       var t = el.value.trim();
@@ -4223,6 +4254,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         }
       });
       body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.classList.contains('mo-i')) e.target.blur(); });
+      body.addEventListener('click', function (e) {
+        var gd = e.target.closest && e.target.closest('[data-goday]');
+        if (gd) { setDate(parseIso(gd.dataset.goday)); location.hash = '#fahrt-eintragen'; e.stopImmediatePropagation(); return; }
+        var dt = e.target.closest && e.target.closest('[data-dl]');
+        if (dt) {
+          var k = dt.dataset.dl, card = dt.closest('.k-card'), bx = card && $('[data-dlbox="' + k + '"]', card), open = dt.getAttribute('aria-expanded') !== 'true';
+          if (!bx) return;
+          $$('[data-dl]', card).forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+          if (open) { dt.setAttribute('aria-expanded', 'true'); bx.innerHTML = dlHtml(k); }
+          bx.hidden = !open; e.stopImmediatePropagation(); return;
+        }
+      });
       body.addEventListener('click', function (e) {
         var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
         if (t.dataset.mi) { S.info = true; render(); window.scrollTo(0, 0); return; }
