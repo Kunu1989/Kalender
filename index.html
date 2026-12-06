@@ -348,6 +348,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .hoadd .in { flex: 1; min-width: 0; min-height: 44px; }
 .hoadd .btn2, .hrow .btn2 { flex: none; width: auto; min-height: 44px; padding: 0 14px; font-size: 15px; }
 .hrow { display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 4px 4px 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.vw-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.vw-chk input { width: 22px; height: 22px; }
 .hrow .hn small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
 .hrow .hn { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
 .hrow .in { flex: 1; min-width: 0; min-height: 44px; }
@@ -4468,7 +4470,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#sy-banner').addEventListener('click', function () { banner(false); run({ apply: true }); });
 
     /* ---- Verwaltung ---- */
-    var V = { err: '', info: '', conf: '', ask: null };
+    var xn = new Date();
+    var V = { err: '', info: '', conf: '', ask: null, x: { mode: 'monat', day: iso(xn), month: xn.getFullYear() + '-' + p2(xn.getMonth() + 1), year: String(xn.getFullYear()), cards: true } };
     function dateText(t) {
       if (!t) return 'noch nie';
       var d = new Date(t), n = new Date(), same = d.toDateString() === n.toDateString();
@@ -4506,6 +4509,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
         '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
         '<p id="vw-imsg" class="msg ' + (V.iok ? 'ok' : 'err') + '"' + (V.imsg ? '' : ' hidden') + '>' + esc(V.imsg) + '</p></div>';
+      h += xpCard();
       if (V.shot) h += shForm();
       else h += '<div class="k-card k-form"><h3>Tag aus Screenshot</h3><p class="vw-p">Ein Screenshot eines Tages aus deiner Excel-Vorlage. Die App liest die blauen Werte aus und zeigt sie zur Kontrolle an.</p>' +
         '<label class="lbl" for="vw-shot">Screenshot wählen</label><input type="file" id="vw-shot" accept="image/*">' +
@@ -4779,6 +4783,195 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       return { app: 'fahrtenkalender-tage', days: days, n: n };
     }
+    /* ---------- PDF-Export (A5): Monatsübersicht und Tageskarten ---------- */
+    var xpLoaded = null, MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    function xpLoad() {
+      if (window.jspdf) return Promise.resolve();
+      if (xpLoaded) return xpLoaded;
+      return (xpLoaded = new Promise(function (ok, no) {
+        var s = document.createElement('script'); s.src = 'vendor/jspdf.umd.min.js'; s.onload = ok;
+        s.onerror = function () { xpLoaded = null; no(new Error('Die PDF-Erstellung konnte nicht geladen werden. Bitte mit Internet erneut versuchen.')); };
+        document.head.appendChild(s);
+      }));
+    }
+    function xpNum(s) { s = String(s || '').trim().replace(/\s/g, '').replace(',', '.'); var v = parseFloat(s); return isFinite(v) ? v : 0; }
+    function xpKm(v) { return (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 1 }); }
+    function xpDayKm(d) {
+      var f = d.fields || {}; if (String(f.sumkm || '').trim()) return xpNum(f.sumkm);
+      return (d.trips || []).reduce(function (a, t) { return a + xpNum(t.km); }, 0);
+    }
+    function xpDe(iso) { var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+    function xpKind(f) {
+      var s = String(f.schichtnr || '').trim().toLowerCase();
+      if (!s) return '';
+      if (/^(ruhe|aus nacht|urlaub)/.test(s)) return 'ruhe';
+      if (/^krank/.test(s)) return 'krank';
+      return 'dienst';
+    }
+    var XC = { tile: [238, 243, 247], dark: [30, 58, 80], mut: [91, 107, 120], line: [214, 221, 228], we: [243, 245, 248], grey: [138, 151, 163], gb: [223, 243, 228], gt: [29, 107, 53] };
+    function xpPages(doc, labels) {
+      var n = doc.getNumberOfPages();
+      for (var i = 1; i <= n; i++) {
+        doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, XC.grey);
+        doc.text('Fahrtenkalender · ' + (labels[i] || ''), 12, 202);
+        doc.text('Seite ' + i + ' von ' + n, 136, 202, { align: 'right' });
+      }
+    }
+    function xpMonth(doc, mk, all, lab) {
+      var p = mk.split('-'), yr = +p[0], mo = +p[1], nd = new Date(yr, mo, 0).getDate(), L = 12, R = 136;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(20, 33, 43); doc.text(MN[mo - 1] + ' ' + yr, L, 20);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, XC.mut); doc.text('Monatsübersicht', L, 25.5);
+      doc.setDrawColor.apply(doc, XC.dark); doc.setLineWidth(0.5); doc.line(L, 28, R, 28);
+      var y0 = 31, cnt = { dienst: 0, ruhe: 0, krank: 0 }, km = 0, rh = Math.min(5.2, (176 - y0 - 6) / nd);
+      doc.setFontSize(7); doc.setTextColor.apply(doc, XC.mut);
+      doc.text('Datum', L + 1, y0 + 2); doc.text('Schicht', 40, y0 + 2); doc.text('Zeit', 82, y0 + 2); doc.text('Schichtlänge', 104, y0 + 2);
+      doc.setDrawColor.apply(doc, XC.line); doc.setLineWidth(0.2); doc.line(L, y0 + 3.4, R, y0 + 3.4);
+      var y = y0 + 3.4, WS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      for (var d = 1; d <= nd; d++) {
+        var key = mk + '-' + p2(d), day = all[key], f = day ? (day.fields || {}) : {}, dt = new Date(yr, mo - 1, d), wd = dt.getDay(), kind = xpKind(f);
+        if (wd === 0 || wd === 6) { doc.setFillColor.apply(doc, XC.we); doc.rect(L, y, R - L, rh, 'F'); }
+        if (kind) cnt[kind]++; if (day) km += xpDayKm(day);
+        var ty = y + rh * 0.5 + 1.2;
+        doc.setFontSize(8.2); doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, kind === 'ruhe' ? XC.grey : [20, 33, 43]);
+        doc.text(p2(d) + '.' + p2(mo) + '.', L + 1, ty); doc.text(WS[wd], 26, ty); doc.text(String(f.schichtnr || ''), 40, ty);
+        if (f.dbeg) doc.text(f.dbeg + '–' + (f.dend || ''), 82, ty);
+        if (f.laenge) doc.text(String(f.laenge), 104, ty);
+        doc.setDrawColor.apply(doc, XC.line); doc.setLineWidth(0.1); doc.line(L, y + rh, R, y + rh);
+        y += rh;
+      }
+      var tiles = [['Dienste', String(cnt.dienst)], ['Ruhe/frei', String(cnt.ruhe)]]; if (cnt.krank) tiles.push(['Krank', String(cnt.krank)]); tiles.push(['Kilometer', xpKm(km)]);
+      var tw = (R - L - 2 * (tiles.length - 1)) / tiles.length, ty0 = Math.max(y + 5, 0);
+      tiles.forEach(function (t, i) {
+        var x = L + i * (tw + 2); doc.setFillColor.apply(doc, XC.tile); doc.roundedRect(x, ty0, tw, 13, 1.5, 1.5, 'F');
+        doc.setFontSize(6.5); doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, XC.mut); doc.text(t[0], x + 2.5, ty0 + 4.4);
+        doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(20, 33, 43); doc.text(t[1], x + 2.5, ty0 + 10.4);
+      });
+      lab[doc.getNumberOfPages()] = MN[mo - 1] + ' ' + yr;
+    }
+    function xpDay(doc, iso, day, lab) {
+      var f = day.fields || {}, ck = day.checks || {}, L = 12, R = 136, W = R - L, dt = parseIso(iso), y = 20, first = true, trips = day.trips || [];
+      var head = function (cont) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(20, 33, 43);
+        doc.text(dt.getDate() + '. ' + MN[dt.getMonth()] + ' ' + dt.getFullYear() + (cont ? ' (Fortsetzung)' : ''), L, 20);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, XC.mut);
+        var hol = holiday(dt); doc.text(WT[dt.getDay()] + (hol ? ' · ' + hol : ''), L, 25.5);
+        doc.setDrawColor.apply(doc, XC.dark); doc.setLineWidth(0.5); doc.line(L, 28, R, 28);
+        lab[doc.getNumberOfPages()] = 'Tag ' + xpDe(iso);
+        y = 33;
+      };
+      var need = function (h) { if (y + h > 196) { doc.addPage(); head(true); } };
+      head(false);
+      var tl = [['Schicht', String(f.schichtnr || '–')], ['Beginn', f.dbeg || '–'], ['Ende', f.dend || '–'], ['Schichtlänge', f.laenge || '–']], tw = (W - 6) / 4;
+      tl.forEach(function (t, i) {
+        var x = L + i * (tw + 2); doc.setFillColor.apply(doc, XC.tile); doc.roundedRect(x, y, tw, 14, 1.5, 1.5, 'F');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc, XC.mut); doc.text(t[0], x + 2.5, y + 4.4);
+        var fs = 13; doc.setFont('helvetica', 'bold'); doc.setFontSize(fs); while (fs > 7 && doc.getTextWidth(t[1]) > tw - 4) { fs -= 0.5; doc.setFontSize(fs); }
+        doc.setTextColor(20, 33, 43); doc.text(t[1], x + 2.5, y + 11);
+      });
+      y += 18;
+      var pz = []; if (f.p1a) pz.push('Pause ' + f.p1a + '–' + (f.p1e || '')); if (f.p2a) pz.push('Pause 2 ' + f.p2a + '–' + (f.p2e || ''));
+      if (f.az1) pz.push('Arbeitszeit (Tarif) ' + f.az1); if (f.az2) pz.push('Arbeitszeit (ArbZG) ' + f.az2);
+      if (pz.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(20, 33, 43); doc.splitTextToSize(pz.join('   ·   '), W).forEach(function (ln) { need(5); doc.text(ln, L, y); y += 4.6; }); y += 2; }
+      /* Fahrten */
+      var cx = { lok: L, zug: 32, vn: 58, ue: 84, km: R }, kmSum = 0;
+      if (trips.length) {
+        need(14); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, XC.mut);
+        doc.text('Lok', cx.lok, y); doc.text('Zug', cx.zug, y); doc.text('von / nach', cx.vn, y); doc.text('über', cx.ue, y); doc.text('km', cx.km, y, { align: 'right' });
+        doc.setDrawColor.apply(doc, XC.dark); doc.setLineWidth(0.3); doc.line(L, y + 1.5, R, y + 1.5); y += 5.6;
+        trips.forEach(function (t) {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+          var a = doc.splitTextToSize(String(t.lok || ''), 19), b = doc.splitTextToSize(String(t.zug || ''), 25), c = doc.splitTextToSize(String(t.vn || ''), 25), e = doc.splitTextToSize(String(t.ueber || ''), 36),
+              n = Math.max(1, a.length, b.length, c.length, e.length), h = n * 4 + 1.6;
+          need(h + 1);
+          doc.setTextColor(20, 33, 43); doc.text(a, cx.lok, y); doc.text(b, cx.zug, y); doc.text(c, cx.vn, y); doc.text(e, cx.ue, y);
+          var kv = xpNum(t.km); kmSum += kv; if (String(t.km || '').trim()) doc.text(String(t.km), cx.km, y, { align: 'right' });
+          y += h - 0.6; doc.setDrawColor.apply(doc, XC.line); doc.setLineWidth(0.15); doc.line(L, y, R, y); y += 3.4;
+          (t.zb || []).forEach(function (z) {
+            var txt = 'Zwangsbremsung' + (z.zeit ? ' ' + z.zeit : '') + (z.ort ? ' · ' + z.ort : '') + (z.erl ? ' · ' + z.erl : '');
+            doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(150, 50, 40);
+            doc.splitTextToSize(txt, W - 4).forEach(function (ln) { need(4.4); doc.text(ln, L + 3, y); y += 4; }); y += 1;
+          });
+        });
+        var tot = String(f.sumkm || '').trim() ? xpNum(f.sumkm) : kmSum;
+        need(9); doc.setDrawColor.apply(doc, XC.dark); doc.setLineWidth(0.4); doc.line(L, y - 1, R, y - 1);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20, 33, 43); doc.text('Gesamt', 100, y + 3.4, { align: 'right' }); doc.text(xpKm(tot), R, y + 3.4, { align: 'right' }); y += 9;
+      }
+      var kvRow = function (lbl, txt) {
+        if (!String(txt || '').trim()) return;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); var ls = doc.splitTextToSize(String(txt), W - 24);
+        need(ls.length * 4.2 + 2); doc.setFontSize(7); doc.setTextColor.apply(doc, XC.mut); doc.text(lbl, L, y);
+        doc.setFontSize(9); doc.setTextColor(20, 33, 43); ls.forEach(function (ln) { doc.text(ln, L + 24, y); y += 4.2; }); y += 1.6;
+      };
+      kvRow('Mit dabei', [f.md1, f.md3].filter(function (x) { return String(x || '').trim(); }).join(', '));
+      kvRow('Hotel', String(f.hotel || '').trim() ? f.hotel + (String(f.zimmer || '').trim() ? ', Zimmer ' + f.zimmer : '') : '');
+      [1, 2].forEach(function (n) {
+        var am = f['st' + n + '_am'], vo = f['st' + n + '_von'], au = f['st' + n + '_auf'], fx = ck['st' + n + '_flexi'];
+        if (!(am || vo || au || fx)) return;
+        var a = String(am || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(a)) a = xpDe(a);
+        kvRow(n === 1 ? 'Schichttausch' : 'Schichttausch 2', [a ? 'am ' + a : '', vo ? 'von ' + vo : '', au ? 'auf ' + au : '', fx ? 'FlexiBonus' : ''].filter(Boolean).join(' · '));
+      });
+      kvRow('Bemerkung', f.bemerk);
+      /* Haken, nur aktive */
+      var CKL = [['fae', 'FAE'], ['ptz', 'PTZ'], ['pnz2', 'pNZ2'], ['pnz3', 'pNZ3'], ['fpp1', 'FPP 1'], ['fpp2', 'FPP 2']].filter(function (c) { return ck[c[0]]; });
+      if (CKL.length) {
+        need(9); var x = L; doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+        CKL.forEach(function (c) { var w = doc.getTextWidth(c[1]) + 6; doc.setFillColor.apply(doc, XC.gb); doc.roundedRect(x, y - 3.6, w, 5.6, 1.4, 1.4, 'F'); doc.setTextColor.apply(doc, XC.gt); doc.text(c[1], x + 3, y); x += w + 2; });
+        y += 6;
+      }
+      /* Zulagen, nur gefüllte */
+      var ZL = ZUL.filter(function (z) { var v = String(f['z_' + z[0]] || '').trim(); return v && v !== '0:00' && v !== '00:00' && v !== '0'; });
+      if (ZL.length) {
+        need(10); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, XC.mut); doc.text('Zulagen', L, y); y += 3.2;
+        ZL.forEach(function (z) {
+          need(5.6); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(20, 33, 43); doc.text(z[1], L, y + 3.4);
+          doc.setFont('helvetica', 'bold'); doc.text(String(f['z_' + z[0]]), R, y + 3.4, { align: 'right' });
+          doc.setDrawColor.apply(doc, XC.line); doc.setLineWidth(0.15); doc.line(L, y + 4.7, R, y + 4.7); y += 5.6;
+        });
+      }
+    }
+    function xpHasDay(d) { var f = d.fields || {}; return !!(String(f.dbeg || '').trim() || (d.trips || []).some(function (t) { return String(t.zug || t.vn || t.lok || '').trim(); })); }
+    function xpMsg(t, ok) { var m = $('#vw-xmsg'); if (m) { m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } }
+    function xpRun() {
+      var all = loadAll(), X = V.x, keys = Object.keys(all).sort(), months = [], single = '';
+      if (X.mode === 'tag') {
+        if (!X.day || !all[X.day]) return xpMsg('Für diesen Tag gibt es keinen Eintrag.', false);
+        single = X.day;
+      } else if (X.mode === 'monat') {
+        if (!X.month) return xpMsg('Bitte einen Monat wählen.', false);
+        months = [X.month];
+      } else {
+        months = []; for (var m = 1; m <= 12; m++) months.push(X.year + '-' + p2(m));
+      }
+      months = months.filter(function (mk) { return keys.some(function (k) { return k.indexOf(mk + '-') === 0; }); });
+      if (!single && !months.length) return xpMsg('Im gewählten Zeitraum gibt es keine Einträge.', false);
+      xpMsg('PDF wird erstellt …', true);
+      xpLoad().then(function () {
+        var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a5', orientation: 'portrait' }), lab = {}, first = true, nDays = 0;
+        if (single) { xpDay(doc, single, all[single], lab); nDays = 1; }
+        else months.forEach(function (mk) {
+          if (!first) doc.addPage(); first = false; xpMonth(doc, mk, all, lab);
+          if (X.cards) keys.filter(function (k) { return k.indexOf(mk + '-') === 0 && xpHasDay(all[k]); }).forEach(function (k) { doc.addPage(); xpDay(doc, k, all[k], lab); nDays++; });
+        });
+        /* Beschriftung der Fortsetzungsseiten: letzte bekannte Seite übernehmen */
+        var last = ''; for (var i = 1; i <= doc.getNumberOfPages(); i++) { if (lab[i]) last = lab[i]; else lab[i] = last; }
+        xpPages(doc, lab);
+        var name = 'Fahrtenbuch_' + (single ? single : X.mode === 'monat' ? X.month : X.year) + '.pdf';
+        doc.save(name);
+        xpMsg('PDF erstellt: ' + name + ' (' + doc.getNumberOfPages() + ' Seiten).', true);
+      }).catch(function (er) { xpMsg('Das PDF konnte nicht erstellt werden' + (er && er.message ? ': ' + er.message : '.'), false); });
+    }
+    function xpCard() {
+      var X = V.x, all = loadAll(), ys = {};
+      Object.keys(all).forEach(function (k) { ys[k.slice(0, 4)] = 1; }); var yl = Object.keys(ys).sort();
+      var h = '<div class="k-card k-form"><h3>PDF-Export (A5)</h3><p class="vw-p">Monatsübersicht und Tageskarten im A5-Format. Tageskarten gibt es für alle Tage mit Dienstzeiten oder Fahrten.</p>' +
+        '<label class="lbl" for="vw-xm">Was exportieren</label><select class="in" id="vw-xm"><option value="monat"' + (X.mode === 'monat' ? ' selected' : '') + '>Monat</option><option value="jahr"' + (X.mode === 'jahr' ? ' selected' : '') + '>Jahr</option><option value="tag"' + (X.mode === 'tag' ? ' selected' : '') + '>Ein Tag</option></select>';
+      if (X.mode === 'tag') h += '<label class="lbl" for="vw-xd">Tag</label><input class="in" type="date" id="vw-xd" value="' + esc(X.day) + '">';
+      else if (X.mode === 'monat') h += '<label class="lbl" for="vw-xmo">Monat</label><input class="in" type="month" id="vw-xmo" value="' + esc(X.month) + '">';
+      else h += '<label class="lbl" for="vw-xy">Jahr</label><select class="in" id="vw-xy">' + (yl.length ? yl : [X.year]).map(function (y) { return '<option' + (String(X.year) === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+      if (X.mode !== 'tag') h += '<label class="vw-chk"><input type="checkbox" id="vw-xt"' + (X.cards ? ' checked' : '') + '> Mit Tageskarten</label>';
+      h += '<button type="button" class="btn2 main" data-vw="xpdf">PDF erstellen</button><p id="vw-xmsg" class="msg" hidden></p></div>';
+      return h;
+    }
     function importDays() {
       var o, raw = ($('#vw-imp').value || '').trim();
       try { o = JSON.parse(raw); } catch (x) { o = null; }
@@ -4824,6 +5017,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function bind() {
       $('#vw-body').addEventListener('change', function (e) {
+        var xi = e.target.id;
+        if (xi === 'vw-xm') { V.x.mode = e.target.value; return paint(); }
+        if (xi === 'vw-xd') { V.x.day = e.target.value; return; }
+        if (xi === 'vw-xmo') { V.x.month = e.target.value; return; }
+        if (xi === 'vw-xy') { V.x.year = e.target.value; return; }
+        if (xi === 'vw-xt') { V.x.cards = e.target.checked; return; }
         if (e.target.id === 'vw-shot' && e.target.files && e.target.files[0]) {
           var sf = e.target.files[0]; V.smsg = '';
           shRead(sf).then(function (r) {
@@ -4859,6 +5058,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (a === 'shadd') return shSave(false);
         if (a === 'shrep') return shSave(true);
         if (a === 'shno') { V.shot = null; return paint(); }
+        if (a === 'xpdf') return xpRun();
         if (a === 'imp') return importDays();
         if (a === 'link') return connect();
         if (a === 'merge') return done(V.ask, false);
