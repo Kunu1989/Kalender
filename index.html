@@ -415,6 +415,27 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .cft + .cft { border-top: 1px solid var(--line); padding-top: 12px; }
 .cs { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
 .cs + .cg, .cs + .cx { margin-bottom: 4px; }
+.ktl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kt { background: var(--calc); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.kt .cl { font-size: 12px; margin-bottom: 0; }
+.kv { font-size: 21px; font-weight: 700; overflow-wrap: anywhere; }
+.kpz { margin-top: 10px; font-size: 14.5px; line-height: 1.4; }
+.kft { width: 100%; border-collapse: collapse; font-size: 15px; }
+.kft th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 6px 5px 0; border-bottom: 2px solid var(--ink); }
+.kft td { padding: 8px 6px 8px 0; vertical-align: top; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.kft tbody tr:first-child td { border-top: 0; }
+.kft td:nth-child(1), .kft td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+.kft tr.kgs td:first-child { white-space: normal; }
+.kft .kn { text-align: right; padding-right: 0; white-space: nowrap; }
+.kft th.kn { text-align: right; padding-right: 0; }
+.kft .ku { color: var(--muted); font-size: 14px; }
+.kft tr.kzb td { color: var(--err); font-size: 13.5px; padding: 0 0 8px; border-top: 0; }
+.kft tr.kgs td { border-top: 2px solid var(--ink); font-weight: 700; }
+.kft tr.kgs td:first-child { text-align: right; padding-right: 14px; }
+.kpgs { margin-bottom: 8px; }
+.kpg { display: inline-block; background: var(--ok-bg); color: var(--ok-fg); border-radius: 12px; padding: 4px 12px; font-size: 13.5px; font-weight: 700; margin: 0 6px 4px 0; }
+.kzr { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; line-height: 1.25; min-height: 0; border-top: 1px solid var(--line); font-size: 15px; }
+.kzr b { white-space: nowrap; }
 .cgrp + .cgrp { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
 .kpill { display: inline-block; border: 1.5px solid var(--focus); background: var(--tile); color: var(--tile-fg); border-radius: 12px; padding: 6px 13px; font-size: 14px; font-weight: 700; margin: 0 6px 12px 0; }
 .k-ib[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
@@ -1549,22 +1570,26 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function lab(el) { var l = el.id && document.querySelector('label[for="' + el.id + '"]'); return ((l ? l.textContent : el.getAttribute('aria-label')) || '').trim(); }
     function it(l, v, w) { return '<div class="cv' + (w ? ' w' : '') + '"><div class="cl">' + esc(l) + '</div><div class="cx">' + esc(v) + '</div></div>'; }
     function val(el) { var v = String(el.value || '').trim(); if (el.type === 'date' && /^\d{4}-\d\d-\d\d$/.test(v)) v = v.slice(8) + '.' + v.slice(5, 7) + '.' + v.slice(0, 4); return v; }
-    function card(t, cls, body) { return body ? '<section class="panel ' + cls + '"><h2>' + t + '</h2>' + body + '</section>' : ''; }
+    function card(t, cls, body) { return body ? '<section class="panel ' + cls + '">' + (t ? '<h2>' + t + '</h2>' : '') + body + '</section>' : ''; }
+    function g(k) { var el = $('[data-k="' + k + '"]'); return el ? val(el) : ''; }
+    function tl(l, v) { return '<div class="kt"><div class="cl">' + esc(l) + '</div><div class="kv">' + esc(v) + '</div></div>'; }
     var sh = '';
-    ['schichtnr', 'dbeg', 'dend', 'p1a', 'p1e', 'p2a', 'p2e', 'laenge', 'az1', 'az2', 'sumkm'].forEach(function (k) {
-      var el = $('[data-k="' + k + '"]'); if (!el) return; var v = val(el); if (v) sh += it(lab(el), v, k === 'schichtnr');
+    [['schichtnr', 'Schicht'], ['laenge', 'Schichtlänge'], ['dbeg', 'Beginn'], ['dend', 'Ende']].forEach(function (x) { var v = g(x[0]); if (v) sh += tl(x[1], v); });
+    sh = sh ? '<div class="ktl">' + sh + '</div>' : '';
+    var pz = [];
+    [['p1a', 'p1e', 'Pause'], ['p2a', 'p2e', 'Pause 2']].forEach(function (x) { var a = g(x[0]), e = g(x[1]); if (a || e) pz.push(x[2] + ' ' + (a || '–') + '–' + (e || '–')); });
+    if (g('az1')) pz.push('Arbeitszeit (Tarif) ' + g('az1'));
+    if (g('az2')) pz.push('Arbeitszeit (ArbZG) ' + g('az2'));
+    if (pz.length) sh += '<div class="kpz">' + esc(pz.join(' · ')) + '</div>';
+    var tr = readTrips(), rows = '', kmSum = 0, kmAny = false;
+    tr.forEach(function (t) {
+      var zbs = (t.zb || []).map(function (z) { var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · '); return p || z.erl ? '<tr class="kzb"><td colspan="4">Zwangsbremsung' + (p ? ' ' + esc(p) : '') + (z.erl ? '<br>' + esc(z.erl) : '') + '</td></tr>' : ''; }).join('');
+      if (!(t.lok || t.zug || t.vn || t.ueber || t.km) && !zbs) return;
+      var n = parseFloat(String(t.km || '').replace(/\s/g, '').replace(',', '.')); if (isFinite(n)) { kmSum += n; kmAny = true; }
+      rows += '<tr><td>' + esc(t.lok || '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + esc(t.vn || '') + (t.ueber ? '<div class="ku">über ' + esc(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
     });
-    var fa = '';
-    readTrips().forEach(function (t, i) {
-      var b = '';
-      if (t.lok) b += it('Loknummer', t.lok); if (t.zug) b += it('Zugnummer', t.zug);
-      if (t.vn) b += it('von / nach', t.vn, true); if (t.ueber) b += it('über', t.ueber, true); if (t.km) b += it('km', t.km, true);
-      (t.zb || []).forEach(function (z) {
-        var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · ');
-        if (p || z.erl) b += it('Zwangsbremsung', p + (z.erl ? (p ? '\n' : '') + z.erl : ''), true);
-      });
-      if (b) fa += '<div class="cft"><div class="ct">Fahrt ' + (i + 1) + '</div><div class="cg">' + b + '</div></div>';
-    });
+    var gs = g('sumkm') || (kmAny ? (Math.round(kmSum * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '');
+    var fa = rows ? '<table class="kft"><thead><tr><th>Lok</th><th>Zug</th><th>von / nach</th><th class="kn">km</th></tr></thead><tbody>' + rows + (gs ? '<tr class="kgs"><td colspan="3">Gesamt</td><td class="kn">' + esc(gs) + '</td></tr>' : '') + '</tbody></table>' : '';
     var bm = $('#bemerk').value.trim();
     var wa = '';
     $$('details.accx').forEach(function (det) {
@@ -1583,12 +1608,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       if (inner) wa += '<div class="cgrp">' + (det.id === 'acc-hotel' ? '' : '<div class="cs">' + esc(title) + '</div>') + inner + '</div>';
     });
-    var za = $$('.chips [data-c]').filter(function (c) { return c.checked; }).map(function (c) { return '<span class="kpill">' + esc($('span', c.parentNode).textContent) + '</span>'; }).join('');
+    var za = $$('.chips [data-c]').filter(function (c) { return c.checked; }).map(function (c) { return '<span class="kpg">' + esc($('span', c.parentNode).textContent) + '</span>'; }).join('');
     var zg = '';
-    $$('#zul .zrow').forEach(function (r) { var el = $('input', r); var v = el ? val(el) : ''; if (v) zg += it($('label', r).textContent, v); });
-    var zb = (za ? '<div>' + za + '</div>' : '') + (zg ? '<div class="cg">' + zg + '</div>' : '');
-    $('#kp').innerHTML = '<div class="kcl">' + card('Schicht', 'k-s', sh ? '<div class="cg">' + sh + '</div>' : '') + card('Weitere Angaben', 'k-w', wa) + card('Zulagen und Zeiten', 'k-z', zb) + '</div>' +
-      '<div class="kcr">' + card('Fahrten', 'k-f', fa) + (bm ? '<section class="panel k-b"><h2>Bemerkungen</h2><div class="cx">' + esc(bm) + '</div></section>' : '') + '</div>';
+    $$('#zul .zrow').forEach(function (r) { var el = $('input', r); var v = el ? val(el) : ''; if (v) zg += '<div class="kzr"><span>' + esc($('label', r).textContent) + '</span><b>' + esc(v) + '</b></div>'; });
+    var zb = (za ? '<div class="kpgs">' + za + '</div>' : '') + (zg ? '<div class="cl" style="margin-bottom:2px">Zulagen</div>' + zg : '');
+    $('#kp').innerHTML = '<div class="kcl">' + card('', 'k-s', sh) + card('Weitere Angaben', 'k-w', wa) + card('', 'k-z', zb) + '</div>' +
+      '<div class="kcr">' + card('', 'k-f', fa) + (bm ? '<section class="panel k-b"><h2>Bemerkungen</h2><div class="cx">' + esc(bm) + '</div></section>' : '') + '</div>';
   }
   function cmpApply(on) {
     CMP.on = on;
