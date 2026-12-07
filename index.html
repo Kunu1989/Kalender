@@ -2798,8 +2798,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var PAIR = { '0812': '5812', '5812': '0812', '6812': '7812', '7812': '6812', '402': '808', '808': '402' };
     function partner(k) {
       var p = k.split(' ')[0], n = +k.split(' ')[1];
+      if (p === '402' && n === 46) return null;
       if (PAIR[p]) return PAIR[p] + ' ' + k.split(' ')[1];
-      if (/^4\d\d$/.test(p) && p !== '402') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
+      if (/^4\d\d$/.test(p) && p !== '402' && p !== '407' && p !== '408') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
       return null;
     }
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
@@ -3186,6 +3187,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var R412 = []; for (var ri = 1; ri <= 100; ri++) { var rs = ('00' + ri).slice(-3); R412.push('0812 ' + rs, '5812 ' + rs); }
     for (var rq = 201; rq <= 238; rq++) R412.push('6812 ' + rq, '7812 ' + rq);
     var R147 = []; for (var rk = 551; rk <= 593; rk++) R147.push('147 ' + rk);
+    var RNEW = []; [['101', 1, 145], ['1016', 1, 50], ['1116', 1, 282], ['245', 21, 27], ['285', 101, 104], ['402', 1, 46], ['808', 1, 45], ['407', 1, 17], ['408', 1, 90]].forEach(function (r) { for (var q = r[1]; q <= r[2]; q++) RNEW.push(r[0] + ' ' + ('00' + q).slice(-3)); });
     var RSW = []; for (var rw = 877; rw <= 919; rw++) RSW.push('Stwg ' + rw);
     var R248 = []; for (var rj = 501; rj <= 521; rj++) R248.push('248 ' + rj);
     function fkm(v) { return (Math.round(v * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
@@ -3200,7 +3202,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function belongs(k, id, items) { var p = partner(k); return brOf(k, items) === id || !!(p && brOf(p, items) === id); }
     function fzRows(b, items, T) {
-      var keys = Object.keys(T.V).concat(Object.keys(br.fz)).concat(XL.k).concat(R412).concat(R248).concat(R147).concat(RSW), seen = {}, rows = [];
+      var keys = Object.keys(T.V).concat(Object.keys(br.fz)).concat(XL.k).concat(R412).concat(R248).concat(R147).concat(RNEW).concat(RSW), seen = {}, rows = [];
       keys.forEach(function (k) {
         if (!belongs(k, b.id, items)) return;
         var p = partner(k), a = p && p < k ? p : k;
@@ -3937,7 +3939,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       { k: 'a24', n: 'Ausbleibezeit ab 24 Std', t: 'cnt', fa: '', rule: 'cnt' }
     ];
     var ALLR = ROWS.concat(ABZ, AUSB);
-    var S = { m: '', d: '', sort: false, add: false, del: '', tab: 'z', info: false };
+    var S = { m: '', d: '', sort: false, add: false, del: '', tab: 'a', info: false };
     var ERL = [{"t": "§ 12 Samstagszulage", "k": "SaZ", "x": "Arbeitnehmer erhalten für in Schichten angerechneter Arbeitszeit am Samstag in der Zeit von 13.00 Uhr bis 20.00 Uhr eine Samstagszulage in Höhe von x,xx EUR je Stunde."}, {"t": "§ 13 Sonntagszulage", "k": "SoZ", "x": "Für jede Stunde in Schichten angerechneter Arbeitszeit am Sonntag erhalten Arbeitnehmer eine Sonntagszulage in Höhe von x,xx EUR."}, {"t": "§ 15 Feiertagszulage", "k": "FeZ", "x": "Für jede Stunde in Schichten angerechneter Arbeitszeit an gesetzlichen Feiertagen, auch wenn diese auf einen Sonntag fallen, sowie für jede Stunde in Schichten angerechneter Arbeitszeit am Ostersonntag und am Pfingstsonntag erhalten Arbeitnehmer eine Feiertagszulage in Höhe von x,xx EUR. \nNeben der Feiertagszulage werden Samstags- oder Sonntagszulage nicht gezahlt."}, {"t": "§ 16 Nachtarbeitszulage", "k": "NaZ", "x": "(1) Arbeitnehmer erhalten für in Schichten angerechneter Arbeitszeit zwischen 20.00 Uhr und 6.00 Uhr eine Nachtarbeitszulage (NZ) in Höhe von x,xx EUR."}, {"t": "§ 16 Nachtarbeitszulage", "k": "pNZ1", "x": "Arbeitnehmer, die regelmäßig Schichtarbeit im Sinne des Abs. 2 leisten und im Rahmen der Schichtarbeit im jeweiligen Kalendermonat auch Nachtarbeit (Arbeit zwischen 20.00 und 06.00 Uhr) geleistet haben, erhalten für die geleistete Nachtarbeit eine persönliche Nachtarbeitszulage (pNZ 1) in Höhe von 30,00 EUR pro Monat."}, {"t": "§ 16 Nachtarbeitszulage", "k": "pNZ2", "x": "(3) Dieser Betrag erhöht sich für jede Schicht im Kalendermonat,\na) die nach 0.00 und vor 04.00 Uhr beendet wird, um 3,97 EUR  (ab 01. Juli 2026 in Höhe von 4,07 EUR) (pNZ 2),"}, {"t": "§ 16 Nachtarbeitszulage", "k": "pNZ3", "x": "(3) Dieser Betrag erhöht sich für jede Schicht im Kalendermonat,\nb) die nach 24.00 und vor 04.00 Uhr begonnen wird, um x,xx EUR."}, {"t": "§ 22 Rundung und Anpassung", "k": "", "x": "(1) Die zulagenberechtigten Zeiten sind, für jede Zulage getrennt und jeweils minutengenau erfasst, für den Kalendermonat zusammenzurechnen. Bei der sich hierbei jeweils ergebenden Summe werden Zeiten von 30 Minuten und mehr auf eine volle Stunde aufgerundet; Zeiten von weniger als 30 Minuten bleiben unberücksichtigt."}, {"t": "§ 23 Fahrentschädigung", "k": "FAE", "x": "(1) Arbeitnehmer, die aufgrund einer Tätigkeit nach Anlage 2 eingruppiert sind und Arbeitnehmer, die für eine dieser Tätigkeiten ausgebildet werden, erhalten für jede geleistete Schicht mit Zugfahrt eine Fahrentschädigung für Lokomotivführer in Höhe von 6,65 EURO."}, {"t": "§ 26a Zulage für die Tätigkeit als Tf-Trainer bzw. Fachtrainer", "k": "PTZ", "x": "(2) Zulage für Trainingsdurchführung (PTZ 1)\nArbeitnehmer erhalten pro tatsächlich geleisteter Schicht, die die Durchführung eines Trainings sowie dessen unmittelbare Voroder Nachbereitung zum Inhalt hat, 12,50 EUR."}, {"t": "§ 41 Arbeitszeitbewertung", "k": "Wf/Vf", "x": "(3) Gesetzliche Wochenfeiertage, die auf die Tage Montag bis Freitag fallen, werden am Ereignistag neben der tatsächlich geleisteten Arbeitszeit auf dem Arbeitszeitkonto mit 1/261 des individuellen regelmäßigen Jahresarbeitszeit-Solls nach §§ 37 und 37d verrechnet. Die am Sitz des Betriebs bzw. am jeweiligen Arbeitsort geltenden Vorschriften über gesetzliche Wochenfeiertage sind für die Anwendung maßgeblich."}, {"t": "§ 42 Arbeitszeitverteilung", "k": "NZ", "x": "(2) 4. Für den Arbeitnehmer, der Schichtund Wechselschichtarbeit leistet, soll die in tatsächlich geleisteten Schichten angerechnete Arbeitszeit im Zeitraum von 23.00 Uhr bis 04.00 Uhr 500 Stunden nicht überschreiten."}, {"t": "§ 42 Arbeitszeitverteilung", "k": "MWert / ZoA", "x": "(12) Für den Arbeitnehmer werden für eine Schicht mindestens 5 Stunden auf das individuelle regelmäßige Jahresarbeitszeit-Soll angerechnet. Für die durch eine ZoA getrennten Schichten wird abweichend von Satz 1 insgesamt mindestens die Dauer der ZoA auf das individuelle regelmäßige Jahresarbeitszeit-Soll angerechnet."}, {"t": "Zulage 1007", "k": "1007", "x": "Wenn Schicht bei MFP oder KFP kürzer als 7:48 ist wird damit auf 7:48 aufgefüllt. ODer bei Schichttausch wenn die ursprüngliche Schicht kürzer ist als die neue."}, {"t": "Entgeltfortzahlung", "k": "EFZ", "x": "Wird auf 0,5 gerundet, gibt es z.B. beim Feiertag wenn Ruhe ist also 7:48 gebucht werden"}, {"t": "Entgeltfortzahlung", "k": "EFZ ohne Nachweis / EFZ AU", "x": "Wird auf 0,5 gerundet"}];
     function cust() { return ms._c || []; }
     function zRows() { return ROWS.concat(cust()); }
@@ -4461,7 +4463,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     bind();
     ABS.goMonth = function (m) { S.m = m; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
     ABS.onChange = function () { if (!$('#view-monat').hidden && S.tab === 'a') render(); };
-    return { show: function () { S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
+    return { show: function () { S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
   })();
 
 
