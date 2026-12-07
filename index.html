@@ -460,6 +460,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-chip .ct { display: none; }
 .k-chip .ct.keep { display: inline; }
 .k-chip svg + i { margin-left: 6px; }
+@media (min-width: 700px) and (min-device-height: 480px) { #vw-body { column-count: 2; column-gap: 14px; } #vw-body > * { break-inside: avoid; margin-top: 0; margin-bottom: 14px; } }
 @media (min-width: 700px) and (min-device-height: 480px) { .k-chip .ct { display: inline; } .k-chip svg + .ct { margin-left: 6px; } }
 .k-list { display: flex; flex-direction: column; gap: 8px; }
 .k-it { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--k-n); border-radius: 14px; padding: 10px 14px; min-height: 58px; cursor: pointer; }
@@ -5090,7 +5091,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
       }
     }
-    function xpHasDay(d) { var f = d.fields || {}; return !!(String(f.dbeg || '').trim() || (d.trips || []).some(function (t) { return String(t.zug || t.vn || t.lok || '').trim(); })); }
+    function xpHasDay(d) { var f = d.fields || {}; return !!(String(f.dbeg || '').trim() || String(f.schichtnr || '').trim() || (d.trips || []).some(function (t) { return String(t.zug || t.vn || t.lok || '').trim(); })); }
     function xpMsg(t, ok) { var m = $('#vw-xmsg'); if (m) { m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } }
     function xpRun() {
       var all = loadAll(), X = V.x, keys = Object.keys(all).sort(), months = [], single = '';
@@ -5124,7 +5125,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function xpCard() {
       var X = V.x, all = loadAll(), ys = {};
       Object.keys(all).forEach(function (k) { ys[k.slice(0, 4)] = 1; }); var yl = Object.keys(ys).sort();
-      var h = '<div class="k-card k-form"><h3>PDF-Export (A5)</h3><p class="vw-p">Monatsübersicht und Tageskarten im A5-Format. Tageskarten gibt es für alle Tage mit Dienstzeiten oder Fahrten.</p>' +
+      var h = '<div class="k-card k-form"><h3>PDF-Export (A5)</h3><p class="vw-p">Monatsübersicht und Tageskarten im A5-Format. Tageskarten gibt es für alle Tage mit Eintrag, auch Ruhe, Urlaub und Krank.</p>' +
         '<label class="lbl" for="vw-xm">Was exportieren</label><select class="in" id="vw-xm"><option value="monat"' + (X.mode === 'monat' ? ' selected' : '') + '>Monat</option><option value="jahr"' + (X.mode === 'jahr' ? ' selected' : '') + '>Jahr</option><option value="tag"' + (X.mode === 'tag' ? ' selected' : '') + '>Ein Tag</option></select>';
       if (X.mode === 'tag') h += '<label class="lbl" for="vw-xd">Tag</label><input class="in" type="date" id="vw-xd" value="' + esc(X.day) + '">';
       else if (X.mode === 'monat') h += '<label class="lbl" for="vw-xmo">Monat</label><input class="in" type="month" id="vw-xmo" value="' + esc(X.month) + '">';
