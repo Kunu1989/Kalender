@@ -3990,7 +3990,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       V.total = 0; AZA.forEach(function (k) { if (!X[k]) V.total += V[k]; });
       ['soll', 'iso', 'ist'].forEach(function (r) {
         gt(r + '_u', prev ? prev.V[r + '_s'] : 0); gt(r + '_k', 0);
-        gt(r + '_l', jan || r === 'soll' ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
+        gt(r + '_l', r === 'soll' || (jan && r === 'iso') ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
         V[r + '_s'] = V[r + '_u'] + V[r + '_k'] + V[r + '_l'];
         gt(r + '_a', r === 'soll' ? (prev ? prev.V.soll_a : 0) + V.soll_k + V.soll_l : V[r + '_s']);
       });
