@@ -1102,6 +1102,48 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             <div class="fld"><label class="lbl" for="st2_auf">Auf</label><input class="in" id="st2_auf" data-k="st2_auf" type="text" autocomplete="off"></div>
             <label class="chk"><input type="checkbox" id="st2_flexi" data-c="st2_flexi">FlexiBonus</label>
           </div>
+          <div class="blk" id="ex-tausch3" hidden>
+            <div class="blk-t">Tausch 3</div>
+            <div class="fld"><label class="lbl" for="st3_am">Tausch am</label><input class="in" id="st3_am" data-k="st3_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st3_von">Von</label><input class="in" id="st3_von" data-k="st3_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st3_auf">Auf</label><input class="in" id="st3_auf" data-k="st3_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st3_flexi" data-c="st3_flexi">FlexiBonus</label>
+          </div>
+          <div class="blk" id="ex-tausch4" hidden>
+            <div class="blk-t">Tausch 4</div>
+            <div class="fld"><label class="lbl" for="st4_am">Tausch am</label><input class="in" id="st4_am" data-k="st4_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st4_von">Von</label><input class="in" id="st4_von" data-k="st4_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st4_auf">Auf</label><input class="in" id="st4_auf" data-k="st4_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st4_flexi" data-c="st4_flexi">FlexiBonus</label>
+          </div>
+          <div class="blk" id="ex-tausch5" hidden>
+            <div class="blk-t">Tausch 5</div>
+            <div class="fld"><label class="lbl" for="st5_am">Tausch am</label><input class="in" id="st5_am" data-k="st5_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st5_von">Von</label><input class="in" id="st5_von" data-k="st5_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st5_auf">Auf</label><input class="in" id="st5_auf" data-k="st5_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st5_flexi" data-c="st5_flexi">FlexiBonus</label>
+          </div>
+          <div class="blk" id="ex-tausch6" hidden>
+            <div class="blk-t">Tausch 6</div>
+            <div class="fld"><label class="lbl" for="st6_am">Tausch am</label><input class="in" id="st6_am" data-k="st6_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st6_von">Von</label><input class="in" id="st6_von" data-k="st6_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st6_auf">Auf</label><input class="in" id="st6_auf" data-k="st6_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st6_flexi" data-c="st6_flexi">FlexiBonus</label>
+          </div>
+          <div class="blk" id="ex-tausch7" hidden>
+            <div class="blk-t">Tausch 7</div>
+            <div class="fld"><label class="lbl" for="st7_am">Tausch am</label><input class="in" id="st7_am" data-k="st7_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st7_von">Von</label><input class="in" id="st7_von" data-k="st7_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st7_auf">Auf</label><input class="in" id="st7_auf" data-k="st7_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st7_flexi" data-c="st7_flexi">FlexiBonus</label>
+          </div>
+          <div class="blk" id="ex-tausch8" hidden>
+            <div class="blk-t">Tausch 8</div>
+            <div class="fld"><label class="lbl" for="st8_am">Tausch am</label><input class="in" id="st8_am" data-k="st8_am" type="date"></div>
+            <div class="fld"><label class="lbl" for="st8_von">Von</label><input class="in" id="st8_von" data-k="st8_von" type="text" autocomplete="off"></div>
+            <div class="fld"><label class="lbl" for="st8_auf">Auf</label><input class="in" id="st8_auf" data-k="st8_auf" type="text" autocomplete="off"></div>
+            <label class="chk"><input type="checkbox" id="st8_flexi" data-c="st8_flexi">FlexiBonus</label>
+          </div>
           <button type="button" class="btn2" data-ex="tausch" id="exb-tausch">+ Tausch hinzufügen</button>
         </div>
       </details>
@@ -1593,23 +1635,27 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#feier').hidden = !h;
     $('#feier').textContent = h ? 'Feiertag: ' + h : '';
     var saved = loadAll()[iso(d)];
-    delete $('#ex-tausch').dataset.open;
+    $$('[id^="ex-tausch"]').forEach(function (x) { delete x.dataset.open; });
     if (saved) apply(saved); else reset();
     shown = iso(d); dirty = false; clearTimeout(saveT);
     syncExtra();
     cmpDecide(shown);
   }
   function syncExtra() {
-    ['tausch'].forEach(function (n) {
-      var b = $('#ex-' + n), has = $$('input', b).some(function (i) { return i.type === 'checkbox' ? i.checked : i.value.trim() !== ''; });
-      if (has) b.hidden = false; else if (!b.dataset.open) b.hidden = true;
-      $('#exb-' + n).hidden = !b.hidden;
+    var bl = $$('[id^="ex-tausch"]'), last = -1;
+    bl.forEach(function (b, i) {
+      var has = $$('input', b).some(function (x) { return x.type === 'checkbox' ? x.checked : x.value.trim() !== ''; });
+      if (has || b.dataset.open) last = i;
     });
+    bl.forEach(function (b, i) { b.hidden = i > last; });
+    $('#exb-tausch').hidden = last >= bl.length - 1;
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-ex]') : null;
     if (!b) return;
-    var blk = $('#ex-' + b.dataset.ex); blk.hidden = false; blk.dataset.open = '1'; b.hidden = true;
+    var blk = $$('[id^="ex-' + b.dataset.ex + '"]').filter(function (x) { return x.hidden; })[0];
+    if (!blk) return;
+    blk.hidden = false; blk.dataset.open = '1'; syncExtra();
     var f = $('input', blk); if (f) f.focus();
   });
   /* ---- Kompakte Ansicht für vergangene Tage mit Werten ---- */
@@ -3762,7 +3808,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     });
     /* ---------- Suche ---------- */
     var SQ = { q: '' };
-    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md3: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch' };
+    var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md3: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch', st3_von: 'Schichttausch', st3_auf: 'Schichttausch', st4_von: 'Schichttausch', st4_auf: 'Schichttausch', st5_von: 'Schichttausch', st5_auf: 'Schichttausch', st6_von: 'Schichttausch', st6_auf: 'Schichttausch', st7_von: 'Schichttausch', st7_auf: 'Schichttausch', st8_von: 'Schichttausch', st8_auf: 'Schichttausch' };
     function sqEntries(e) {
       var out = [];
       var f = e.fields || {};
@@ -3922,7 +3968,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       { k: 'na', n: 'Nachtzulage', ty: 'GG', t: 'time', f: 'z_nacht', fa: function (m) { return rate('na', m); }, rule: 'h0' },
       { k: 'pn1', n: 'Pers. Nachtzul.', ty: 'GG', t: 'none', rule: 'pn1' },
       { k: 'ptz', n: 'Praxistrainerzulage', ty: 'LL', t: 'cnt', c: ['ptz'], fa: 12.5, rule: 'cnt', sv: 1 },
-      { k: 'flexi', n: 'Flexi-Bonus §4', ty: 'LL', t: 'cnt', c: ['st1_flexi', 'st2_flexi'], fa: 25, rule: 'cnt', sv: 1 },
+      { k: 'flexi', n: 'Flexi-Bonus §4', ty: 'LL', t: 'cnt', c: ['st1_flexi', 'st2_flexi', 'st3_flexi', 'st4_flexi', 'st5_flexi', 'st6_flexi', 'st7_flexi', 'st8_flexi'], fa: 25, rule: 'cnt', sv: 1 },
       { k: 'fp1', n: 'FlexPlan Prämie 1', ty: 'LL', t: 'cnt', c: ['fpp1'], fa: 75, rule: 'cnt', sv: 1 },
       { k: 'fp2', n: 'FlexPlan Prämie 2', ty: 'LL', t: 'cnt', c: ['fpp2'], fa: 25, rule: 'cnt', sv: 1 },
       { k: 'p2', n: 'Erh. pNZ (Ende) 2', ty: 'GG', t: 'cnt', c: ['pnz2'], fa: function (m) { return rate('p2', m); }, rule: 'cnt' },
@@ -5126,11 +5172,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       };
       kvRow('Mit dabei', [f.md1, f.md3].filter(function (x) { return String(x || '').trim(); }).join(', '));
       kvRow('Hotel', String(f.hotel || '').trim() ? f.hotel + (String(f.zimmer || '').trim() ? ', Zimmer ' + f.zimmer : '') : '');
-      [1, 2].forEach(function (n) {
+      [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) {
         var am = f['st' + n + '_am'], vo = f['st' + n + '_von'], au = f['st' + n + '_auf'], fx = ck['st' + n + '_flexi'];
         if (!(am || vo || au || fx)) return;
         var a = String(am || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(a)) a = xpDe(a);
-        kvRow(n === 1 ? 'Schichttausch' : 'Schichttausch 2', [a ? 'am ' + a : '', vo ? 'von ' + vo : '', au ? 'auf ' + au : '', fx ? 'FlexiBonus' : ''].filter(Boolean).join(' · '));
+        kvRow(n === 1 ? 'Schichttausch' : 'Schichttausch ' + n, [a ? 'am ' + a : '', vo ? 'von ' + vo : '', au ? 'auf ' + au : '', fx ? 'FlexiBonus' : ''].filter(Boolean).join(' · '));
       });
       kvRow('Bemerkung', f.bemerk);
       /* Haken, nur aktive */
