@@ -1544,6 +1544,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datumswechsel ---- */
   var lastDay = '';
+  window.addEventListener('fk-days-changed', function () { dirty = false; shown = ''; lastDay = ''; onDate(); });
   function dayAnim(dir) {
     var vf = $('#view-fahrt');
     if (!vf || vf.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -2398,7 +2399,25 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       KD.p.forEach(function (p, j) { var id = 'b' + j; if (!gone[id]) l.push({ id: id, n: names[id] || p.n, k: ovr[id] || p.k, own: 0, o: j }); });
       return l;
     }
+    /* Ändert sich eine Kette, werden vergangene Tage mit dieser Kette mitgezogen (Vorlage verknüpft oder gleiche Abschnitte). */
+    function syncDays(id, oldK, newK) {
+      try {
+        var all = loadAll(), n = 0, oj = JSON.stringify(oldK || []), nj = JSON.stringify(newK || []);
+        if (oj === nj) return 0;
+        Object.keys(all).forEach(function (day) {
+          var e = all[day]; if (!e || !e.trips) return;
+          e.trips.forEach(function (t) {
+            var hit = t.vorlage === id || (oldK && oldK.length && JSON.stringify(t.kette || []) === oj);
+            if (hit && JSON.stringify(t.kette || []) !== nj) { t.kette = (newK || []).slice(); n++; }
+          });
+        });
+        if (n) { localStorage.setItem(STORE, JSON.stringify(all)); window.dispatchEvent(new Event('fk-days-changed')); }
+        return n;
+      } catch (x) { return 0; }
+    }
     function setPK(id, arr) {
+      var op = getP(id), oldK = op ? op.k.slice() : null;
+      syncDays(id, oldK, arr);
       if (id.charAt(0) === 'b') { ovr[id] = arr; save(LS6, ovr); }
       else { mine.forEach(function (x) { if (x.id === id) x.k = arr; }); save(LS1, mine); }
     }
