@@ -187,7 +187,7 @@ body {
   #view-strecke .k-list { gap: 8px; }
 }
 @media (min-width: 1000px) and (min-device-height: 480px) {
-  body[data-v="fahrt"] .wrap { max-width: 1240px; }
+  body[data-v="fahrt"] .wrap, body[data-v="verwaltung"] .wrap { max-width: 1240px; }
   #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
     grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "rest fb" "save save"; grid-template-rows: auto auto auto auto auto 1fr auto; }
   #view-fahrt[hidden] { display: none; }
