@@ -2800,7 +2800,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var p = k.split(' ')[0], n = +k.split(' ')[1];
       if (p === '402' && n === 46) return null;
       if (PAIR[p]) return PAIR[p] + ' ' + k.split(' ')[1];
-      if (/^4\d\d$/.test(p) && p !== '402' && p !== '407' && p !== '408') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
+      if (/^4\d\d$/.test(p) && p !== '402') { var m = n >= 500 ? n - 500 : n + 500; return p + ' ' + ('00' + m).slice(-3); }
       return null;
     }
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
