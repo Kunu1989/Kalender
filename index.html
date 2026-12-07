@@ -2768,12 +2768,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function hint(lok) {
       var v = String(lok || '').trim();
       if (!v) return '';
+      if (/^stwg\b/i.test(v)) return '';
       return brOf(v, brItems()) ? '' : 'Keine passende Baureihe zu dieser Loknummer. Lege sie unter Baureihen an.';
     }
     function brOf(lok, items) {
       var s = String(lok || '').trim(); if (!s) return null;
       if (/^stwg\b/i.test(s)) {
-        var sn = parseInt(s.replace(/\D/g, ''), 10), nm = (sn === 713 || sn === 714) ? 'Stwg 116' : (sn >= 877 && sn <= 919) ? 'Stwg 668.4' : 'IC1 Stwg', sh = null;
+        var sn = parseInt(s.replace(/\D/g, ''), 10), nm = /ic\s*-?1\b/i.test(s) ? 'IC1 Stwg' : (sn === 713 || sn === 714) ? 'Stwg 116' : (sn >= 877 && sn <= 919) ? 'Stwg 668.4' : null, sh = null;
+        if (!nm) return null;
         items.forEach(function (x) { if (x.n === nm) sh = x; });
         return sh ? sh.id : null;
       }
