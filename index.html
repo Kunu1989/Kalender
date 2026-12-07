@@ -639,6 +639,7 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .fz-t.xl b { color: var(--k-y); }
 .fz-t.off { background: var(--calc); border: 2px dashed var(--line); }
 .fz-t.off b { color: var(--muted); font-weight: 600; }
+.fz-t.out { background: color-mix(in srgb, var(--err) 13%, var(--calc)); border: 2px dashed color-mix(in srgb, var(--err) 45%, var(--line)); }
 .fz-t.sel { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fz-t:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fz-s { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 12px; background: var(--calc); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
@@ -3187,7 +3188,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var R412 = []; for (var ri = 1; ri <= 100; ri++) { var rs = ('00' + ri).slice(-3); R412.push('0812 ' + rs, '5812 ' + rs); }
     for (var rq = 201; rq <= 238; rq++) R412.push('6812 ' + rq, '7812 ' + rq);
     var R147 = []; for (var rk = 551; rk <= 593; rk++) R147.push('147 ' + rk);
-    var RNEW = []; [['101', 1, 145], ['1016', 1, 50], ['1116', 1, 282], ['245', 21, 27], ['285', 101, 104], ['402', 1, 46], ['808', 1, 45], ['407', 1, 17], ['408', 1, 90]].forEach(function (r) { for (var q = r[1]; q <= r[2]; q++) RNEW.push(r[0] + ' ' + ('00' + q).slice(-3)); });
+    var RNEW = []; [['101', 1, 145], ['1016', 1, 50], ['1116', 1, 282], ['245', 21, 27], ['285', 101, 104], ['402', 1, 46], ['808', 1, 45], ['407', 1, 17], ['408', 1, 90], ['401', 1, 20], ['401', 51, 90]].forEach(function (r) { for (var q = r[1]; q <= r[2]; q++) RNEW.push(r[0] + ' ' + ('00' + q).slice(-3)); });
     var RSW = []; for (var rw = 877; rw <= 919; rw++) RSW.push('Stwg ' + rw);
     var R248 = []; for (var rj = 501; rj <= 521; rj++) R248.push('248 ' + rj);
     function fkm(v) { return (Math.round(v * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }); }
@@ -3211,15 +3212,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       return rows.sort(function (x, y) { return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0; });
     }
+    var FZN = { '401 020': 'In der Nacht vom 22. zum 23. November 2001 brannte im Hauptbahnhof Offenbach der Triebkopf 401 020 aus und musste ausgemustert werden.', '401 551': 'Unfall Eschede' };
     function fzTile(k, T, pl) {
       var f = fzInfo(k, T);
       var xl = !f.n && XLS[k];
-      return '<button type="button" class="fz-t' + (f.n ? '' : xl ? ' xl' : ' off') + (pl ? ' pl' : '') + (bS.fz === k ? ' sel' : '') + '" data-fz="' + esc(k) + '" aria-pressed="' + (bS.fz === k) + '"><b>' + esc(k) + '</b>' + (f.n || xl ? '' : '<span>noch nicht gefahren</span>') + '</button>';
+      return '<button type="button" class="fz-t' + (f.n ? '' : FZN[k] ? ' out' : xl ? ' xl' : ' off') + (pl ? ' pl' : '') + (bS.fz === k ? ' sel' : '') + '" data-fz="' + esc(k) + '" aria-pressed="' + (bS.fz === k) + '"><b>' + esc(k) + '</b>' + (f.n || xl || FZN[k] ? '' : '<span>noch nicht gefahren</span>') + '</button>';
     }
     function fzStat(k, T) {
       var f = fzInfo(k, T);
       var h = '<div class="fz-s"><h4>' + esc(k) + '</h4>';
-      if (!f.n) h += XLS[k] ? '<p>Laut Excel gefahren, noch nicht im Formular erfasst. Die Kachel wird normal, sobald das Fahrzeug an einem Tag auftaucht.</p>' : '<p>Noch nicht gefahren.</p>';
+      if (!f.n && FZN[k]) h += '<p>' + esc(FZN[k]) + '</p>';
+      else if (!f.n) h += XLS[k] ? '<p>Laut Excel gefahren, noch nicht im Formular erfasst. Die Kachel wird normal, sobald das Fahrzeug an einem Tag auftaucht.</p>' : '<p>Noch nicht gefahren.</p>';
       else h += '<div class="k-kv"><span>Gefahren</span><b>' + f.n + ' Mal' + '</b></div>' +
         '<div class="k-kv"><span>zuletzt gefahren</span><b>' + (f.last ? fmt(f.last) : '–') + '</b></div>' +
         '<div class="k-kv"><span>Erstes Mal</span><b>' + (f.first ? fmt(f.first) : '–') + '</b></div>' +
