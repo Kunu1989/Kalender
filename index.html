@@ -782,6 +782,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 .mo-toast[hidden] { display: none; }
 .mo-sheet { flex: none; max-height: 38vh; overflow-y: auto; padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0, 0, 0, .08); display: flex; flex-direction: column; gap: 8px; }
 .mo-r { font-size: 17px; line-height: 1.3; }
+.mo-sr { display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--line); font-size: 16px; }
+.mo-sr:first-of-type { border-top: 0; }
+.mo-sr span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mo-mv { width: 46px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; cursor: pointer; }
+.mo-mv:disabled { opacity: .35; cursor: default; }
 .mo-v { font-size: 14px; color: var(--muted); }
 .mo-km { display: flex; align-items: baseline; gap: 8px; }
 .mo-km b { font-size: 26px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -2457,10 +2462,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var t = trips[i];
       t.kette = arr; delete t.route;
       if (pid) t.vorlage = pid; else delete t.vorlage;
-      if (km) t.km = km;
-      if (ue) t.ueber = ue;
       var nv = name || (arr.length ? vnOf(arr) : '');
-      if (!t.vn || t.vn === t.autoVn) { t.vn = nv; t.autoVn = nv; }
+      if (pid) { t.km = km || ''; t.ueber = ue || ''; t.vn = nv; t.autoVn = nv; }
+      else {
+        if (km) t.km = km;
+        if (ue) t.ueber = ue;
+        if (!t.vn || t.vn === t.autoVn) { t.vn = nv; t.autoVn = nv; }
+      }
       renderTrips();
     }
 
@@ -4232,12 +4240,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       $('#mo-back-t').textContent = 'Start';
       $('#h-monat').textContent = 'Monat';
       var h = '<div class="mo-nav"><button type="button" class="k-ib" data-mm="-1" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + MN[+p[1] - 1] + ' ' + p[0] + '</b><button type="button" class="k-ib" data-mm="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
-      h += '<div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-mtab="z" aria-pressed="' + (S.tab === 'z') + '">Zulagen</button><button type="button" data-mtab="a" aria-pressed="' + (S.tab === 'a') + '">Arbeitszeit</button><button type="button" data-mtab="i" aria-pressed="' + (S.tab === 'i') + '">Infos</button></div>';
+      h += '<div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-mtab="a" aria-pressed="' + (S.tab === 'a') + '">Arbeitszeit</button><button type="button" data-mtab="z" aria-pressed="' + (S.tab === 'z') + '">Zulagen</button><button type="button" data-mtab="i" aria-pressed="' + (S.tab === 'i') + '">Infos</button></div>';
       if (S.tab === 'i') { h += infoHtml(); body.innerHTML = h; infoPaint(); return; }
       if (S.tab === 'a') {
         h += azHtml(); body.innerHTML = h;
         $('#az-kt').value = rc.kt || ''; $('#az-ko').value = rc.ak || '';
         azPaint(); return;
+      }
+      if (S.sort) {
+        var so = ordered();
+        h += '<div class="k-card mo-tab"><p class="vw-p" style="margin:0 0 6px">Mit ▲ und ▼ verschieben, danach „Fertig“.</p>';
+        so.forEach(function (r, ix) {
+          h += '<div class="mo-sr"><span>' + esc(r.n) + '</span><button type="button" class="mo-mv" data-mup="' + r.k + '" aria-label="' + esc(r.n) + ' nach oben"' + (ix === 0 ? ' disabled' : '') + '>▲</button><button type="button" class="mo-mv" data-mdw="' + r.k + '" aria-label="' + esc(r.n) + ' nach unten"' + (ix === so.length - 1 ? ' disabled' : '') + '>▼</button></div>';
+        });
+        h += '</div><button type="button" class="btn2 main" data-mto="sort" style="width:100%;min-height:44px;font-size:15px;margin-bottom:12px">Fertig</button>';
+        body.innerHTML = h; return;
       }
       h += '<div class="k-card mo-tab"><div class="mo-h"><span></span><span>Art der Zulage</span><span>Anzahl</span><span>Faktor</span><span>Betrag</span></div><div class="mo-rows">';
       ordered().forEach(function (r) { h += rowHtml(r, C.R[r.k], rc, true, true); });
@@ -4250,7 +4267,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += sumHtml('mo-ueber', 'Übertrag auf lfd Abr') + '</div>';
       h += '<div class="k-card"><label class="lbl" for="mo-kom">Kommentar</label><textarea class="in mo-kom" id="mo-kom" rows="3"></textarea></div>';
       if (S.add) h += '<div class="k-card mo-f"><label class="lbl" for="mo-an">Name der Zulage</label><input class="in" id="mo-an" type="text" autocomplete="off"><label class="lbl" for="mo-at">Art</label><select class="in" id="mo-at"><option value="cnt">Anzahl</option><option value="time">Zeit (h:mm)</option></select><label class="lbl" for="mo-af">Faktor</label><input class="in" id="mo-af" type="text" inputmode="decimal" autocomplete="off"><label class="chk"><input type="checkbox" id="mo-as">SV-pflichtig</label><p class="msg err" id="mo-ae" hidden></p><div class="krow"><button type="button" class="btn2 main" data-mto="addok">Hinzufügen</button><button type="button" class="btn2" data-mto="add">Abbrechen</button></div></div>';
-      h += '<button type="button" class="btn2" data-mto="add" style="width:100%;min-height:44px;font-size:15px;margin-bottom:12px">+ Zulage</button>';
+      h += '<div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="btn2" data-mto="add" style="flex:1;min-height:44px;font-size:15px">+ Zulage</button><button type="button" class="btn2" data-mto="sort" style="flex:1;min-height:44px;font-size:15px">Sortieren</button></div>';
       body.innerHTML = h;
       $('#mo-kom').value = rc.c;
       paint(C);
@@ -4357,6 +4374,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (t.dataset.mtab) { S.tab = t.dataset.mtab; S.sort = false; S.add = false; render(); return; }
         if (t.dataset.mm) { var p = S.m.split('-'), d = new Date(+p[0], +p[1] - 1 + +t.dataset.mm, 1); S.m = mkey(d); render(); return; }
         if (t.dataset.mto) {
+          if (t.dataset.mto === 'sort') { S.sort = !S.sort; S.add = false; render(); window.scrollTo(0, 0); return; }
           if (t.dataset.mto === 'add') { S.add = !S.add; render(); var an = $('#mo-an'); if (an) an.focus(); return; }
           if (t.dataset.mto === 'addok') {
             var nm = $('#mo-an').value.trim(), er = $('#mo-ae');
