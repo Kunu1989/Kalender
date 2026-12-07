@@ -526,7 +526,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-tiles { display: flex; flex-direction: column; gap: 8px; }
 .mo-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 18px; }
 .mo-tab { padding: 10px 6px; gap: 0; }
-.mo-h, .mo-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) 46px 44px 60px; gap: 3px; align-items: center; }
+.mo-h, .mo-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) 60px 44px 60px; gap: 3px; align-items: center; }
 .mo-h { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 0 0 6px; }
 .mo-h span:nth-child(n+3) { text-align: right; padding-right: 4px; white-space: nowrap; }
 .mo-r { padding: 3px 0; border-top: 1px solid var(--line); min-height: 44px; }
@@ -720,8 +720,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 .kl .tx span { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .kl button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .kl button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.krow { display: flex; gap: 8px; flex-wrap: wrap; }
-.krow .btn2 { flex: 1 1 auto; min-height: 44px; font-size: 15px; }
+.krow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.krow .btn2[data-ksave] { grid-column: 1 / -1; }
+.krow .btn2 { flex: 1 1 auto; min-height: 44px; font-size: 15px; padding: 0 6px; white-space: nowrap; }
 .krow .btn2.main, .k-act .btn2.main, .k-card .btn2.main { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .knote { font-size: 13px; color: var(--muted); margin: 0; }
 .abp { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 20, 28, .55); font-family: var(--font); }
@@ -1192,6 +1193,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     map[y + '-01-01'] = 'Neujahr';
     map[y + '-01-06'] = 'Heilige Drei Könige';
     map[iso(addDays(E, -2))] = 'Karfreitag';
+    map[iso(E)] = 'Ostersonntag';
     map[iso(addDays(E, 1))] = 'Ostermontag';
     map[y + '-05-01'] = 'Tag der Arbeit';
     map[iso(addDays(E, 39))] = 'Christi Himmelfahrt';
@@ -1267,9 +1269,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   }
   function ketteHtml(t, i) {
     var k = t.kette || [];
-    return '<div class="kette"><div class="lblrow"><span class="lbl">Strecken-Kette</span>' +
-      '<button type="button" class="mo-x" style="width:auto;padding:0 8px;font-size:14px;font-weight:600;color:var(--focus)" data-kadd="' + i + '">Strecke wählen</button></div>' +
-      '<div class="krow"><button type="button" class="btn2 main" data-kvor="' + i + '">Vorlage wählen</button>' +
+    return '<div class="kette"><div class="lblrow"><span class="lbl">Strecken-Kette</span></div>' +
+      '<div class="krow"><button type="button" class="btn2" data-kadd="' + i + '">Strecke wählen</button><button type="button" class="btn2" data-kvor="' + i + '">Vorlage wählen</button>' +
       (k.length && !t.vorlage ? '<button type="button" class="btn2" data-ksave="' + i + '">Als Vorlage speichern</button>' : '') + '</div>' + ketteListe(t, i) + '</div>';
   }
   function growTa(el) { el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 2) + 'px'; }
@@ -4004,6 +4005,26 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return { V: V, M: M, X: X };
     }
     var AZLBL = { streik: 'Abzug wegen Streik', az: 'Arbeitszeit (Tarif) Monat ist', s1: 'Sonstige Buchung 1', s2: 'Sonstige Buchung 2', wf: 'Wf/Vf', mw: 'MWert', zoa: 'ZoA (halbiert)', k1007: '1007' };
+    var AZD = { wf: 'z_wfvf', mw: 'z_mwert', zoa: 'z_zoa', k1007: 'z_k1007' };
+    function renderAD(body) {
+      var k = S.d.slice(3), fld = AZD[k], all = loadAll(), pre = S.m + '-', p = S.m.split('-'), L = [], sum = 0, C = azC(S.m);
+      Object.keys(all).sort().forEach(function (day) {
+        if (day.indexOf(pre) !== 0) return;
+        var v = parseT((all[day].fields || {})[fld]) || 0;
+        if (v) { L.push({ d: day, v: v }); sum += v; }
+      });
+      $('#mo-back-t').textContent = 'Monat'; $('#h-monat').textContent = AZLBL[k];
+      var h = '<div class="k-card"><h3>' + MN[+p[1] - 1] + ' ' + p[0] + '</h3>';
+      if (!L.length) h += '<p class="k-empty" style="margin:0">Keine Einträge in diesem Monat.</p>';
+      L.forEach(function (x) {
+        var d = parseIso(x.d);
+        h += '<button type="button" class="mo-d" data-md="' + x.d + '"><span>' + WKS[d.getDay()] + ' ' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '.</span><b>' + fS(x.v) + '</b></button>';
+      });
+      h += '</div><div class="k-card"><div class="k-kv"><span>Summe der Tage</span><b>' + fS(sum) + '</b></div>';
+      if (k === 'zoa') h += '<div class="k-kv"><span>Halbiert</span><b>' + fS(Math.round(sum / 2)) + '</b></div>';
+      h += '<div class="k-kv"><span>Wert in der Tabelle</span><b>' + fS(C.V[k]) + '</b></div></div>';
+      body.innerHTML = h;
+    }
     function azInp(k, v, man) {
       return '<input class="mo-i' + (man ? ' man' : '') + '" data-wk="' + k + '" type="text" inputmode="text" autocomplete="off" value="' + esc(fS(v)) + '" aria-label="' + esc(k) + '">';
     }
@@ -4012,7 +4033,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var h = '<div class="k-card mo-tab">';
       AZA.forEach(function (k) {
         var ex = !!C.X[k];
-        h += '<div class="az-r' + (ex ? ' ex' : '') + '" data-arow="' + k + '"><button type="button" class="mo-t" data-ax="' + k + '" aria-pressed="' + (!ex) + '" aria-label="' + esc(AZLBL[k]) + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe') + '"></button><span>' + AZLBL[k] + '</span>' + azInp(k, V[k], M[k]) + '</div>';
+        h += '<div class="az-r' + (ex ? ' ex' : '') + '" data-arow="' + k + '"><button type="button" class="mo-t" data-ax="' + k + '" aria-pressed="' + (!ex) + '" aria-label="' + esc(AZLBL[k]) + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe') + '"></button>' + (AZD[k] ? '<button type="button" class="mo-n" data-mn="az:' + k + '">' + AZLBL[k] + '</button>' : '<span>' + AZLBL[k] + '</span>') + azInp(k, V[k], M[k]) + '</div>';
       });
       h += '<div class="mo-s"><span>Arbeitszeit (Tarif) Monat</span><b data-wt="total"></b></div></div>';
       h += '<div class="k-card mo-tab"><div class="az-b az-h"><span></span><span>Übertr VM</span><span>Korrektur</span><span>lfd. Mon</span><span>Stand</span><span>AbrZr</span></div>';
@@ -4214,7 +4235,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var netto = r2(brutto - abz), ab = 0;
       AUSB.forEach(function (r) {
         var c = rowCalc(r, rc, MD); R[r.k] = c;
-        ab += c.bet;
+        if (!rc.x[r.k]) ab += c.bet;
       });
       return { R: R, MD: MD, brutto: brutto, sv: sv, netto: netto, ueber: r2(netto + ab) };
     }
@@ -4273,7 +4294,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       ABZ.forEach(function (r) { h += rowHtml(r, C.R[r.k], rc, false, false); });
       h += sumHtml('mo-netto', 'Summe Netto') + '</div>';
       h += '<div class="k-card mo-tab"><div class="mo-h"><span></span><span>Ausbleibezeit</span><span>Anzahl</span><span>Faktor</span><span>Betrag</span></div>';
-      AUSB.forEach(function (r) { h += rowHtml(r, C.R[r.k], rc, false, false); });
+      AUSB.forEach(function (r) { h += rowHtml(r, C.R[r.k], rc, false, true); });
       h += sumHtml('mo-ueber', 'Übertrag auf lfd Abr') + '</div>';
       h += '<div class="k-card"><label class="lbl" for="mo-kom">Kommentar</label><textarea class="in mo-kom" id="mo-kom" rows="3"></textarea></div>';
       if (S.add) h += '<div class="k-card mo-f"><label class="lbl" for="mo-an">Name der Zulage</label><input class="in" id="mo-an" type="text" autocomplete="off"><label class="lbl" for="mo-at">Art</label><select class="in" id="mo-at"><option value="cnt">Anzahl</option><option value="time">Zeit (h:mm)</option></select><label class="lbl" for="mo-af">Faktor</label><input class="in" id="mo-af" type="text" inputmode="decimal" autocomplete="off"><label class="chk"><input type="checkbox" id="mo-as">SV-pflichtig</label><p class="msg err" id="mo-ae" hidden></p><div class="krow"><button type="button" class="btn2 main" data-mto="addok">Hinzufügen</button><button type="button" class="btn2" data-mto="add">Abbrechen</button></div></div>';
@@ -4287,7 +4308,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var pos = {}; ordered().forEach(function (r, i) { pos[r.k] = i; });
       allR().forEach(function (r) {
         var row = $('[data-row="' + r.k + '"]'); if (!row) return;
-        var c = C.R[r.k], isZ = pos[r.k] !== undefined, ex = isZ && !!rc.x[r.k];
+        var c = C.R[r.k], isZ = pos[r.k] !== undefined, isA = AUSB.some(function (a) { return a.k === r.k; }), ex = (isZ || isA) && !!rc.x[r.k];
         row.classList.toggle('ex', ex);
         var tg = $('.mo-t', row);
         if (tg) { tg.setAttribute('aria-pressed', String(!ex)); tg.setAttribute('aria-label', r.n + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe')); }
@@ -4322,6 +4343,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return l;
     }
     function renderD(body, C) {
+      if (S.d.indexOf('az:') === 0) { renderAD(body); return; }
       var r = zRows().filter(function (x) { return x.k === S.d; })[0], c = C.R[r.k], md = C.MD[r.k], p = S.m.split('-');
       $('#mo-back-t').textContent = 'Monat';
       $('#h-monat').textContent = r.n;
