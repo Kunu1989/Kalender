@@ -2866,10 +2866,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function stText(s) { return s.pill ? '<span class="k-pill">' + esc(s.t) + '</span>' : esc(s.t); }
     var sS = { q: '', f: 'alle', d: '', form: '', edit: false, neu: false, conf: false, tab: 's', kd: '', kq: '', kconf: false };
-    function monthGrid(ds) {
+    function monthGrid(ds, yr) {
       var map = {};
       ds.forEach(function (s) { var p = s.split('-'); var key = p[0] + '-' + p[1]; (map[key] = map[key] || []).push(+p[2]); });
       var n = new Date(), out = '';
+      if (yr) {
+        for (var mi = 0; mi < 12; mi++) {
+          var yk = yr + '-' + ('0' + (mi + 1)).slice(-2), yd = (map[yk] || []).sort(function (a, b) { return a - b; });
+          out += '<div class="k-m"><b>' + (yd.length ? yd[yd.length - 1] : '·') + '</b>' + MON[mi] + ' ' + String(yr).slice(2) + '</div>';
+        }
+        return '<div class="k-grid">' + out + '</div>';
+      }
       for (var i = 11; i >= 0; i--) {
         var d = new Date(n.getFullYear(), n.getMonth() - i, 1);
         var key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -3107,7 +3114,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     applyS();
 
     /* ---------- Baureihen ---------- */
-    var bS = { d: '', sort: false, add: false, form: '', conf: false, fz: '', fq: '', tab: 'f', fall: '' };
+    var bS = { year: new Date().getFullYear(), d: '', sort: false, add: false, form: '', conf: false, fz: '', fq: '', tab: 'f', fall: '' };
     function bInfo(b, T) {
       var own = br.x[b.id] || [];
       var ds = (b.d || []).concat(T.B[b.id] || [], own);
@@ -3175,7 +3182,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<div class="k-kv"><span>Fahrten gesamt</span><b>' + r.n + '</b></div>' +
         '<div class="k-kv"><span>Fahrzeuge gefahren</span><b>' + fzCount(b, items, T) + '</b></div>' +
         '<div class="k-kv"><span>Kilometer gesamt</span><b>' + fkm(T.KB[b.id] || 0) + ' km</b></div></div>' +
-        '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.u) + '</div>' +
+        '<div class="k-card"><div class="mo-nav" style="margin-bottom:8px"><button type="button" class="k-ib" data-by="-1" aria-label="Vorheriges Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + bS.year + '</b><button type="button" class="k-ib" data-by="1" aria-label="Nächstes Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>' + monthGrid(r.u, bS.year) + '</div>' +
         '<div class="k-card"><div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-btab="f" aria-pressed="' + (bS.tab !== 'v') + '">Fahrzeuge</button><button type="button" data-btab="v" aria-pressed="' + (bS.tab === 'v') + '">Verlauf</button></div><input class="in" id="fz-q" type="search" placeholder="Nummer suchen" autocomplete="off" value="' + esc(bS.fq) + '" aria-label="Fahrzeug suchen"><div class="' + (bS.tab === 'v' ? 'vl-l' : 'fz-g') + '" id="fz-list">' + listBody(b, items, T) + '</div></div>';
       if (r.own.length) {
         h += '<div class="k-card"><h3>Von Hand nachgetragen</h3>' + r.own.slice().sort().reverse().map(function (d) {
@@ -3713,6 +3720,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (nb) nb.focus({ preventScroll: true });
         return;
       }
+      if ((b = t.closest('[data-by]'))) { bS.year += +b.dataset.by; renderB(); return; }
       if ((b = t.closest('[data-btab]'))) { bS.tab = b.dataset.btab; bS.fz = ''; renderB(); return; }
       if ((b = t.closest('[data-fall]'))) { bS.fall = b.dataset.fall; renderB(); return; }
       if ((b = t.closest('[data-goday]'))) { setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
