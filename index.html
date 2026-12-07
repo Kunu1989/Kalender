@@ -586,6 +586,14 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-tb[aria-expanded="true"] { border-color: var(--tile); background: var(--calc); }
 .in-tb:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .in-dl { margin-top: 6px; }
+.kcnt { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 10px; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+.kcnt .kce { color: var(--tile); font-weight: 700; font-size: 14px; }
+.kls { margin-top: 6px; border: 1.5px solid var(--line); border-radius: 12px; padding: 2px 12px; background: var(--card); }
+.kls[hidden] { display: none; }
+.kls .r { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14.5px; align-items: baseline; }
+.kls .r:first-child { border-top: 0; }
+.kls .r b { white-space: nowrap; }
+.kls .r span { color: var(--muted); }
 .in-dl[hidden] { display: none; }
 .vl-r.wk { grid-template-columns: 84px minmax(0, 1fr); }
 .in-t .mo-i { text-align: center; margin-top: 4px; }
@@ -1240,12 +1248,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return o;
     });
   }
+  var kOpen = {};
+  function ketteListe(t, i) {
+    var k = t.kette || []; if (!k.length) return '';
+    var op = !!kOpen[i], A = (typeof KET !== 'undefined' && KET.api) ? KET.api : null;
+    return '<button type="button" class="kcnt" data-kopen="' + i + '" aria-expanded="' + op + '"><span>' + k.length + (k.length === 1 ? ' Abschnitt' : ' Abschnitte') + '</span><span class="kce">' + (op ? 'Ausblenden ▴' : 'Anzeigen ▾') + '</span></button>' +
+      '<div class="kls" id="kls-' + i + '"' + (op ? '' : ' hidden') + '>' + k.map(function (x) { var sg = A && A.seg ? A.seg(x) : { n: x, t: '' }; return '<div class="r"><b>' + esc(sg.n) + '</b><span>' + esc(sg.t) + '</span></div>'; }).join('') + '</div>';
+  }
   function ketteHtml(t, i) {
     var k = t.kette || [];
     return '<div class="kette"><div class="lblrow"><span class="lbl">Strecken-Kette</span>' +
       '<button type="button" class="mo-x" style="width:auto;padding:0 8px;font-size:14px;font-weight:600;color:var(--focus)" data-kadd="' + i + '">Strecke wählen</button></div>' +
       '<div class="krow"><button type="button" class="btn2 main" data-kvor="' + i + '">Vorlage wählen</button>' +
-      (k.length && !t.vorlage ? '<button type="button" class="btn2" data-ksave="' + i + '">Als Vorlage speichern</button>' : '') + '</div></div>';
+      (k.length && !t.vorlage ? '<button type="button" class="btn2" data-ksave="' + i + '">Als Vorlage speichern</button>' : '') + '</div>' + ketteListe(t, i) + '</div>';
   }
   function growTa(el) { el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 2) + 'px'; }
   function growBem() { $$('.zbe').forEach(growTa); }
@@ -2668,11 +2683,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#trips').addEventListener('click', function (e) {
       var b;
       if ((b = e.target.closest('[data-kadd]'))) open('add', +b.dataset.kadd, b);
+      else if ((b = e.target.closest('[data-kopen]'))) {
+        var ki = b.dataset.kopen, ls = $('#kls-' + ki), op2 = b.getAttribute('aria-expanded') !== 'true';
+        kOpen[ki] = op2; b.setAttribute('aria-expanded', op2); if (ls) ls.hidden = !op2; $('.kce', b).textContent = op2 ? 'Ausblenden ▴' : 'Anzeigen ▾';
+      }
       else if ((b = e.target.closest('[data-kvor]'))) open('vor', +b.dataset.kvor, b);
       else if ((b = e.target.closest('[data-ksave]'))) open('save', +b.dataset.ksave, b);
         });
     var api = {
       list: function () { return plist().map(function (p) { return { id: p.id, n: p.n, k: p.k, ue: ueb[p.id] || '', km: kms[p.id] || '' }; }); },
+      seg: function (k) { return { n: kn(k), t: text(k) }; },
       get: function (id) { var p = getP(id); return p ? { id: p.id, n: p.n, k: p.k, ue: ueb[id] || '', km: kms[id] || '' } : null; },
       title: function (id) { var p = getP(id); return p ? dn(id, p.n) : ''; },
       set: function (id, f) {
