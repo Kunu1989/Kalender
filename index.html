@@ -397,6 +397,10 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 @media (prefers-reduced-motion: reduce) { .vx svg { transition: none; } }
 @keyframes vin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .vin { animation: vin .22s ease-out both; }
+@keyframes dsl { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes dsr { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.dsl { animation: dsl .22s ease-out both; }
+.dsr { animation: dsr .22s ease-out both; }
 .k-bar-r { margin-left: auto; display: flex; gap: 6px; }
 .k-ib { min-width: 44px; height: 44px; padding: 0 12px; border: 1.5px solid var(--fb); border-radius: 12px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .k-ib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -1537,8 +1541,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   }
 
   /* ---- Datumswechsel ---- */
+  var lastDay = '';
+  function dayAnim(dir) {
+    var vf = $('#view-fahrt');
+    if (!vf || vf.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    [].forEach.call(vf.children, function (el) {
+      if (el.tagName === 'HEADER' || el.hidden || el.getAttribute('aria-label') === 'Datum') return;
+      el.classList.remove('dsl', 'dsr'); void el.offsetWidth; el.classList.add(dir > 0 ? 'dsl' : 'dsr');
+      el.addEventListener('animationend', function f() { el.classList.remove('dsl', 'dsr'); el.removeEventListener('animationend', f); });
+    });
+  }
   function onDate() {
     flushSave();
+    var nwDay = $('#datum').value;
+    if (lastDay && nwDay && nwDay !== lastDay) dayAnim(nwDay > lastDay ? 1 : -1);
+    lastDay = nwDay;
     var d = parseIso($('#datum').value);
     if (!d) { shown = ''; dirty = false; $('#wtag').textContent = ''; $('#feier').hidden = true; return; }
     $('#wtag').textContent = WK[d.getDay()];
