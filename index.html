@@ -360,9 +360,12 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .hib svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hib:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
-.trip { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
-.trip:first-child { padding-top: 0; border-top: 0; }
+.trip { display: flex; flex-direction: column; gap: 12px; padding: 0 0 14px; margin-top: 18px; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+.trip:first-child { margin-top: 0; }
+.trip > *:not(.triphead) { margin-left: 12px; margin-right: 12px; }
 .triphead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.trip > .triphead { background: var(--tile); color: var(--tile-fg); padding: 0 4px 0 14px; }
+.trip > .triphead .trip-t, .trip > .triphead .rm { color: var(--tile-fg); }
 .trip-t { font-weight: 700; }
 .rm {
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted);
@@ -3977,22 +3980,22 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function prevKey(mk) { var p = mk.split('-'); return mkey(new Date(+p[0], +p[1] - 2, 1)); }
     var AZA = ['streik', 'az', 's1', 's2', 'wf', 'mw', 'zoa', 'k1007'];
-    var AZE = { soll_l: 1, vfk_l: 1, ist_k: 1 };
+    var AZE = { soll_l: 1, vfk_l: 1, ist_k: 1 }, AZH = { soll_k: 1, iso_k: 1, isoll_k: 1, saldo_k: 1 };
     function azC(mk, depth) {
-      var w = (ms[mk] && ms[mk].w) || {}, X = (ms[mk] && ms[mk].wx) || {}, V = {}, M = {}, sm = azSums(mk), prev = null;
+      var w = (ms[mk] && ms[mk].w) || {}, X = (ms[mk] && ms[mk].wx) || {}, V = {}, M = {}, sm = azSums(mk), prev = null, jan = +mk.split('-')[1] === 1;
       if (+mk.split('-')[1] > 1 && (depth || 0) < 12) prev = azC(prevKey(mk), (depth || 0) + 1);
       function g(k, auto) { if (w[k] !== undefined) { V[k] = w[k]; M[k] = 1; } else V[k] = auto; }
-      function gt(k, auto) { if (AZE[k]) g(k, auto); else V[k] = auto; }
+      function gt(k, auto) { if (!AZH[k] && (AZE[k] || jan)) g(k, auto); else V[k] = auto; }
       g('streik', 0); g('az', sm.az); g('s1', 0); g('s2', 0); g('wf', sm.wf); g('mw', sm.mw); g('zoa', sm.zoa); g('k1007', sm.k1007);
       V.total = 0; AZA.forEach(function (k) { if (!X[k]) V.total += V[k]; });
       ['soll', 'iso', 'ist'].forEach(function (r) {
         gt(r + '_u', prev ? prev.V[r + '_s'] : 0); gt(r + '_k', 0);
-        gt(r + '_l', r === 'soll' ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
+        gt(r + '_l', jan || r === 'soll' ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
         V[r + '_s'] = V[r + '_u'] + V[r + '_k'] + V[r + '_l'];
         gt(r + '_a', r === 'soll' ? (prev ? prev.V.soll_a : 0) + V.soll_k + V.soll_l : V[r + '_s']);
       });
-      ['u', 'k', 'l', 's', 'a'].forEach(function (c) { V['isoll_' + c] = V['soll_' + c] + V['iso_' + c]; V['saldo_' + c] = V['isoll_' + c] - V['ist_' + c]; });
-      gt('vfk_u', prev ? prev.V.vfk_s : 0); gt('vfk_l', 0); V.vfk_s = V.vfk_u - V.vfk_l;
+      ['u', 'k', 'l', 's', 'a'].forEach(function (c) { gt('isoll_' + c, V['soll_' + c] + V['iso_' + c]); gt('saldo_' + c, V['isoll_' + c] - V['ist_' + c]); });
+      gt('vfk_u', prev ? prev.V.vfk_s : 0); gt('vfk_l', 0); gt('vfk_s', V.vfk_u - V.vfk_l);
       return { V: V, M: M, X: X };
     }
     var AZLBL = { streik: 'Abzug wegen Streik', az: 'Arbeitszeit (Tarif) Monat ist', s1: 'Sonstige Buchung 1', s2: 'Sonstige Buchung 2', wf: 'Wf/Vf', mw: 'MWert', zoa: 'ZoA (halbiert)', k1007: '1007' };
@@ -4014,11 +4017,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         h += '<div class="az-b' + (calc ? ' az-sum' : '') + '"><b>' + r[1] + '</b>';
         ['u', 'k', 'l', 's', 'a'].forEach(function (c) {
           var key = r[0] + '_' + c;
-          if (!AZE[key]) h += '<span class="az-t" data-wt="' + key + '"></span>'; else h += azInp(key, V[key], M[key]);
+          if (AZH[key]) h += '<span></span>'; else if (!AZE[key] && !(+S.m.split('-')[1] === 1)) h += '<span class="az-t" data-wt="' + key + '"></span>'; else h += azInp(key, V[key], M[key]);
         });
         h += '</div>';
       });
-      h += '<div class="az-b"><b>VFK</b><span class="az-t" data-wt="vfk_u"></span><span></span>' + azInp('vfk_l', V.vfk_l, M.vfk_l) + '<span class="az-t" data-wt="vfk_s"></span><span></span></div></div>';
+      var jn = +S.m.split('-')[1] === 1;
+      h += '<div class="az-b"><b>VFK</b>' + (jn ? azInp('vfk_u', V.vfk_u, M.vfk_u) : '<span class="az-t" data-wt="vfk_u"></span>') + '<span></span>' + azInp('vfk_l', V.vfk_l, M.vfk_l) + (jn ? azInp('vfk_s', V.vfk_s, M.vfk_s) : '<span class="az-t" data-wt="vfk_s"></span>') + '<span></span></div></div>';
       h += '<div class="k-card"><label class="lbl" for="az-kt">Korrektur</label><textarea class="in mo-kom" id="az-kt" rows="2"></textarea><label class="lbl" for="az-ko">Kommentar</label><textarea class="in mo-kom" id="az-ko" rows="3"></textarea></div>';
       h += ABS.html(S.m);
       return h;
