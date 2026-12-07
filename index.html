@@ -383,6 +383,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .vc { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); }
 .vh { display: flex; align-items: stretch; }
 .vsel { flex: 1; min-width: 0; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-radius: 12px; }
+.vsel b { display: block; font-size: 16px; font-weight: 700; }
+.vsel .tt { display: block; color: var(--muted); font-size: 14px; font-weight: 400; margin-top: 1px; overflow-wrap: anywhere; }
 .vsel .vsub, .vz .vsub { display: block; font-size: 12px; font-weight: 600; color: var(--ok-fg); }
 .vz { flex: none; min-height: 52px; padding: 4px 10px; margin: 0 6px 0 0; align-self: center; border: 2px solid var(--tile); border-radius: 10px; background: var(--card); color: var(--tile); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px; }
 .vz.vhit { background: var(--ok-bg); }
@@ -2529,7 +2531,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         }
         function vrow(p) {
           var op = ctx.open === p.id, sc = p._sc;
-          return '<div class="vc"><div class="vh"><button type="button" class="vsel' + (sc === 0 ? ' vhit' : '') + '" data-pre="' + esc(p.id) + '"><b>' + esc(dn(p.id, p.n)) + '</b>' + (sc === 0 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
+          return '<div class="vc"><div class="vh"><button type="button" class="vsel' + (sc === 0 ? ' vhit' : '') + '" data-pre="' + esc(p.id) + '"><b>' + esc(p.n) + '</b>' + ((ueb[p.id] || kms[p.id]) ? '<span class="tt">' + [ueb[p.id] ? 'über ' + esc(ueb[p.id]) : '', kms[p.id] ? esc(kms[p.id]) + ' km' : ''].filter(Boolean).join(' · ') + '</span>' : '') + (sc === 0 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
             '<button type="button" class="vz' + (sc === 1 ? ' vhit' : '') + '" data-prez="' + esc(p.id) + '" aria-label="Zurück verwenden: ' + esc(dn(p.id, revName(p))) + '">⇄ Zurück' + (sc === 1 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
             '<button type="button" class="vx" data-vx="' + esc(p.id) + '" aria-expanded="' + op + '" aria-label="Abschnitte von ' + esc(p.n) + ' ' + (op ? 'einklappen' : 'anzeigen') + '">' + CH + '</button></div>' +
             (op ? '<div class="vd"><ol class="vl">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(text(k)) + '</li>'; }).join('') + '</ol>' +
