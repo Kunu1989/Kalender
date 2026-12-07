@@ -3992,7 +3992,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         gt(r + '_u', prev ? prev.V[r + '_s'] : 0); gt(r + '_k', 0);
         gt(r + '_l', r === 'soll' || (jan && r === 'iso') ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
         V[r + '_s'] = V[r + '_u'] + V[r + '_k'] + V[r + '_l'];
-        gt(r + '_a', r === 'soll' ? (prev ? prev.V.soll_a : 0) + V.soll_k + V.soll_l : V[r + '_s']);
+        gt(r + '_a', r === 'soll' ? (prev ? prev.V.soll_a : V.soll_k + V.soll_l) : V[r + '_s']);
       });
       ['u', 'k', 'l', 's', 'a'].forEach(function (c) { gt('isoll_' + c, V['soll_' + c] + V['iso_' + c]); gt('saldo_' + c, V['isoll_' + c] - V['ist_' + c]); });
       gt('vfk_u', prev ? prev.V.vfk_s : 0); gt('vfk_l', 0); gt('vfk_s', V.vfk_u - V.vfk_l);
