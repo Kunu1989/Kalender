@@ -1437,6 +1437,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var am = /^(\d+):(\d{2})$/.exec(String(az || '').trim()), azm = am ? +am[1] * 60 + +am[2] : null;
     if (azm !== null && (sn.indexOf('kfp') >= 0 || sn.indexOf('mfp') >= 0) && azm < 468) r.k1007 = fmtDur(468 - azm);
     if (werktag && sn.indexOf('urlaub') >= 0) r.urlaub = '7:48';
+    if (sn.indexOf('urlaub') >= 0) { r.feiert = ''; r.wfvf = ''; r.mwert = ''; }
     if (sn.indexOf('krank ohne au') >= 0) r.efzohne = az;
     if (/\bse ?(20|27)\b/.test(sn)) r.efzfb = az;
     if (sn.indexOf('büro') >= 0 || sn.indexOf('buero') >= 0) r.ausgleich = az;
