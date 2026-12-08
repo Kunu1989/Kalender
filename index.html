@@ -750,6 +750,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 .ks-seg button { flex: 1; min-height: 38px; border-radius: 999px; border: 1.5px solid var(--fb); background: var(--fbg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .ks-seg button[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .ks-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 700px) and (min-device-height: 480px) { .ks.vor .ks-top, .ks.vor .ks-body { width: 50%; min-width: 440px; margin-left: auto; margin-right: auto; box-sizing: border-box; } .ks.vor .ks-top { border-radius: 0 0 14px 14px; } }
 .ks-h { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .ks-it { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .ks-it .tt { flex: 1; min-width: 0; font-size: 15px; line-height: 1.25; }
@@ -2488,6 +2489,28 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         return n;
       } catch (x) { return 0; }
     }
+    /* Ändert sich die km einer Kette, werden alle Tage mit dieser Kette (Vorlage verknüpft oder gleiche Abschnitte) mitgezogen; eine automatisch berechnete Summe km zieht mit. */
+    function syncKm(id, newKm) {
+      try {
+        var p = getP(id); if (!p) return 0;
+        var all = loadAll(), n = 0, pj = JSON.stringify(p.k || []);
+        function num(x) { var v = parseFloat(String(x || '').replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : 0; }
+        function tot(e) { return Math.round(e.trips.reduce(function (a, t) { return a + num(t.km); }, 0) * 10) / 10; }
+        Object.keys(all).forEach(function (day) {
+          var e = all[day]; if (!e || !e.trips) return;
+          var hits = e.trips.filter(function (t) { return t.vorlage === id || (p.k.length && !t.vorlage && JSON.stringify(t.kette || []) === pj); });
+          if (!hits.length) return;
+          var old = tot(e), ch = 0;
+          hits.forEach(function (t) { if ((t.km || '') !== newKm) { t.km = newKm; ch++; } });
+          if (!ch) return;
+          var f = e.fields = e.fields || {}, cur = String(f.sumkm || '').trim();
+          if (cur && Math.abs(num(cur) - old) < 0.05) { var nt = tot(e); f.sumkm = nt ? String(nt).replace('.', ',') : ''; }
+          n++;
+        });
+        if (n) { localStorage.setItem(STORE, JSON.stringify(all)); window.dispatchEvent(new Event('fk-days-changed')); }
+        return n;
+      } catch (x) { return 0; }
+    }
     function setPK(id, arr) {
       var op = getP(id), oldK = op ? op.k.slice() : null;
       syncDays(id, oldK, arr);
@@ -2544,6 +2567,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
     function top() {
       var h = '', c = chain();
+      ov.classList.toggle('vor', ctx.mode === 'vor');
       if (ctx.mode === 'add') {
         $('#ks-t').textContent = ctx.edit ? 'Kette bearbeiten' : (c.length ? 'Strecke anhängen' : 'Erste Strecke wählen');
         if (c.length) {
@@ -2591,16 +2615,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         } else {
           var L = ctx.side === 'end' ? c[c.length - 1] : c[0];
           var used = {}; c.forEach(function (k) { used[k] = 1; });
-          var seen = {}, g1 = [], g2 = [];
-          (KD.obs[L] || []).concat(linked(L)).forEach(function (k) { if (!used[k] && !seen[k] && !KD.dead[k]) { seen[k] = 1; g1.push(k); } });
+          var seen = {}, g2 = [];
           var ad = KD.adj[L] || {};
           Object.keys(ad).forEach(function (k) { if (!used[k] && !seen[k] && !KD.dead[k]) { seen[k] = 1; g2.push(k); } });
-          var f1 = g1.filter(function (k) { return match(k, q); }), f2 = g2.filter(function (k) { return match(k, q); });
-          h += '<p class="ks-h">Aus deinen Ketten nach ' + esc(kn(L)) + '</p>';
-          h += f1.length ? f1.map(function (k) { return item(k); }).join('') : '<p class="empty">' + (g1.length ? 'Keine Treffer.' : 'Hier gibt es noch keine bekannte Fortsetzung.') + '</p>';
-          if (f2.length) {
-            h += '<p class="ks-h">Anschluss im Netz</p>' + f2.map(function (k) { return item(k, 'an ' + ad[k]); }).join('');
-          }
+          var f2 = g2.filter(function (k) { return match(k, q); });
+          h += '<p class="ks-h">Anschluss im Netz</p>';
+          h += f2.length ? f2.map(function (k) { return item(k, 'an ' + ad[k]); }).join('') : '<p class="empty">' + (g2.length ? 'Keine Treffer.' : 'Hier ist kein Anschluss im Netz bekannt.') + '</p>';
           var rest = ALL.filter(function (k) { return !used[k] && !seen[k] && k !== L && match(k, q); });
           if (q || ctx.all) {
             h += '<p class="ks-h">Weitere Strecken (Übergang wird gemerkt)</p>' + (rest.length ? rest.map(function (k) { return item(k); }).join('') : '<p class="empty">Keine weiteren Treffer.</p>');
@@ -2760,7 +2780,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var p = getP(id); if (!p) return;
         if (f.n !== undefined && f.n.trim()) { var nm = f.n.trim(); if (id.charAt(0) === 'b') { names[id] = nm; save(LS3, names); } else { mine.forEach(function (x) { if (x.id === id) x.n = nm; }); save(LS1, mine); } }
         if (f.ue !== undefined) { if (f.ue.trim()) ueb[id] = f.ue.trim(); else delete ueb[id]; save(LS8, ueb); }
-        if (f.km !== undefined) { if (f.km.trim()) kms[id] = f.km.trim(); else delete kms[id]; save(LS5, kms); }
+        if (f.km !== undefined) { var okm = kms[id] || ''; if (f.km.trim()) kms[id] = f.km.trim(); else delete kms[id]; save(LS5, kms); if (okm !== (kms[id] || '')) syncKm(id, kms[id] || ''); }
       },
       del: function (id) {
         if (id.charAt(0) === 'b') { gone[id] = 1; save(LS7, gone); } else { mine = mine.filter(function (x) { return x.id !== id; }); save(LS1, mine); }
@@ -4542,9 +4562,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     $('#mo-info').addEventListener('click', function () { S.info = true; render(); window.scrollTo(0, 0); });
     bind();
-    ABS.goMonth = function (m) { S.m = m; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
+    ABS.goMonth = function (m) { S.m = m; S.keep = location.hash !== '#monat'; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
     ABS.onChange = function () { if (!$('#view-monat').hidden && S.tab === 'a') render(); };
-    return { show: function () { S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
+    return { show: function () { if (S.keep) S.keep = false; else { var nw = new Date(); S.m = mkey(new Date(nw.getFullYear(), nw.getMonth() - 1, 1)); } S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
   })();
 
 
@@ -5220,10 +5240,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       xpLoad().then(function () {
         var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a5', orientation: 'portrait' }), lab = {}, first = true, nDays = 0;
         if (single) { xpDay(doc, single, all[single], lab); nDays = 1; }
-        else months.forEach(function (mk) {
-          if (!first) doc.addPage(); first = false; xpMonth(doc, mk, all, lab);
-          if (X.cards) keys.filter(function (k) { return k.indexOf(mk + '-') === 0 && xpHasDay(all[k]); }).forEach(function (k) { doc.addPage(); xpDay(doc, k, all[k], lab); nDays++; });
-        });
+        else {
+          /* erst alle Monatsübersichten, danach die Tageskarten aller Monate */
+          months.forEach(function (mk) { if (!first) doc.addPage(); first = false; xpMonth(doc, mk, all, lab); });
+          if (X.cards) months.forEach(function (mk) {
+            keys.filter(function (k) { return k.indexOf(mk + '-') === 0 && xpHasDay(all[k]); }).forEach(function (k) { doc.addPage(); xpDay(doc, k, all[k], lab); nDays++; });
+          });
+        }
         /* Beschriftung der Fortsetzungsseiten: letzte bekannte Seite übernehmen */
         var last = ''; for (var i = 1; i <= doc.getNumberOfPages(); i++) { if (lab[i]) last = lab[i]; else lab[i] = last; }
         xpPages(doc, lab);
