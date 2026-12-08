@@ -5008,34 +5008,38 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
         origins.forEach(function (og) { (function (c0, r0) {
           function C(o, oc) { return ws[XLSX.utils.encode_cell({ r: r0 + o - 1, c: c0 + oc })]; }
-          var dc = C(1, 1); if (!dc || dc.t !== 'n' || dc.v < 35000) return;
+          /* zwei Vorlagen: 2026 (Datum in Spalte +1) und die ältere 2024er (Datum in Spalte +0, „Dienstbeginn“ in Zeile 2 bei +10) */
+          var old = /^Dienstbeginn/i.test(tx(C(2, 10)));
+          var dc = old ? C(1, 0) : C(1, 1); if (!dc || dc.t !== 'n' || dc.v < 35000) return;
           var day = dt(dc), f = {}, ck = {}, trips = [], bem = [];
           function set(k, v) { if (v) f[k] = v; }
           set('schichtnr', tx(C(2, 4))); set('sumkm', km(C(3, 4)));
-          var beg = hm(C(2, 18)), end = hm(C(3, 18)), p1a = hm(C(4, 5)), p1e = hm(C(4, 18)), p2a = hm(C(5, 5)), p2e = hm(C(5, 18));
+          var beg = hm(C(2, old ? 14 : 18)), end = hm(C(3, old ? 14 : 18)), p1a = hm(C(4, 5)), p1e = hm(C(4, old ? 14 : 18)), p2a = hm(C(5, 5)), p2e = hm(C(5, old ? 14 : 18));
           set('dbeg', beg); if (end || beg) set('dend', end || '00:00');
           set('p1a', p1a); if (p1a) set('p1e', p1e || '00:00'); else set('p1e', p1e);
           set('p2a', p2a); if (p2a) set('p2e', p2e || '00:00'); else set('p2e', p2e);
-          set('laenge', hm(C(2, 29))); set('az1', hm(C(3, 29))); set('az2', hm(C(4, 29)));
-          for (var r = 8; r <= 12; r++) {
-            var t = { lok: tx(C(r, 0)), zug: tx(C(r, 8)), vn: tx(C(r, 16)) || tx(C(r, 15)), ueber: tx(C(r, 23)) || tx(C(r, 22)), km: km(C(r, 30)) };
+          var ao = old ? 23 : 29; set('laenge', hm(C(2, ao))); set('az1', hm(C(3, ao))); set('az2', hm(C(4, ao)));
+          var r1 = old ? 7 : 8, r2 = old ? 12 : 12;
+          for (var r = r1; r <= r2; r++) {
+            var t = old ? { lok: tx(C(r, 0)), zug: tx(C(r, 7)), vn: tx(C(r, 13)), ueber: tx(C(r, 19)), km: km(C(r, 25)) }
+              : { lok: tx(C(r, 0)), zug: tx(C(r, 8)), vn: tx(C(r, 16)) || tx(C(r, 15)), ueber: tx(C(r, 23)) || tx(C(r, 22)), km: km(C(r, 30)) };
             if (!t.zug && !t.vn && !t.ueber && !t.km) { if (t.lok.length > 14) bem.push(t.lok); else if (t.lok) trips.push(t); continue; }
             trips.push(t);
           }
-          for (r = 13; r <= 18; r++) { var b = tx(C(r, 0)); if (b) bem.push(b); }
-          var em = [4, 11, 18, 25].map(function (oc) { return tx(C(19, oc)); }).filter(Boolean);
+          for (r = old ? 13 : 13; r <= (old ? 15 : 18); r++) { var b = tx(C(r, 0)); if (b) bem.push(b); }
+          var em = (old ? [4, 11, 16, 24] : [4, 11, 18, 25]).map(function (oc) { return tx(C(old ? 16 : 19, oc)); }).filter(Boolean);
           if (em.length) bem.push('Erste Mal: ' + em.join(', '));
           set('bemerk', bem.join('\n'));
-          set('md1', tx(C(21, 4))); set('md3', tx(C(21, 20)));
-          set('hotel', tx(C(24, 4))); set('zimmer', tx(C(24, 28)));
-          [[26, 27, 1], [29, 30, 2]].forEach(function (q) {
-            var am = dt(C(q[0], 7)), von = tx(C(q[1], 2)), auf = tx(C(q[1], 20));
+          set('md1', tx(C(old ? 17 : 21, 4))); set('md3', tx(C(old ? 17 : 21, old ? 24 : 20)));
+          set('hotel', tx(C(old ? 19 : 24, 4))); set('zimmer', tx(C(old ? 19 : 24, old ? 24 : 28)));
+          (old ? [[21, 22, 1], [24, 25, 2]] : [[26, 27, 1], [29, 30, 2]]).forEach(function (q) {
+            var am = dt(C(q[0], 7)), von = tx(C(q[1], 2)), auf = tx(C(q[1], old ? 16 : 20));
             if (am) f['st' + q[2] + '_am'] = am; set('st' + q[2] + '_von', von); set('st' + q[2] + '_auf', auf);
-            if (tx(C(q[0], 32)) === '1') ck['st' + q[2] + '_flexi'] = true;
+            if (tx(C(q[0], old ? 26 : 32)) === '1') ck['st' + q[2] + '_flexi'] = true;
           });
-          [['fae', 39, 3], ['ptz', 39, 8], ['pnz2', 40, 3], ['fpp1', 40, 8], ['pnz3', 41, 3], ['fpp2', 41, 8]].forEach(function (q) { var c = C(q[1], q[2]); if (c && c.v === 1) ck[q[0]] = true; });
+          (old ? [['fae', 27, 3], ['ptz', 27, 8], ['pnz2', 28, 3], ['fpp1', 28, 8], ['pnz3', 29, 3], ['fpp2', 29, 8]] : [['fae', 39, 3], ['ptz', 39, 8], ['pnz2', 40, 3], ['fpp1', 40, 8], ['pnz3', 41, 3], ['fpp2', 41, 8]]).forEach(function (q) { var c = C(q[1], q[2]); if (c && c.v === 1) ck[q[0]] = true; });
           /* Zwangsbremsungen gehören zu der Fahrt mit dieser Zugnummer, sonst zur ersten Fahrt */
-          [[33, 34], [36, 37]].forEach(function (q) {
+          (old ? [] : [[33, 34], [36, 37]]).forEach(function (q) {
             var zug = tx(C(q[0], 4)), ze = hm(C(q[0], 12)), ort = tx(C(q[0], 19)), erl = tx(C(q[1], 0));
             if (!zug && !ze && !ort && !erl) return;
             if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
