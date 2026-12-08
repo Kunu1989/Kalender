@@ -961,6 +961,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <header class="bar">
       <a class="back" id="st-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="st-back-t">Start</span></a>
       <h1 class="ftitle" id="h-strecke" tabindex="-1">Strecke</h1>
+      <button type="button" class="k-ib" id="st-zt" aria-pressed="false" aria-label="Datum vom Zettel anzeigen" title="Kundig bis (Zettel) statt Gültigkeit anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg></button>
       <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="st-body"></div>
@@ -2971,6 +2972,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems());
+      var zb = $('#st-zt'); if (zb) { zb.setAttribute('aria-pressed', String(!!sS.zt)); zb.hidden = !!(sS.z || sS.neu || sS.d && !isWide() || sS.kd && !isWide() || sS.tab === 'k'); }
       if (sS.z && Z) { document.body.classList.remove('split'); return renderZ(body); }
       var split = isWide();
       document.body.classList.toggle('split', split);
@@ -3061,7 +3063,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function listS(l) {
       if (!l.length) return '<p class="k-empty">' + (!sS.q && sS.f !== 'alle' ? 'Keine Strecke ' + { abgelaufen: 'abgelaufen', faellig: 'fällig', aktuell: 'aktuell' }[sS.f] + '.' : 'Keine Strecke gefunden.') + '</p>';
       return l.map(function (r) {
-        return '<button type="button" class="k-it ' + r.s.c + (sS.d === r.k ? ' sel' : '') + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (r.vb ? '<span class="s ' + r.s.c + '">' + (r.s.pill ? '<span class="k-pill">bis ' + fmt(I(r.vb)) + '</span>' : 'bis ' + fmt(I(r.vb))) + '</span>' : '<span class="s n">keine Angaben</span>') + '</div>' +
+        var zv = sS.zt ? (r.z ? D(r.z) : null) : r.vb, zs = sS.zt ? status(zv) : r.s;
+        return '<button type="button" class="k-it ' + zs.c + (sS.d === r.k ? ' sel' : '') + '" data-sd="' + esc(r.k) + '"><div class="a"><b>' + esc(kn(r.k)) + '</b>' + (zv ? '<span class="s ' + zs.c + '">' + (zs.pill ? '<span class="k-pill">bis ' + fmt(I(zv)) + '</span>' : 'bis ' + fmt(I(zv))) + '</span>' : '<span class="s n">' + (sS.zt ? 'kein Zettel-Datum' : 'keine Angaben') + '</span>') + '</div>' +
           (KD.s[r.k].n ? '<div class="tt">' + esc(KD.s[r.k].n) + '</div>' : '') + vbHtml(r.k) +
           (r.last ? '<div class="tt">zuletzt befahren ' + fmt(r.last) + '</div>' : '') + '</button>';
       }).join('');
@@ -3737,6 +3740,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (f === 'n') { var p = KET.api.get(sS.kd); if (!e.target.value.trim()) e.target.value = p.n; $('#h-strecke').textContent = p.n; var kl = $('#kt-list'); if (kl) kl.innerHTML = kList(); }
       else { var tmp = document.createElement('div'); tmp.innerHTML = kList(); var ns = tmp.querySelector('.k-it.sel'), cs = $('#kt-list .k-it.sel'); if (ns && cs) cs.innerHTML = ns.innerHTML; }
     });
+    $('#st-zt').addEventListener('click', function () { sS.zt = !sS.zt; renderS(); });
     $('#st-back').addEventListener('click', function (e) {
       if (sS.kd) { e.preventDefault(); sS.kd = ''; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
       if ((sS.d || sS.neu) && !isWide()) { e.preventDefault(); sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); window.scrollTo(0, 0); }
