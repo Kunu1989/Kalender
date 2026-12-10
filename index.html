@@ -1690,11 +1690,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function g(k) { var el = $('[data-k="' + k + '"]'); return el ? val(el) : ''; }
     function tl(l, v) { return '<div class="kt"><div class="cl">' + esc(l) + '</div><div class="kv">' + esc(v) + '</div></div>'; }
     var sh = '';
-    [['schichtnr', 'Schicht'], ['laenge', 'Schichtlänge'], ['dbeg', 'Beginn'], ['dend', 'Ende']].forEach(function (x) { var v = g(x[0]); if (v) sh += tl(x[1], v); });
+    [['schichtnr', 'Schicht'], ['az1', 'Arbeitszeit (Tarif)'], ['dbeg', 'Beginn'], ['dend', 'Ende']].forEach(function (x) { var v = g(x[0]); if (v) sh += tl(x[1], v); });
     sh = sh ? '<div class="ktl">' + sh + '</div>' : '';
     var pz = [];
     [['p1a', 'p1e', 'Pause'], ['p2a', 'p2e', 'Pause 2']].forEach(function (x) { var a = g(x[0]), e = g(x[1]); if (a || e) pz.push(x[2] + ' ' + (a || '–') + '–' + (e || '–')); });
-    if (g('az1')) pz.push('Arbeitszeit (Tarif) ' + g('az1'));
+    if (g('laenge')) pz.push('Schichtlänge ' + g('laenge'));
     if (g('az2')) pz.push('Arbeitszeit (ArbZG) ' + g('az2'));
     if (pz.length) sh += '<div class="kpz">' + esc(pz.join(' · ')) + '</div>';
     var tr = readTrips(), rows = '', kmSum = 0, kmAny = false;
