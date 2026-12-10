@@ -566,6 +566,9 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .az-r:first-child { border-top: 0; }
 .az-r > span { font-size: 13px; min-width: 0; overflow-wrap: break-word; }
 .az-r .mo-i { font-size: 14px; }
+.mo-lb { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; font: inherit; font-size: 13px; color: var(--ink); background: var(--card); border: 1px dashed var(--line); border-radius: 8px; padding: 0 8px; }
+.mo-lb::placeholder { color: var(--ink); opacity: 1; }
+.mo-lb:focus { border-style: solid; }
 .az-r.ex { background: var(--ex-bg); color: var(--ex-fg); border-radius: 8px; }
 .az-r.ex .mo-i { text-decoration: line-through; }
 .az-b { display: grid; grid-template-columns: 46px repeat(5, minmax(0, 1fr)); gap: 2px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 40px; }
@@ -4076,6 +4079,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       g('streik', 0); g('az', sm.az); g('s1', 0); g('s2', 0); g('wf', sm.wf); g('mw', sm.mw); g('zoa', sm.zoa); g('k1007', sm.k1007);
       V.total = 0; AZA.forEach(function (k) { if (!X[k]) V.total += V[k]; });
       ['soll', 'iso', 'ist'].forEach(function (r) {
+        if (r === 'iso') { ['u', 'k', 'l', 's', 'a'].forEach(function (c) { V['iso_' + c] = 0; }); return; }
         gt(r + '_u', prev ? prev.V[r + '_s'] : 0); gt(r + '_k', 0);
         gt(r + '_l', r === 'soll' || (jan && r === 'iso') ? 0 : r === 'iso' ? (X.streik ? 0 : V.streik) : V.total);
         V[r + '_s'] = V[r + '_u'] + V[r + '_k'] + V[r + '_l'];
@@ -4114,14 +4118,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var h = '<div class="k-card mo-tab">';
       AZA.forEach(function (k) {
         var ex = !!C.X[k];
-        h += '<div class="az-r' + (ex ? ' ex' : '') + '" data-arow="' + k + '"><button type="button" class="mo-t" data-ax="' + k + '" aria-pressed="' + (!ex) + '" aria-label="' + esc(AZLBL[k]) + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe') + '"></button>' + (AZD[k] ? '<button type="button" class="mo-n" data-mn="az:' + k + '">' + AZLBL[k] + '</button>' : '<span>' + AZLBL[k] + '</span>') + azInp(k, V[k], M[k]) + '</div>';
+        h += '<div class="az-r' + (ex ? ' ex' : '') + '" data-arow="' + k + '"><button type="button" class="mo-t" data-ax="' + k + '" aria-pressed="' + (!ex) + '" aria-label="' + esc(AZLBL[k]) + (ex ? ' zählt nicht in die Summe' : ' zählt in die Summe') + '"></button>' + (AZD[k] ? '<button type="button" class="mo-n" data-mn="az:' + k + '">' + AZLBL[k] + '</button>' : (k === 's1' || k === 's2' ? '<input class="mo-lb" type="text" data-lb="' + k + '" value="' + esc((rc.lb || {})[k] || '') + '" placeholder="' + AZLBL[k] + '" autocomplete="off" aria-label="Bezeichnung ' + AZLBL[k] + '">' : '<span>' + AZLBL[k] + '</span>')) + azInp(k, V[k], M[k]) + '</div>';
       });
       h += '<div class="mo-s"><span>Arbeitszeit (Tarif) Monat</span><b data-wt="total"></b></div></div>';
+      h += '<div class="k-card"><div class="in-g"><button type="button" class="in-t in-tb" data-dl="nacht" aria-expanded="false"><small>Nachtzeit Monat</small><b data-it="n0"></b></button><button type="button" class="in-t in-tb" data-dl="nacht" aria-expanded="false"><small>Nachtzeit Jahr</small><b data-it="n1"></b></button></div><div class="in-dl" data-dlbox="nacht" hidden></div></div>';
       h += '<div class="k-card mo-tab"><div class="az-b az-h"><span></span><span>Übertr VM</span><span>Korrektur</span><span>lfd. Mon</span><span>Stand</span><span>AbrZr</span></div>';
       var rows = [['soll', 'SOLL'], ['iso', 'ISO (+)'], ['isoll', 'ISOLL'], ['ist', 'IST (–)'], ['saldo', 'SALDO']];
       rows.forEach(function (r) {
         var calc = r[0] === 'isoll' || r[0] === 'saldo';
         h += '<div class="az-b' + (calc ? ' az-sum' : '') + '"><b>' + r[1] + '</b>';
+        if (r[0] === 'iso') { h += '<span></span><span></span><span></span><span></span><span></span></div>'; return; }
         ['u', 'k', 'l', 's', 'a'].forEach(function (c) {
           var key = r[0] + '_' + c;
           if (AZH[key]) h += '<span></span>'; else if (!AZE[key] && !(+S.m.split('-')[1] === 1)) h += '<span class="az-t" data-wt="' + key + '"></span>'; else h += azInp(key, V[key], M[key]);
@@ -4141,6 +4147,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (document.activeElement !== el || el === force) el.value = fS(V[k]);
       });
       $$('[data-wt]').forEach(function (el) { el.textContent = fS(V[el.dataset.wt]); });
+      if ($('[data-it]')) infoPaint();
       $$('[data-arow]').forEach(function (row) {
         var k = row.dataset.arow, ex = !!C.X[k], tg = $('.mo-t', row);
         row.classList.toggle('ex', ex);
@@ -4201,19 +4208,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       function dlbox(k, inner) { return '<div class="in-dl" data-dlbox="' + k + '" hidden></div>'; }
       function agIn(k, l) { return '<div class="in-t"><small>' + l + '</small><input class="mo-i" data-ig="' + k + '" type="text" inputmode="numeric" autocomplete="off" value="' + (I.ag[k] || 0) + '" aria-label="' + l + '"></div>'; }
       var h = '<div class="k-card"><div class="in-g">' + tile('Kilometer Monat', 'km0') + tile('Kilometer Jahr', 'km1') + tile('Kilometer Leben', 'km2', 1) + '</div></div>';
-      h += '<div class="k-card"><div class="in-g">' + tile('Nachtzeit Monat', 'n0') + tile('Nachtzeit Jahr', 'n1') + '</div>' + dlbox('nacht') + '</div>';
       h += '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
       h += kmMonthsHtml();
-      h += '<div class="k-card"><h3>Startwerte ' + yr + '</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
-      IVF.forEach(function (f) { h += '<div class="in-v"><span>' + f[1] + '</span><input class="mo-i" data-iv="' + f[0] + '" type="text" inputmode="' + (f[2] === 't' ? 'text' : 'decimal') + '" autocomplete="off" aria-label="' + f[1] + '"></div>'; });
+      h += '<div class="k-card"><h3>Startwert</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
       return h + '</div>';
     }
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
-      function vn(k) { return v[k] || 0; }
+      function vn(k) { return 0; }
       T.km0 = fN(r2(R.km[0]), 1); T.km1 = fN(r2(R.km[1] + vn('km')), 1); T.km2 = fN(r2(R.km[2] + I.base), 1);
       T.n0 = fT(R.nacht[0]) || '0:00'; T.n1 = fT(R.nacht[1] + vn('nacht')) || '0:00';
       T.kr0 = R.krank[0]; T.kr1 = R.krank[1] + vn('krank'); T.bu0 = R.buero[0]; T.bu1 = R.buero[1] + vn('buero');
@@ -4457,7 +4462,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function bind() {
       var body = $('#mo-body');
-      body.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.wk) { azCommit(e.target); return; } if (e.target.dataset && (e.target.dataset.iv || e.target.dataset.ig)) { infoCommit(e.target); return; } if (e.target.classList.contains('mo-i')) commit(e.target); });
+      body.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.lb) { var rl = rec(); rl.lb = rl.lb || {}; var lv = e.target.value.trim(); if (lv) rl.lb[e.target.dataset.lb] = lv; else delete rl.lb[e.target.dataset.lb]; save(KM, ms); return; } if (e.target.dataset && e.target.dataset.wk) { azCommit(e.target); return; } if (e.target.dataset && (e.target.dataset.iv || e.target.dataset.ig)) { infoCommit(e.target); return; } if (e.target.classList.contains('mo-i')) commit(e.target); });
       body.addEventListener('input', function (e) {
         if (e.target.id === 'mo-kom') { rec().c = e.target.value; save(KM, ms); }
         if (e.target.id === 'az-kt') { rec().kt = e.target.value; save(KM, ms); }
