@@ -605,6 +605,15 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .vl-r.wk { grid-template-columns: 84px minmax(0, 1fr); }
 .in-t .mo-i { text-align: center; margin-top: 4px; }
 .in-mw { overflow-x: auto; }
+.in-wrap { display: flex; flex-direction: column; }
+.in-l { display: contents; }
+.in-sw { order: 2; }
+@media (min-width: 1000px) and (min-device-height: 480px) {
+  body[data-v="monat"][data-mt="i"] .wrap { max-width: 1240px; }
+  .in-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .in-l { display: block; }
+  .in-sw { order: 0; }
+}
 .in-m { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .in-m th, .in-m td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .in-m thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -4189,7 +4198,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (km) { ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km; }
       });
       var Y = Object.keys(ys).sort();
-      function f(x) { x = r2(x); if (!x) return '–'; var t = x % 1 ? fN(x, 1) : String(x); return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+      function f(x) { x = r2(x); if (!x) return '–'; var t = x % 1 ? fN(x, 1) : String(x) + ',0'; return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
       var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
       var h = '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
       NM.forEach(function (n, m) {
@@ -4212,9 +4221,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
-      h += kmMonthsHtml();
-      h += '<div class="k-card"><h3>Startwert</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
-      return h + '</div>';
+      var kmH = kmMonthsHtml();
+      h += '<div class="k-card in-sw"><h3>Startwert</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
+      return '<div class="in-wrap"><div class="in-l">' + h + '</div></div><div class="in-r">' + kmH + '</div></div>';
     }
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
@@ -4347,6 +4356,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function sumHtml(id, label) { return '<div class="mo-s"><span>' + label + '</span><b id="' + id + '"></b></div>'; }
     function render() {
       var body = $('#mo-body'), p = S.m.split('-'), rc = rec(), C = compute();
+      document.body.dataset.mt = S.d ? '' : S.tab;
       $('#mo-info').hidden = !(S.tab === 'a' && !S.info && !S.d);
       if (S.info) {
         $('#mo-back-t').textContent = 'Monat'; $('#h-monat').textContent = 'Infos zur Arbeitszeit';
