@@ -1124,6 +1124,25 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info #qa-full[hidden]{display:none}
 #view-info #qa-full img{max-width:100%;max-height:100%;object-fit:contain}
 #view-info .qaclose{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer}
+
+#view-info .rswrap{display:flex;gap:26px;align-items:flex-start}
+#view-info .rscol{flex:1;min-width:0}
+#view-info .rsrow{display:grid;grid-template-columns:34px 30px repeat(7,minmax(0,1fr)) 46px;gap:3px;align-items:center;margin-bottom:3px}
+#view-info .rshead{font-size:11px;color:var(--muted);font-weight:700;text-align:center}
+#view-info .rsm{font-size:12.5px}
+#view-info .rskw{font-size:12px;color:var(--muted);text-align:center}
+#view-info .rsw{text-align:center;font-size:13px;color:var(--accent)}
+#view-info .rsc{height:28px;border-radius:6px;display:grid;place-items:center;background:var(--surface);font-size:12px;font-weight:700;color:var(--ink)}
+#view-info .rsc.w{background:var(--u-we)}
+#view-info .rsc.r{background:var(--u-ru);color:#10182b}
+#view-info .rsc.o{opacity:.35}
+#view-info .rsc.tod{box-shadow:inset 0 0 0 2px var(--fg)}
+#view-info .rsrole{max-width:460px}
+#view-info .rrow{display:grid;grid-template-columns:66px repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:3px}
+#view-info .rwn{font-size:12.5px;color:var(--accent);white-space:nowrap}
+#view-info .rrow .rsc{height:30px;font-size:12px}
+#view-info .rsnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+@media (max-width:699px){#view-info .rswrap{flex-direction:column;gap:0;align-items:stretch}}
 </style>
 
 <button type="button" class="sy-banner" id="sy-banner" hidden>Neue Daten von einem anderen Gerät · Tippen zum Aktualisieren</button>
@@ -6409,7 +6428,7 @@ function uChips(){
   var seg=el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
     return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;uRender();}});
   }));
-  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg));
+  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg));
 }
 var uHolCache={};
 function uHolNames(y){
@@ -6434,7 +6453,7 @@ function uCell(s,dt,S,extra){
 function uFill(){
   if(!$umain)return;
   $umain.textContent='';
-  if(U.sub==='year')uFillYear();else uFillMonth();
+  if(U.sub==='year')uFillYear();else if(U.sub==='ruhe')uFillRuhe();else uFillMonth();
 }
 function uFillYear(){
   var y=U.year,st=uStats(y),S=st.S,d=st.d,bl=uBlocks(d);
@@ -6512,10 +6531,59 @@ function uStep(n){
   if(m>11){if(y>=UYEARS[UYEARS.length-1])return;y++;m=0;}
   U.year=y;U.month=m;uRender();
 }
+var URWD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+function uIsoWeek(dt){var d=uAdd(new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12),3-uWd(dt)),j=new Date(d.getFullYear(),0,4,12);return 1+Math.round(((d-j)/86400000-3+uWd(j))/7);}
+function uWoche(mon){var n=Math.round((mon-UREF)/604800000);return ((((n+2)%12)+12)%12)+1;}
+function uChipsRuhe(){
+  var tabs=[['spiegel','Ruhetagsspiegel'],['rolle','Rollenplan']];
+  var chips=el('div',{class:'uchips',role:'tablist','aria-label':'Ansicht'},tabs.map(function(t){
+    return el('button',{type:'button',role:'tab',class:'uchip'+(U.rtab===t[0]?' on':''),'aria-selected':U.rtab===t[0]?'true':'false',onclick:function(){U.rtab=t[0];uRender();}},el('i',{class:'u-ru'}),t[1]);
+  }));
+  var tools=null;
+  if(U.rtab!=='rolle'){
+    var seg=el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
+      return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;uRender();}});
+    }));
+    tools=el('div',{class:'utools'},el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg);
+  }
+  return el('div',{class:'uchiprow'},chips,tools);
+}
+function uFillRuhe(){
+  if(U.rtab==='rolle'){uFillRolle();return;}
+  var y=U.year,S=uSets(uDoc(y)),today=uIsoD(new Date());
+  var j=new Date(y,0,4,12),mon1=uAdd(j,-uWd(j)),nW=uIsoWeek(new Date(y,11,28,12)),half=Math.ceil(nW/2);
+  function head(){return el('div',{class:'rsrow rshead'},el('span'),el('span',{text:'KW'}),URWD.map(function(w){return el('span',{text:w});}),el('span',{text:'Woche'}));}
+  function row(kw){
+    var mon=uAdd(mon1,(kw-1)*7),lab='';
+    for(var i=0;i<7;i++){var d=uAdd(mon,i);if(d.getFullYear()===y&&d.getDate()===1)lab=UMN[d.getMonth()];}
+    if(kw===1)lab=UMN[0];
+    var r=el('div',{class:'rsrow'},el('b',{class:'rsm',text:lab}),el('span',{class:'rskw',text:String(kw)}));
+    for(var k=0;k<7;k++){
+      var dt=uAdd(mon,k),s=uIsoD(dt),ru=uRuhe(s,dt,S);
+      r.append(el('div',{class:'rsc'+(ru?' r':k>=5?' w':'')+(dt.getFullYear()!==y?' o':'')+(s===today?' tod':''),'aria-label':URWD[k]+' '+dt.getDate()+'. '+UML[dt.getMonth()]+(ru?', Ruhe':''),text:String(dt.getDate())}));
+    }
+    r.append(el('b',{class:'rsw',text:String(uWoche(mon))}));
+    return r;
+  }
+  var cols=[el('div',{class:'rscol'},head()),el('div',{class:'rscol'},head())];
+  for(var kw=1;kw<=nW;kw++)cols[kw<=half?0:1].append(row(kw));
+  $umain.append(el('div',{class:'rswrap'},cols));
+}
+function uFillRolle(){
+  var card=el('div',{class:'ucard rsrole'},el('div',{class:'ulab',text:'Rollenplan (12 Wochen)'}));
+  card.append(el('div',{class:'rrow rshead'},el('span'),URWD.map(function(w){return el('span',{text:w});})));
+  UPL.forEach(function(p,wi){
+    var r=el('div',{class:'rrow'},el('b',{class:'rwn',text:'Woche '+(wi+1)}));
+    for(var i=0;i<7;i++){var x=p.charAt(i)==='x';r.append(el('div',{class:'rsc'+(x?' r':i>=5?' w':''),text:x?URWD[i]:'','aria-label':'Woche '+(wi+1)+', '+URWD[i]+(x?', Ruhe':'')}));}
+    card.append(r);
+  });
+  card.append(el('p',{class:'rsnote',text:'Die Woche läuft je Kalenderwoche weiter. Ausnahmen lassen sich in der Jahresübersicht mit dem Chip „Ruhe“ von Hand ändern.'}));
+  $umain.append(card);
+}
 function uRender(){
   uHead();
   $ub.textContent='';
-  if(U.sub==='year')$ub.append(uChips());
+  if(U.sub==='year')$ub.append(uChips());else if(U.sub==='ruhe')$ub.append(uChipsRuhe());
   $umain=el('div',{class:U.sub==='month'?'umain':''});
   $ub.append($umain);
   uFill();
@@ -6524,7 +6592,7 @@ function uOpen(){U.sub='year';if(UYEARS.indexOf(U.year)<0)U.year=UYEARS[0];uRend
 function uInit(){
   var now=new Date().getFullYear();U.year=UYEARS.indexOf(now)>=0?now:UYEARS[0];
   $umainInit();
-  document.getElementById('u-back').addEventListener('click',function(){if(U.sub==='month'){U.sub='year';uRender();}else location.hash='#info';});
+  document.getElementById('u-back').addEventListener('click',function(){if(U.sub==='month'||U.sub==='ruhe'){U.sub='year';uRender();}else location.hash='#info';});
   uRender();
   var cl=FKC;if(!cl||!cl.use)return;
   cl.use('db').then(function(db){
