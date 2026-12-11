@@ -1019,7 +1019,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zrule .q{font-size:12.5px;color:var(--muted)}
 #view-info .zstat{font-size:12.5px;color:var(--muted);margin:2px 4px 0;min-height:18px}
 #view-info #iv-urlaub{max-width:1180px;padding-bottom:40px}
-@media (max-width:600px){#view-info .useg button{padding:9px 10px;font-size:14px}#view-info .ucal .utags{left:4px;right:4px;bottom:4px;gap:2px}#view-info .ucal .utag{font-size:9.5px;padding:1px 4px}#view-info .ucal{gap:4px}#view-info .ucal .uck{display:none}}
+@media (max-width:600px){#view-info .useg button{padding:9px 10px;font-size:14px}#view-info .ucal .utags{left:4px;right:4px;bottom:9px;gap:2px}#view-info .ucal .utag{font-size:9.5px;padding:1px 4px}#view-info .ucal{gap:4px}#view-info .ucal .uck{display:none}}
 #view-info .utools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #view-info .uchiprow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:6px 0 10px}
 #view-info .uchiprow .uchips{margin:0}
@@ -1080,7 +1080,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 @media (min-width:900px){#view-info .ucal .uc{height:92px;padding:7px 9px;border-radius:14px;font-size:19px}}
 #view-info .ucal .uc.out{opacity:.3;background:var(--surface2)}
 #view-info .ucal .ufr{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--u-fr)}
-#view-info .ucal .utags{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;overflow:hidden}
+#view-info .ucal .utags{position:absolute;left:6px;right:6px;bottom:11px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;overflow:hidden}
 #view-info .ucal .utag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff;background:var(--u-ki);line-height:1.15;max-width:100%}
 #view-info .ucal .utag:not(.f):not(.r){color:#17202b}
 #view-info .ucal .utag.f{background:var(--u-fe);color:#10182b;font-size:10.5px;padding:2px 5px}
@@ -6484,8 +6484,8 @@ function uFillMonth(){
     if(S.urlaub.has(s)){var k=icon('check');k.setAttribute('class','uck');c.append(k);}
     var tg=[],fe=S.feiertag.has(s),ru=uRuhe(s,dt,S);
     if(fe)tg.push(el('b',{class:'utag f',text:uHolNames(y)[s]||'Feiertag'}));
-    else if(S.kita.has(s))tg.push(el('b',{class:'utag',text:'Kita zu'}));
     if(ru&&(fe||!S.urlaub.has(s)))tg.push(el('b',{class:'utag r',text:'Ruhe'}));
+    if(!fe&&S.kita.has(s))tg.push(el('b',{class:'utag',text:'Kita zu'}));
     if(tg.length)c.append(el('div',{class:'utags'},tg));
     cal.append(c);
   }
