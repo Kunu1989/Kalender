@@ -1143,6 +1143,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .rrow .rsc{height:30px;font-size:12px}
 #view-info .rsnote{font-size:13px;color:var(--muted);margin:10px 0 0}
 @media (max-width:699px){#view-info .rswrap{flex-direction:column;gap:0;align-items:stretch}}
+#view-info .uanin{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:0 8px 0 14px;min-height:44px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+#view-info .uanin input{width:52px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);font-weight:800;font-size:15px;text-align:center}
 </style>
 
 <button type="button" class="sy-banner" id="sy-banner" hidden>Neue Daten von einem anderen Gerät · Tippen zum Aktualisieren</button>
@@ -6428,7 +6430,7 @@ function uChips(){
   var seg=el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
     return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;uRender();}});
   }));
-  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg));
+  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('label',{class:'uanin'},el('span',{text:'Urlaubstage'}),el('input',{type:'text',inputmode:'numeric',value:String(uDoc(U.year).anspruch),disabled:!U.canWrite,'aria-label':'Urlaubstage '+U.year,oninput:function(e){var v=parseInt(e.target.value,10),dd=uDoc(U.year);if(!isNaN(v)&&v>=0&&v<=99){dd.anspruch=v;uMark(U.year);}},onchange:function(){uFill();}})),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg));
 }
 var uHolCache={};
 function uHolNames(y){
@@ -6473,8 +6475,7 @@ function uFillYear(){
       g.append(c);
     }
     g.append(el('div',{class:'utg',text:st.t[m]?String(st.t[m]):'–'}));
-    if(m===0)g.append(el('input',{type:'text',inputmode:'numeric',class:'uui',value:String(st.u[0]),disabled:!U.canWrite,'aria-label':'Übrige Tage nach Januar, Anfangsstand bearbeiten',onchange:function(e){var v=parseInt(e.target.value,10);if(!isNaN(v)){d.anspruch=v+st.t[0];uMark(y);}uFill();}}));
-    else g.append(el('div',{class:'uub'+(st.u[m]<0?' neg':''),text:String(st.u[m])}));
+    g.append(el('div',{class:'uub'+(st.u[m]<0?' neg':''),text:String(st.u[m])}));
     g.append(el('div',{class:'ugr'},uGrundM(d,m,y,'ugi')));
   }
   $umain.append(el('div',{class:'uscroll'},g));
