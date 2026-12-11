@@ -1145,6 +1145,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 @media (max-width:699px){#view-info .rswrap{flex-direction:column;gap:0;align-items:stretch}}
 #view-info .uanin{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:0 8px 0 14px;min-height:44px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
 #view-info .uanin input{width:52px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);font-weight:800;font-size:15px;text-align:center}
+#view-info .uchiprow{column-gap:10px}
+#view-info .utools{gap:6px}
 </style>
 
 <button type="button" class="sy-banner" id="sy-banner" hidden>Neue Daten von einem anderen Gerät · Tippen zum Aktualisieren</button>
@@ -6330,7 +6332,7 @@ var UML=['Januar','Februar','März','April','Mai','Juni','Juli','August','Septem
 var UWD=['Mo','Di','Mi','Do','Fr','Sa','So'];
 var UPL=['x....xx','....x..','..xx...','.x...xx','.......','.xx....','x....xx','.......','.......','x....xx','....x..','.......'];
 var UREF=new Date(2026,0,5,12);
-var UYEARS=[2027,2028,2029,2030],UGRP={2027:'A',2028:'B',2029:'C',2030:'A'};
+var UYEARS=[2027,2028,2029],UGRP={2027:'A',2028:'B',2029:'C',2030:'A'};
 var UTOOLS=[['urlaub','Urlaub','u-u'],['ruhe','Ruhe','u-ru'],['feiertag','Feiertag','u-fe'],['kita','Kita zu','u-ki'],['ferien','Ferien','u-fr']];
 var U={year:2027,sub:'year',month:0,tool:null,docs:{},canWrite:false,db:null,dirty:{},t:null,p:Promise.resolve(),drag:null};
 function p2(n){return n<10?'0'+n:''+n;}
