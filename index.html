@@ -890,9 +890,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 }
 
 /* ===== Info (Urlaub, Schleppen, Ne 5, Fragen) ===== */
-#view-info{--surface:var(--card);--surface2:var(--calc);--fg:var(--ink);--accent:var(--tile);--accent-soft:var(--rail-act);--accent-fg:var(--tile-fg);--danger:var(--err);--danger-soft:var(--err-bg);--shadow:0 0 0 1.5px var(--line);--sign-bg:#252850;--sign-fg:#ffffff;--sign-bd:#252850;--u-ru:#8d9aae;--u-fe:#ef8a75;--u-ki:#f0b429;--u-fr:#8e6bd1;--u-we:#cfd8e6;--u-ink:#17202b;font:15px/1.4 var(--font);color:var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #view-info{--accent:var(--focus);--accent-fg:#0b1624;--sign-bd:#7482c8;--u-ru:#6b7a8f;--u-fe:#b9584a;--u-ki:#d9a227;--u-fr:#a58be0;--u-we:#34445a;--u-ink:#f2f5f9}}
-:root[data-theme="dark"] #view-info{--accent:var(--focus);--accent-fg:#0b1624;--sign-bd:#7482c8;--u-ru:#6b7a8f;--u-fe:#b9584a;--u-ki:#d9a227;--u-fr:#a58be0;--u-we:#34445a;--u-ink:#f2f5f9}
+#view-info{--surface:var(--card);--surface2:var(--calc);--fg:var(--ink);--accent:var(--tile);--accent-soft:var(--rail-act);--accent-fg:var(--tile-fg);--danger:var(--err);--danger-soft:var(--err-bg);--shadow:0 0 0 1.5px var(--line);--sign-bg:#252850;--sign-fg:#ffffff;--sign-bd:#252850;--u-ru:#888c97;--u-fe:#ef8a75;--u-ki:#f0b429;--u-fr:#8e6bd1;--u-we:#cfd8e6;--u-ink:#17202b;font:15px/1.4 var(--font);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #view-info{--accent:var(--focus);--accent-fg:#0b1624;--sign-bd:#7482c8;--u-ru:#888c97;--u-fe:#b9584a;--u-ki:#d9a227;--u-fr:#a58be0;--u-we:#34445a;--u-ink:#f2f5f9}}
+:root[data-theme="dark"] #view-info{--accent:var(--focus);--accent-fg:#0b1624;--sign-bd:#7482c8;--u-ru:#888c97;--u-fe:#b9584a;--u-ki:#d9a227;--u-fr:#a58be0;--u-we:#34445a;--u-ink:#f2f5f9}
 :where(#view-info) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(#view-info) *,:where(#view-info) *::before,:where(#view-info) *::after{box-sizing:border-box}
 :where(#view-info) :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -904,7 +904,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .icon svg path.f{fill:currentColor;stroke:none}
 #view-info .icon svg.signic{stroke-width:2.2}
 #view-info .imsg{margin:0 0 12px}
-@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}#view-info .zbar{left:calc(50% + 62px)}}
+@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}body[data-iv="urlaub"]{padding-left:24px}body[data-iv="urlaub"] .rail{display:none}#view-info .zbar{left:calc(50% + 62px)}}
 #view-info .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #view-info button,#view-info input{font:inherit;color:inherit}
 #view-info .ibtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
@@ -1032,21 +1032,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .uchip.on{outline:2px solid var(--accent);background:var(--accent-soft)}
 #view-info .uchip:disabled{cursor:default}
 #view-info .uchip i{width:14px;height:14px;border-radius:4px;display:inline-block}
-#view-info .u-u{background:var(--accent)}
+#view-info .u-u{background:#7997d7}
 #view-info .u-ru{background:var(--u-ru)}
 #view-info .u-fe{background:var(--u-fe)}
 #view-info .u-ki{background:var(--u-ki)}
 #view-info .u-fr{background:var(--u-fr)}
 #view-info .uscroll{overflow-x:auto;padding-bottom:4px}
-#view-info .ugrid{display:grid;grid-template-columns:50px repeat(31,minmax(22px,1fr)) 52px 58px 150px;gap:3px 2px;align-items:center;min-width:980px}
+#view-info .ugrid{display:grid;grid-template-columns:50px repeat(31,minmax(22px,1fr)) 39px 44px 150px;gap:3px 2px;align-items:center;min-width:953px}
 #view-info .ugh{font-size:11px;color:var(--muted);text-align:center;font-weight:700}
 #view-info .umb{border:0;background:transparent;font-weight:800;font-size:15px;text-align:left;color:var(--fg);min-height:40px;cursor:pointer;padding:0;border-radius:8px}
 #view-info .uc{position:relative;height:40px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface);color:var(--fg);overflow:hidden;user-select:none;-webkit-user-select:none}
 #view-info .uc.we{background:var(--u-we);font-weight:800}
-#view-info .uc.ru{background:var(--u-ru);color:var(--u-ink)}
+#view-info .uc.ru{background:var(--u-ru);color:#10182b}
 #view-info .uc.fe{background:var(--u-fe);color:var(--u-ink)}
 #view-info .uc.fer{background:linear-gradient(135deg,var(--u-fe) 50%,var(--u-ru) 50%);color:var(--u-ink)}
-#view-info .uc.u{background:var(--accent);color:var(--accent-fg)}
+#view-info .uc.u{background:#7997d7;color:#10182b}
 #view-info .uc.uno{background:transparent}
 #view-info .ugrid .uc{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;line-height:1.1;padding-bottom:3px}
 #view-info .uw{font-size:9px;font-weight:600;opacity:.8;line-height:1}
@@ -1085,7 +1085,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .ucal .utag:not(.f):not(.r){color:#17202b}
 #view-info .ucal .utag.f{background:#d4553f;font-size:10.5px;padding:2px 5px}
 #view-info .ucal .utag.r{background:#6f7b8c}
-#view-info .ucal .uck{position:absolute;right:8px;top:8px;width:20px;height:20px;stroke:var(--accent-fg);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#view-info .ucal .uck{position:absolute;right:8px;top:8px;width:20px;height:20px;stroke:#10182b;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #view-info .udon{display:grid;place-items:center}
 #view-info .uanspr{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:14px;color:var(--muted)}
 #view-info .uanspr input,#view-info .ublk input{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);padding:0 10px;font-size:15px}
