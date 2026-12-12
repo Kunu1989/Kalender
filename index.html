@@ -5929,6 +5929,13 @@ function normStation(id,d){
   });
   return s;
 }
+function gKey(l){var m=/\d+/.exec(l||'');return m?parseInt(m[0],10):1e9;}
+function sortGleise(arr){
+  return arr.map(function(g,i){return {g:g,i:i};}).sort(function(a,b){
+    var d=gKey(a.g.label)-gKey(b.g.label);if(d)return d;
+    d=String(a.g.label||'').localeCompare(String(b.g.label||''),'de',{numeric:true});return d||a.i-b.i;
+  }).map(function(x){return x.g;});
+}
 function entries(s){var n=0;s.richtungen.forEach(function(r){n+=r.gleise.length;});return n;}
 function subText(s){var n=entries(s);return n===0?'Noch keine Einträge':n+(n===1?' Eintrag':' Einträge');}
 function noteNode(note){
@@ -5961,7 +5968,7 @@ function save(){
   });
   return saveP;
 }
-function startEdit(s){S.draft=clone(s);S.editId=s.id;S.isNew=false;S.confirmDel=false;dirty=false;render();}
+function startEdit(s){S.draft=clone(s);S.draft.richtungen.forEach(function(r){r.gleise=sortGleise(r.gleise);});S.editId=s.id;S.isNew=false;S.confirmDel=false;dirty=false;render();}
 function newStation(){
   if(S.editId)return;
   var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -5997,7 +6004,7 @@ function viewBody(s){
     var tbd=el('tbody');
     if(r.name)tbd.append(el('tr',{class:'rh'},el('td',{colspan:'3',text:r.name})));
     if(!r.gleise.length)tbd.append(el('tr',null,el('td',{colspan:'3',class:'none',text:'Noch keine Gleise.'})));
-    r.gleise.forEach(function(g){
+    sortGleise(r.gleise).forEach(function(g){
       var ms=g.marks.length?g.marks:[{m:'',note:''}];
       ms.forEach(function(m,i){
         var tr=el('tr',{class:i===0?'gstart':null});
