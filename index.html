@@ -1139,6 +1139,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .rsc.tod{box-shadow:inset 0 0 0 2px var(--fg)}
 #view-info .uliste{max-width:820px}
 #view-info .ulh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#view-info .ulics{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:13px}
+#view-info .ulics .ibtn{display:inline-flex;align-items:center;gap:6px}
 #view-info .ulrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);margin-bottom:8px}
 #view-info .ult{flex:1;font-weight:700;font-size:15px;line-height:1.35;user-select:text;-webkit-user-select:text}
 #view-info .ulrow .ibtn,#view-info .ulh .ibtn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -6604,6 +6606,21 @@ function uCopy(txt,btn){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
 }
 function uCopyBtn(label,txt,cls){return el('button',{type:'button',class:'ibtn small '+(cls||''),'data-l':label,onclick:function(e){uCopy(txt,e.currentTarget);}},icon('copy'),el('span',{text:label}));}
+function uIcs(y){
+  var d=uDoc(y),S=uSets(d),bl=uBlocks(d),now=new Date(),z=function(n){return p2(n);};
+  var stamp=now.getUTCFullYear()+z(now.getUTCMonth()+1)+z(now.getUTCDate())+'T'+z(now.getUTCHours())+z(now.getUTCMinutes())+z(now.getUTCSeconds())+'Z';
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fahrtenkalender//Urlaub//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Urlaub '+y];
+  bl.forEach(function(b){
+    var n=uBlockDays(b,S),e=uAdd(uDate(b.end),1);
+    L.push('BEGIN:VEVENT','UID:urlaub-'+b.start+'@fahrtenkalender','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+b.start.replace(/-/g,''),'DTEND;VALUE=DATE:'+uIsoD(e).replace(/-/g,''),'SUMMARY:Urlaub','DESCRIPTION:'+n+(n===1?' Urlaubstag':' Urlaubstage'),'TRANSP:TRANSPARENT','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
+}
+function uDownloadIcs(y){
+  var blob=new Blob([uIcs(y)],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='Urlaub_'+y+'.ics';document.body.append(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+}
 function uFillListe(){
   var y=U.year,d=uDoc(y),S=uSets(d),bl=uBlocks(d);
   var card=el('div',{class:'ucard uliste'});
@@ -6611,6 +6628,7 @@ function uFillListe(){
   var all=bl.map(function(b){return uBlockText(b,S);}).join('\n');
   card.append(el('div',{class:'ulh'},el('div',{class:'ulab',text:'Urlaub '+y+' · '+tot+(tot===1?' Tag':' Tage')+' in '+bl.length+(bl.length===1?' Block':' Blöcken')}),bl.length?uCopyBtn('Alle kopieren',all):null));
   if(!bl.length)card.append(el('p',{class:'rsnote',text:'Für '+y+' sind noch keine Urlaubstage eingetragen.'}));
+  if(bl.length){card.append(el('div',{class:'ulics'},el('button',{type:'button',class:'ibtn small',onclick:function(){uDownloadIcs(y);}},icon('plus'),'Als Kalenderdatei (.ics) speichern'),el('small',{text:'Jeder Block wird ein ganztägiger Termin „Urlaub“. Erneutes Importieren überschreibt dieselben Termine.'})));}
   bl.forEach(function(b){var t=uBlockText(b,S);card.append(el('div',{class:'ulrow'},el('span',{class:'ult',text:t}),uCopyBtn('Kopieren',t)));});
   $umain.append(card);
 }
