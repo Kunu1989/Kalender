@@ -6232,8 +6232,7 @@ function zRenderRechner(){
       zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:'Siehe'}),el('div',{class:'zvt',text:Z_VERW[ice.id]})));
-    $zbar.textContent='';
-    $zbar.append(el('div',null,el('div',{class:'zbs',text:ice.name}),el('div',{class:'zbn sm',text:Z_VERW[ice.id]})));
+    $zbar.textContent='';$zbar.hidden=true;
     return;
   }
   if(Z.dl>(ice.dl||0))Z.dl=ice.dl||0;
@@ -6253,7 +6252,7 @@ function zRenderRechner(){
     return el('div',{class:'zs'+(s.mute?' mute':'')},el('span',{class:'zno',text:s.n}),el('div',null,el('div',{class:'zt',text:s.t}),el('div',{class:'zv',text:s.v})));
   })));
   var big=r.nicht?el('div',{class:'zbn sm',text:'Nicht erlaubt'}):el('div',{class:'zbn',text:r.res==null?'–':r.res});
-  $zbar.textContent='';
+  $zbar.textContent='';$zbar.hidden=$zr.hidden;
   $zbar.append(el('div',null,el('div',{class:'zbs',text:'Bremshundertstel'}),big),
     el('div',{class:'zbr'},el('b',{text:lok.name+' + '+ice.name}),el('br'),ice.dl?('Druckluft '+Z.dl+' aus'):''));
 }
