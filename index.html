@@ -971,6 +971,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zcol{display:flex;flex-direction:column}
 #view-info .zcol .zstp{flex:none}
 #view-info #iv-schl{padding-bottom:120px}
+#view-info .zverw{margin-top:14px;padding:22px 16px;border-radius:14px;background:var(--surface);text-align:center}
+#view-info .zvt{font-size:26px;font-weight:800;margin-top:6px;word-break:break-all}
 #view-info .izrow{display:flex;gap:8px;margin-bottom:8px}
 #view-info .zfld{flex:1;min-width:0;position:relative;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);display:block}
 #view-info .zfld small{position:absolute;top:7px;left:12px;font-size:11px;color:var(--muted);pointer-events:none}
@@ -6221,8 +6223,19 @@ function zStep(label,of,val,on){
       el('b',{text:dis?'–':val}),
       el('button',{class:'zpm',type:'button','aria-label':label+' mehr',disabled:dis||val>=of,onclick:function(){on(val+1);}},icon('plus'))));
 }
+var Z_VERW={i403:'493.0403Z02V01',i403d:'493.0403Z02V01'};
 function zRenderRechner(){
   var ice=zById(Z.ice,Z.iceId),lok=zById(Z.lok,Z.lokId);
+  if(Z_VERW[ice.id]){
+    $zr.textContent='';
+    $zr.append(el('div',{class:'izrow'},
+      zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
+      zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+    $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:'Siehe'}),el('div',{class:'zvt',text:Z_VERW[ice.id]})));
+    $zbar.textContent='';
+    $zbar.append(el('div',null,el('div',{class:'zbs',text:ice.name}),el('div',{class:'zbn sm',text:Z_VERW[ice.id]})));
+    return;
+  }
   if(Z.dl>(ice.dl||0))Z.dl=ice.dl||0;
   var r=zCalc(ice,lok,{dl:Z.dl,mg:Z.mg});
   $zr.textContent='';
@@ -6300,11 +6313,11 @@ function zRenderCalc(){
   var box=document.getElementById('z-calc');if(!box)return;
   var lok=zById(Z.lok,Z.lokId);
   var defs=[['1  Lok in G −25 %','s1'],['2  Nur 412: Hälfte','s2'],['3  Länge über 400 m','s3'],['4  Brh','s4'],['5  Brh nach Abzug','s5']];
-  var res=Z.ice.map(function(i){return zCalc(i,lok,{dl:0,mg:0});});
+  var res=Z.ice.map(function(i){return Z_VERW[i.id]?{nicht:true,v:{},verw:true}:zCalc(i,lok,{dl:0,mg:0});});
   var tb=el('tbody');
   defs.forEach(function(d){
     var tr=el('tr',{class:d[1]==='s5'?'zres':''},el('td',{class:'fc',text:d[0]}));
-    res.forEach(function(r,i){tr.append(el('td',{class:Z.ice[i].id===Z.iceId?'sel':'',text:r.nicht?(d[1]==='s5'?'n. erl.':'–'):(r.v[d[1]]==null?'–':r.v[d[1]])}));});
+    res.forEach(function(r,i){tr.append(el('td',{class:Z.ice[i].id===Z.iceId?'sel':'',text:r.verw?(d[1]==='s5'?'siehe 493.0403Z02V01':'–'):r.nicht?(d[1]==='s5'?'n. erl.':'–'):(r.v[d[1]]==null?'–':r.v[d[1]])}));});
     tb.append(tr);
   });
   var head=el('tr',null,el('th',{class:'fc',text:'Rechenweg'}));
