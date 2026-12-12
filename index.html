@@ -1137,6 +1137,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .rsc.r{background:var(--u-ru);color:#10182b}
 #view-info .rsc.o{opacity:.35}
 #view-info .rsc.tod{box-shadow:inset 0 0 0 2px var(--fg)}
+#view-info .uliste{max-width:820px}
+#view-info .ulh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#view-info .ulrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);margin-bottom:8px}
+#view-info .ult{flex:1;font-weight:700;font-size:15px;line-height:1.35;user-select:text;-webkit-user-select:text}
+#view-info .ulrow .ibtn,#view-info .ulh .ibtn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#view-info .ulrow .ibtn .ico,#view-info .ulh .ibtn .ico{width:18px;height:18px}
 #view-info .rsrole{max-width:640px}
 #view-info .rrow{display:grid;grid-template-columns:66px repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:3px}
 #view-info .rwn{font-size:12.5px;color:var(--accent);white-space:nowrap}
@@ -5876,6 +5882,7 @@ function seedMaybe(){
 }
 var PAGE_T=Date.now();
 var ICONS={
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',
@@ -6440,7 +6447,7 @@ function uChips(){
   var chips=el('div',{class:'uchips',role:'group','aria-label':'Eintragen'},UTOOLS.map(function(t){
     return el('button',{type:'button',class:'uchip'+(U.tool===t[0]?' on':''),disabled:!U.canWrite,'aria-pressed':U.tool===t[0]?'true':'false',onclick:function(){U.tool=U.tool===t[0]?null:t[0];uRender();}},el('i',{class:t[2]}),t[1]);
   }));
-  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('label',{class:'uanin'},el('span',{text:'Urlaubstage'}),el('input',{type:'text',inputmode:'numeric',value:String(uDoc(U.year).anspruch),disabled:!U.canWrite,'aria-label':'Urlaubstage '+U.year,oninput:function(e){var v=parseInt(e.target.value,10),dd=uDoc(U.year);if(!isNaN(v)&&v>=0&&v<=99){dd.anspruch=v;uMark(U.year);}},onchange:function(){uFill();}})),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')})));
+  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='liste';uRender();}},el('i',{class:'u-u'}),'Urlaubsliste'),el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('label',{class:'uanin'},el('span',{text:'Urlaubstage'}),el('input',{type:'text',inputmode:'numeric',value:String(uDoc(U.year).anspruch),disabled:!U.canWrite,'aria-label':'Urlaubstage '+U.year,oninput:function(e){var v=parseInt(e.target.value,10),dd=uDoc(U.year);if(!isNaN(v)&&v>=0&&v<=99){dd.anspruch=v;uMark(U.year);}},onchange:function(){uFill();}})),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')})));
 }
 var uHolCache={};
 function uHolNames(y){
@@ -6465,7 +6472,7 @@ function uCell(s,dt,S,extra){
 function uFill(){
   if(!$umain)return;
   $umain.textContent='';
-  if(U.sub==='year')uFillYear();else if(U.sub==='ruhe')uFillRuhe();else uFillMonth();
+  if(U.sub==='year')uFillYear();else if(U.sub==='ruhe')uFillRuhe();else if(U.sub==='liste')uFillListe();else uFillMonth();
 }
 function uFillYear(){
   var y=U.year,st=uStats(y),S=st.S,d=st.d,bl=uBlocks(d);
@@ -6577,6 +6584,25 @@ function uFillRuhe(){
   for(var kw=1;kw<=nW;kw++)cols[kw<=half?0:1].append(row(kw));
   $umain.append(el('div',{class:'rswrap'},cols));
 }
+var UWDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+function uDMY(s){var dt=uDate(s);return UWDL[uWd(dt)]+' '+p2(dt.getDate())+'.'+p2(dt.getMonth()+1)+'.'+dt.getFullYear();}
+function uBlockText(b,S){var n=uBlockDays(b,S);return uDMY(b.start)+(b.end!==b.start?' - '+uDMY(b.end):'')+' - '+n+(n===1?' Tag':' Tage');}
+function uCopy(txt,btn){
+  function ok(){var o=btn.getAttribute('data-l');btn.querySelector('span').textContent='Kopiert';setTimeout(function(){btn.querySelector('span').textContent=o;},1500);}
+  function fb(){var t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.append(t);t.select();try{document.execCommand('copy');ok();}catch(e){}t.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
+}
+function uCopyBtn(label,txt,cls){return el('button',{type:'button',class:'ibtn small '+(cls||''),'data-l':label,onclick:function(e){uCopy(txt,e.currentTarget);}},icon('copy'),el('span',{text:label}));}
+function uFillListe(){
+  var y=U.year,d=uDoc(y),S=uSets(d),bl=uBlocks(d);
+  var card=el('div',{class:'ucard uliste'});
+  var tot=bl.reduce(function(a,b){return a+uBlockDays(b,S);},0);
+  var all=bl.map(function(b){return uBlockText(b,S);}).join('\n');
+  card.append(el('div',{class:'ulh'},el('div',{class:'ulab',text:'Urlaub '+y+' · '+tot+(tot===1?' Tag':' Tage')+' in '+bl.length+(bl.length===1?' Block':' Blöcken')}),bl.length?uCopyBtn('Alle kopieren',all):null));
+  if(!bl.length)card.append(el('p',{class:'rsnote',text:'Für '+y+' sind noch keine Urlaubstage eingetragen.'}));
+  bl.forEach(function(b){var t=uBlockText(b,S);card.append(el('div',{class:'ulrow'},el('span',{class:'ult',text:t}),uCopyBtn('Kopieren',t)));});
+  $umain.append(card);
+}
 function uFillRolle(){
   var card=el('div',{class:'ucard rsrole'},el('div',{class:'ulab',text:'Rollenplan (12 Wochen)'}));
   card.append(el('div',{class:'rrow rshead'},el('span'),URWD.map(function(w){return el('span',{text:w});})));
@@ -6616,7 +6642,7 @@ function uDelYear(){
 function uYearBar(){
   var bar=document.getElementById('u-yearbar');if(!bar)return;
   bar.textContent='';
-  var show=U.sub==='year'||(U.sub==='ruhe'&&U.rtab!=='rolle');
+  var show=U.sub==='year'||U.sub==='liste'||(U.sub==='ruhe'&&U.rtab!=='rolle');
   bar.hidden=!show;if(!show)return;
   bar.append(el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
     return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;U.menu=false;U.menuDel=false;uRender();}});
@@ -6649,7 +6675,7 @@ function uOpen(){U.sub='year';if(UYEARS.indexOf(U.year)<0)U.year=UYEARS[0];uRend
 function uInit(){
   var now=new Date().getFullYear();U.year=UYEARS.indexOf(now)>=0?now:UYEARS[0];
   $umainInit();
-  document.getElementById('u-back').addEventListener('click',function(){if(U.sub==='month'||U.sub==='ruhe'){U.sub='year';uRender();}else location.hash='#info';});
+  document.getElementById('u-back').addEventListener('click',function(){if(U.sub==='month'||U.sub==='ruhe'||U.sub==='liste'){U.sub='year';uRender();}else location.hash='#info';});
   document.addEventListener('click',function(e){if(U.menu&&e.target.isConnected&&!e.target.closest('#u-yearbar')){U.menu=false;U.menuDel=false;uYearBar();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&U.menu){U.menu=false;U.menuDel=false;uYearBar();}});
   uRender();
