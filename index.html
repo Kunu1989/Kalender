@@ -6367,7 +6367,18 @@ function uHolidays(y){
   var e=uEaster(y);
   return [new Date(y,0,1,12),new Date(y,0,6,12),uAdd(e,-2),uAdd(e,1),new Date(y,4,1,12),uAdd(e,39),uAdd(e,50),uAdd(e,60),new Date(y,7,15,12),new Date(y,9,3,12),new Date(y,10,1,12),new Date(y,11,25,12),new Date(y,11,26,12)].map(uIsoD).sort();
 }
-function uDef(y){return {gruppe:UGRP[y]||'',anspruch:38,urlaub:[],feiertag:uHolidays(y),kita:[],ferien:[],ruheAdd:[],ruheDel:[],grundM:{}};}
+var UFER={ // Schulferien Bayern (Ferienordnung des Kultusministeriums), erster und letzter Tag
+2027:[['2027-01-01','2027-01-08'],['2027-02-08','2027-02-12'],['2027-03-22','2027-04-02'],['2027-05-18','2027-05-28'],['2027-08-02','2027-09-13'],['2027-11-02','2027-11-05'],['2027-12-24','2027-12-31']],
+2028:[['2028-01-01','2028-01-07'],['2028-02-28','2028-03-03'],['2028-04-10','2028-04-21'],['2028-06-06','2028-06-16'],['2028-07-31','2028-09-11'],['2028-10-30','2028-11-03'],['2028-12-23','2028-12-31']],
+2029:[['2029-01-01','2029-01-05'],['2029-02-12','2029-02-16'],['2029-03-26','2029-04-06'],['2029-05-22','2029-06-01'],['2029-07-30','2029-09-10'],['2029-10-29','2029-11-02'],['2029-12-24','2029-12-31']],
+2030:[['2030-01-01','2030-01-04'],['2030-03-04','2030-03-08'],['2030-04-15','2030-04-26'],['2030-06-11','2030-06-21']
+,['2030-07-29','2030-09-09']]};
+function uFerienDays(y){
+  var o={},j=new Date(y,10,22,12);while(j.getDay()!==3)j=uAdd(j,-1);o[uIsoD(j)]=1; // Buß- und Bettag, schulfrei
+  (UFER[y]||[]).forEach(function(r){for(var dt=uDate(r[0]);uIsoD(dt)<=r[1];dt=uAdd(dt,1))o[uIsoD(dt)]=1;});
+  return Object.keys(o).sort();
+}
+function uDef(y){return {gruppe:UGRP[y]||'',anspruch:38,urlaub:[],feiertag:uHolidays(y),kita:[],ferien:uFerienDays(y),ruheAdd:[],ruheDel:[],grundM:{}};}
 function uNorm(y,d){var b=uDef(y);d=d||{};['urlaub','feiertag','kita','ferien','ruheAdd','ruheDel'].forEach(function(k){b[k]=Array.isArray(d[k])?d[k].slice():b[k];});
   if(d.gruppe!=null)b.gruppe=d.gruppe;if(typeof d.anspruch==='number')b.anspruch=d.anspruch;if(d.grundM&&typeof d.grundM==='object')b.grundM=Object.assign({},d.grundM);
   else if(d.grund&&typeof d.grund==='object')Object.keys(d.grund).sort().forEach(function(k){var m=+k.slice(5,7)-1,t=d.grund[k];if(t)b.grundM[m]=b.grundM[m]?b.grundM[m]+', '+t:t;});return b;}
