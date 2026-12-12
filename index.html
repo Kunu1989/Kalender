@@ -1146,6 +1146,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .uanin{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:0 8px 0 14px;min-height:44px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
 #view-info .uanin input{width:52px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--accent);font-weight:800;font-size:15px;text-align:center}
 #view-info .uchiprow{column-gap:10px}
+#view-info #u-yearbar{position:relative;display:flex;align-items:center;gap:6px;margin-left:auto}
+#view-info #u-yearbar[hidden]{display:none}
+#view-info .umenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;min-width:240px;background:var(--card);border-radius:14px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
+#view-info .umt{font-weight:800;font-size:15px}
+#view-info .umrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#view-info .umrow select{font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:40px}
+#view-info .umnote{font-size:13px;color:var(--muted)}
+#view-info .umenu .ibtn{justify-content:center}
+@media (max-width:600px){#view-info #iv-urlaub .bar .back span{display:none}#view-info #iv-urlaub .ftitle{font-size:20px}#view-info #u-yearbar{gap:4px}#view-info #u-yearbar .useg{padding:2px}#view-info #u-yearbar .useg button{padding:7px 7px;font-size:13px;min-height:38px}#view-info #u-yearbar .k-ib{width:38px;height:38px}#view-info .umenu{min-width:230px}}
 #view-info .utools{gap:6px}
 </style>
 
@@ -1233,6 +1242,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <header class="bar">
       <button type="button" class="back" id="u-back" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Info</span></button>
       <h1 class="ftitle" tabindex="-1">Urlaub</h1>
+      <div class="k-bar-r" id="u-yearbar"></div>
     </header>
     <div id="u-body"></div>
   </div>
@@ -5875,7 +5885,8 @@ var ICONS={
   minus:'<path d="M5 12h14"/>',
   img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
-  back:'<path d="M15 5l-7 7 7 7"/>'
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 function icon(n){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ico');s.setAttribute('aria-hidden','true');s.innerHTML=ICONS[n];return s;}
 function el(tag,props){
@@ -6334,7 +6345,7 @@ var UPL=['x....xx','....x..','..xx...','.x...xx','.......','.xx....','x....xx','
 var UREF=new Date(2026,0,5,12);
 var UYEARS=[2027,2028,2029],UGRP={2027:'A',2028:'B',2029:'C',2030:'A'};
 var UTOOLS=[['urlaub','Urlaub','u-u'],['ruhe','Ruhe','u-ru'],['feiertag','Feiertag','u-fe'],['kita','Kita zu','u-ki'],['ferien','Ferien','u-fr']];
-var U={year:2027,sub:'year',month:0,tool:null,docs:{},canWrite:false,db:null,dirty:{},t:null,p:Promise.resolve(),drag:null};
+var U={year:2027,sub:'year',month:0,tool:null,docs:{},canWrite:false,db:null,subs:{},menu:false,menuDel:false,dirty:{},t:null,p:Promise.resolve(),drag:null};
 function p2(n){return n<10?'0'+n:''+n;}
 function uIso(y,m,d){return y+'-'+p2(m+1)+'-'+p2(d);}
 function uDate(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2],12);}
@@ -6429,10 +6440,7 @@ function uChips(){
   var chips=el('div',{class:'uchips',role:'group','aria-label':'Eintragen'},UTOOLS.map(function(t){
     return el('button',{type:'button',class:'uchip'+(U.tool===t[0]?' on':''),disabled:!U.canWrite,'aria-pressed':U.tool===t[0]?'true':'false',onclick:function(){U.tool=U.tool===t[0]?null:t[0];uRender();}},el('i',{class:t[2]}),t[1]);
   }));
-  var seg=el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
-    return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;uRender();}});
-  }));
-  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('label',{class:'uanin'},el('span',{text:'Urlaubstage'}),el('input',{type:'text',inputmode:'numeric',value:String(uDoc(U.year).anspruch),disabled:!U.canWrite,'aria-label':'Urlaubstage '+U.year,oninput:function(e){var v=parseInt(e.target.value,10),dd=uDoc(U.year);if(!isNaN(v)&&v>=0&&v<=99){dd.anspruch=v;uMark(U.year);}},onchange:function(){uFill();}})),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg));
+  return el('div',{class:'uchiprow'},chips,el('div',{class:'utools'},el('button',{type:'button',class:'uchip',onclick:function(){U.sub='ruhe';U.rtab='spiegel';uRender();}},el('i',{class:'u-ru'}),'Ruhetagsspiegel'),el('label',{class:'uanin'},el('span',{text:'Urlaubstage'}),el('input',{type:'text',inputmode:'numeric',value:String(uDoc(U.year).anspruch),disabled:!U.canWrite,'aria-label':'Urlaubstage '+U.year,oninput:function(e){var v=parseInt(e.target.value,10),dd=uDoc(U.year);if(!isNaN(v)&&v>=0&&v<=99){dd.anspruch=v;uMark(U.year);}},onchange:function(){uFill();}})),el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')})));
 }
 var uHolCache={};
 function uHolNames(y){
@@ -6544,10 +6552,7 @@ function uChipsRuhe(){
   }));
   var tools=null;
   if(U.rtab!=='rolle'){
-    var seg=el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
-      return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;uRender();}});
-    }));
-    tools=el('div',{class:'utools'},el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}),seg);
+    tools=el('div',{class:'utools'},el('span',{class:'upill',text:'Gruppe '+(uDoc(U.year).gruppe||'–')}));
   }
   return el('div',{class:'uchiprow'},chips,tools);
 }
@@ -6583,8 +6588,54 @@ function uFillRolle(){
   card.append(el('p',{class:'rsnote',text:'Die Woche läuft je Kalenderwoche weiter. Ausnahmen lassen sich in der Jahresübersicht mit dem Chip „Ruhe“ von Hand ändern.'}));
   $umain.append(card);
 }
+function uNextG(g){return g==='A'?'B':g==='B'?'C':'A';}
+function uSaveYears(){if(U.db&&U.canWrite)U.db.doc('urlaubmeta/years').set({list:UYEARS.slice()}).catch(function(){});}
+function uSubYear(y){
+  if(!U.db||U.subs[y])return;U.subs[y]=true;
+  U.db.doc('urlaub/'+y).onSnapshot(function(snap){
+    if(!snap.exists||U.dirty[y])return;
+    U.docs[y]=uNorm(y,snap.data());
+    var a=document.activeElement;
+    if(a&&$ub.contains(a)&&(a.tagName==='INPUT'))return;
+    if(!document.getElementById('iv-urlaub').hidden&&!U.drag)uRender();
+  },function(){});
+}
+function uAddYear(){
+  var last=UYEARS[UYEARS.length-1],y=last+1,g=uNextG(uDoc(last).gruppe);
+  UGRP[y]=g;UYEARS.push(y);U.docs[y]=uDef(y);U.year=y;U.menu=false;U.menuDel=false;
+  uMark(y);uSaveYears();uSubYear(y);uRender();
+}
+function uDelYear(){
+  var y=U.year;if(UYEARS.length<2)return;
+  var i=UYEARS.indexOf(y);UYEARS.splice(i,1);
+  delete U.docs[y];delete U.dirty[y];
+  if(U.db&&U.canWrite)U.db.doc('urlaub/'+y).delete().catch(function(){});
+  uSaveYears();U.year=UYEARS[Math.min(i,UYEARS.length-1)];U.menu=false;U.menuDel=false;uRender();
+}
+function uYearBar(){
+  var bar=document.getElementById('u-yearbar');if(!bar)return;
+  bar.textContent='';
+  var show=U.sub==='year'||(U.sub==='ruhe'&&U.rtab!=='rolle');
+  bar.hidden=!show;if(!show)return;
+  bar.append(el('div',{class:'useg',role:'tablist','aria-label':'Jahr'},UYEARS.map(function(y){
+    return el('button',{type:'button',role:'tab','aria-selected':y===U.year?'true':'false',class:y===U.year?'on':'',text:String(y),onclick:function(){U.year=y;U.menu=false;U.menuDel=false;uRender();}});
+  })));
+  var more=el('button',{type:'button',class:'k-ib','aria-label':'Jahr verwalten','aria-haspopup':'true','aria-expanded':U.menu?'true':'false',title:'Jahr verwalten',onclick:function(e){e.stopPropagation();U.menu=!U.menu;U.menuDel=false;uYearBar();}},icon('more'));
+  bar.append(more);
+  if(!U.menu)return;
+  var d=uDoc(U.year),m=el('div',{class:'umenu',role:'menu'});
+  m.append(el('div',{class:'umt',text:'Jahr '+U.year}));
+  var sel=el('select',{'aria-label':'Gruppe',disabled:!U.canWrite,onchange:function(e){d.gruppe=e.target.value;UGRP[U.year]=d.gruppe;uMark(U.year);uRender();}},['A','B','C'].map(function(g){return el('option',{value:g,text:g,selected:d.gruppe===g});}));
+  m.append(el('label',{class:'umrow'},el('span',{text:'Gruppe'}),sel));
+  m.append(el('button',{type:'button',class:'ibtn small',disabled:!U.canWrite,onclick:uAddYear},icon('plus'),'Jahr '+(UYEARS[UYEARS.length-1]+1)+' anlegen'));
+  if(U.menuDel){
+    m.append(el('div',{class:'umnote',text:'Alle Einträge von '+U.year+' werden gelöscht.'}));
+    m.append(el('div',{class:'umrow'},el('button',{type:'button',class:'ibtn small danger',onclick:uDelYear},icon('trash'),'Ja, löschen'),el('button',{type:'button',class:'ibtn small',onclick:function(){U.menuDel=false;uYearBar();}},'Abbrechen')));
+  }else m.append(el('button',{type:'button',class:'ibtn small danger',disabled:!U.canWrite||UYEARS.length<2,onclick:function(){U.menuDel=true;uYearBar();}},icon('trash'),'Jahr '+U.year+' löschen'));
+  bar.append(m);
+}
 function uRender(){
-  uHead();
+  uHead();uYearBar();
   $ub.textContent='';
   if(U.sub==='year')$ub.append(uChips());else if(U.sub==='ruhe')$ub.append(uChipsRuhe());
   $umain=el('div',{class:U.sub==='month'?'umain':''});
@@ -6596,21 +6647,27 @@ function uInit(){
   var now=new Date().getFullYear();U.year=UYEARS.indexOf(now)>=0?now:UYEARS[0];
   $umainInit();
   document.getElementById('u-back').addEventListener('click',function(){if(U.sub==='month'||U.sub==='ruhe'){U.sub='year';uRender();}else location.hash='#info';});
+  document.addEventListener('click',function(e){if(U.menu&&e.target.isConnected&&!e.target.closest('#u-yearbar')){U.menu=false;U.menuDel=false;uYearBar();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&U.menu){U.menu=false;U.menuDel=false;uYearBar();}});
   uRender();
   var cl=FKC;if(!cl||!cl.use)return;
   cl.use('db').then(function(db){
     if(!db)return;U.db=db;
     return cl.use('user').then(function(u){return u?u.can('data.write'):null;}).catch(function(){return null;}).then(function(cw){
       U.canWrite=cw!==false;
-      UYEARS.forEach(function(y){
-        db.doc('urlaub/'+y).onSnapshot(function(snap){
-          if(!snap.exists||U.dirty[y])return;
-          U.docs[y]=uNorm(y,snap.data());
-          var a=document.activeElement;
-          if(a&&$ub.contains(a)&&(a.tagName==='INPUT'))return;
-          if(!document.getElementById('iv-urlaub').hidden&&!U.drag)uRender();
-        },function(){});
-      });
+      UYEARS.forEach(uSubYear);
+      var first=true;
+      db.doc('urlaubmeta/years').onSnapshot(function(snap){
+        var L=snap.exists&&snap.data()&&Array.isArray(snap.data().list)?snap.data().list.map(Number).filter(function(v){return v>1999&&v<2200;}):null;
+        if(L&&L.length){L.sort();UYEARS.length=0;L.forEach(function(v){UYEARS.push(v);});}
+        if(first){first=false;var need=new Date().getFullYear()+1,ch=!L;
+          while(UYEARS[UYEARS.length-1]<need){var last=UYEARS[UYEARS.length-1],y=last+1;UGRP[y]=uNextG(uDoc(last).gruppe);UYEARS.push(y);U.docs[y]=uDef(y);uMark(y);ch=true;}
+          if(ch)uSaveYears();}
+        UYEARS.forEach(function(y){if(!U.docs[y]&&UGRP[y]==null){var p=U.docs[y-1];UGRP[y]=uNextG(p?p.gruppe:'A');}uSubYear(y);});
+        if(UYEARS.indexOf(U.year)<0)U.year=UYEARS[0];
+        var a=document.activeElement;if(a&&$ub.contains(a)&&a.tagName==='INPUT')return;
+        if(!document.getElementById('iv-urlaub').hidden&&!U.drag)uRender();
+      },function(){});
       uRender();
     });
   }).catch(function(){});
