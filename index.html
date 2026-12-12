@@ -1137,10 +1137,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .rsc.r{background:var(--u-ru);color:#10182b}
 #view-info .rsc.o{opacity:.35}
 #view-info .rsc.tod{box-shadow:inset 0 0 0 2px var(--fg)}
-#view-info .rsrole{max-width:460px}
+#view-info .rsrole{max-width:640px}
 #view-info .rrow{display:grid;grid-template-columns:66px repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:3px}
 #view-info .rwn{font-size:12.5px;color:var(--accent);white-space:nowrap}
-#view-info .rrow .rsc{height:30px;font-size:12px}
+#view-info .rrow .rsc{height:clamp(22px,calc((100dvh - 350px)/13),52px);font-size:13px}
 #view-info .rsnote{font-size:13px;color:var(--muted);margin:10px 0 0}
 @media (max-width:699px){#view-info .rswrap{flex-direction:column;gap:0;align-items:stretch}}
 #view-info .uanin{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:0 8px 0 14px;min-height:44px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
@@ -6345,7 +6345,7 @@ var UPL=['x....xx','....x..','..xx...','.x...xx','.......','.xx....','x....xx','
 var UREF=new Date(2026,0,5,12);
 var UYEARS=[2027,2028,2029],UGRP={2027:'A',2028:'B',2029:'C',2030:'A'};
 var UTOOLS=[['urlaub','Urlaub','u-u'],['ruhe','Ruhe','u-ru'],['feiertag','Feiertag','u-fe'],['kita','Kita zu','u-ki'],['ferien','Ferien','u-fr']];
-var U={year:2027,sub:'year',month:0,tool:null,docs:{},canWrite:false,db:null,subs:{},menu:false,menuDel:false,dirty:{},t:null,p:Promise.resolve(),drag:null};
+var U={year:2027,sub:'year',month:0,tool:null,docs:{},canWrite:false,start:null,db:null,subs:{},menu:false,menuDel:false,dirty:{},t:null,p:Promise.resolve(),drag:null};
 function p2(n){return n<10?'0'+n:''+n;}
 function uIso(y,m,d){return y+'-'+p2(m+1)+'-'+p2(d);}
 function uDate(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2],12);}
@@ -6589,7 +6589,7 @@ function uFillRolle(){
   $umain.append(card);
 }
 function uNextG(g){return g==='A'?'B':g==='B'?'C':'A';}
-function uSaveYears(){if(U.db&&U.canWrite)U.db.doc('urlaubmeta/years').set({list:UYEARS.slice()}).catch(function(){});}
+function uSaveYears(){if(U.db&&U.canWrite)U.db.doc('urlaubmeta/years').set({list:UYEARS.slice(),start:U.start||null}).catch(function(){});}
 function uSubYear(y){
   if(!U.db||U.subs[y])return;U.subs[y]=true;
   U.db.doc('urlaub/'+y).onSnapshot(function(snap){
@@ -6610,6 +6610,7 @@ function uDelYear(){
   var i=UYEARS.indexOf(y);UYEARS.splice(i,1);
   delete U.docs[y];delete U.dirty[y];
   if(U.db&&U.canWrite)U.db.doc('urlaub/'+y).delete().catch(function(){});
+  if(U.start===y)U.start=null;
   uSaveYears();U.year=UYEARS[Math.min(i,UYEARS.length-1)];U.menu=false;U.menuDel=false;uRender();
 }
 function uYearBar(){
@@ -6627,6 +6628,8 @@ function uYearBar(){
   m.append(el('div',{class:'umt',text:'Jahr '+U.year}));
   var sel=el('select',{'aria-label':'Gruppe',disabled:!U.canWrite,onchange:function(e){d.gruppe=e.target.value;UGRP[U.year]=d.gruppe;uMark(U.year);uRender();}},['A','B','C'].map(function(g){return el('option',{value:g,text:g,selected:d.gruppe===g});}));
   m.append(el('label',{class:'umrow'},el('span',{text:'Gruppe'}),sel));
+  var ssel=el('select',{'aria-label':'Startjahr',disabled:!U.canWrite,onchange:function(e){U.start=e.target.value==='auto'?null:+e.target.value;uSaveYears();uYearBar();}},[el('option',{value:'auto',text:'Aktuelles',selected:!U.start})].concat(UYEARS.map(function(y){return el('option',{value:y,text:String(y),selected:U.start===y});})));
+  m.append(el('label',{class:'umrow'},el('span',{text:'Startjahr'}),ssel));
   m.append(el('button',{type:'button',class:'ibtn small',disabled:!U.canWrite,onclick:uAddYear},icon('plus'),'Jahr '+(UYEARS[UYEARS.length-1]+1)+' anlegen'));
   if(U.menuDel){
     m.append(el('div',{class:'umnote',text:'Alle Einträge von '+U.year+' werden gelöscht.'}));
@@ -6659,8 +6662,9 @@ function uInit(){
       var first=true;
       db.doc('urlaubmeta/years').onSnapshot(function(snap){
         var L=snap.exists&&snap.data()&&Array.isArray(snap.data().list)?snap.data().list.map(Number).filter(function(v){return v>1999&&v<2200;}):null;
+        var D=snap.exists?snap.data():null,st=D&&+D.start;U.start=st&&UYEARS.indexOf(st)>=0?st:null;
         if(L&&L.length){L.sort();UYEARS.length=0;L.forEach(function(v){UYEARS.push(v);});}
-        if(first){first=false;var need=new Date().getFullYear()+1,ch=!L;
+        if(first){first=false;if(U.start&&UYEARS.indexOf(U.start)>=0)U.year=U.start;var need=new Date().getFullYear()+1,ch=!L;
           while(UYEARS[UYEARS.length-1]<need){var last=UYEARS[UYEARS.length-1],y=last+1;UGRP[y]=uNextG(uDoc(last).gruppe);UYEARS.push(y);U.docs[y]=uDef(y);uMark(y);ch=true;}
           if(ch)uSaveYears();}
         UYEARS.forEach(function(y){if(!U.docs[y]&&UGRP[y]==null){var p=U.docs[y-1];UGRP[y]=uNextG(p?p.gruppe:'A');}uSubYear(y);});
