@@ -1142,6 +1142,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .ulics{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:13px}
 #view-info .ulics .ibtn{display:inline-flex;align-items:center;gap:6px}
 #view-info .ulrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);margin-bottom:8px}
+#view-info .ulbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#view-info .ulrow a.ibtn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+@media (max-width:600px){#view-info .ulrow{flex-wrap:wrap}#view-info .ult{flex-basis:100%}#view-info .ulbt{justify-content:flex-start}}
 #view-info .ult{flex:1;font-weight:700;font-size:15px;line-height:1.35;user-select:text;-webkit-user-select:text}
 #view-info .ulrow .ibtn,#view-info .ulh .ibtn{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #view-info .ulrow .ibtn .ico,#view-info .ulh .ibtn .ico{width:18px;height:18px}
@@ -6609,7 +6612,7 @@ function uCopyBtn(label,txt,cls){return el('button',{type:'button',class:'ibtn s
 function uIcs(y){
   var d=uDoc(y),S=uSets(d),bl=uBlocks(d),now=new Date(),z=function(n){return p2(n);};
   var stamp=now.getUTCFullYear()+z(now.getUTCMonth()+1)+z(now.getUTCDate())+'T'+z(now.getUTCHours())+z(now.getUTCMinutes())+z(now.getUTCSeconds())+'Z';
-  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fahrtenkalender//Urlaub//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Urlaub '+y];
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fahrtenkalender//Urlaub//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:Urlaub '+y];
   bl.forEach(function(b){
     var n=uBlockDays(b,S),e=uAdd(uDate(b.end),1);
     L.push('BEGIN:VEVENT','UID:urlaub-'+b.start+'@fahrtenkalender','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+b.start.replace(/-/g,''),'DTEND;VALUE=DATE:'+uIsoD(e).replace(/-/g,''),'SUMMARY:Urlaub','DESCRIPTION:'+n+(n===1?' Urlaubstag':' Urlaubstage'),'TRANSP:TRANSPARENT','END:VEVENT');
@@ -6621,6 +6624,10 @@ function uDownloadIcs(y){
   a.href=URL.createObjectURL(blob);a.download='Urlaub_'+y+'.ics';document.body.append(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
 }
+function uGcal(b,S){
+  var n=uBlockDays(b,S),e=uIsoD(uAdd(uDate(b.end),1)).replace(/-/g,'');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Urlaub')+'&dates='+b.start.replace(/-/g,'')+'/'+e+'&details='+encodeURIComponent(n+(n===1?' Urlaubstag':' Urlaubstage'))+'&trp=false';
+}
 function uFillListe(){
   var y=U.year,d=uDoc(y),S=uSets(d),bl=uBlocks(d);
   var card=el('div',{class:'ucard uliste'});
@@ -6628,8 +6635,8 @@ function uFillListe(){
   var all=bl.map(function(b){return uBlockText(b,S);}).join('\n');
   card.append(el('div',{class:'ulh'},el('div',{class:'ulab',text:'Urlaub '+y+' · '+tot+(tot===1?' Tag':' Tage')+' in '+bl.length+(bl.length===1?' Block':' Blöcken')}),bl.length?uCopyBtn('Alle kopieren',all):null));
   if(!bl.length)card.append(el('p',{class:'rsnote',text:'Für '+y+' sind noch keine Urlaubstage eingetragen.'}));
-  if(bl.length){card.append(el('div',{class:'ulics'},el('button',{type:'button',class:'ibtn small',onclick:function(){uDownloadIcs(y);}},icon('plus'),'Als Kalenderdatei (.ics) speichern'),el('small',{text:'Jeder Block wird ein ganztägiger Termin „Urlaub“. Erneutes Importieren überschreibt dieselben Termine.'})));}
-  bl.forEach(function(b){var t=uBlockText(b,S);card.append(el('div',{class:'ulrow'},el('span',{class:'ult',text:t}),uCopyBtn('Kopieren',t)));});
+  if(bl.length){card.append(el('div',{class:'ulics'},el('button',{type:'button',class:'ibtn small',onclick:function(){uDownloadIcs(y);}},icon('plus'),'Als Kalenderdatei (.ics) speichern'),el('small',{text:'Ganztägige Termine „Urlaub“. Alternativ pro Block „Google Kalender“ antippen.'})));}
+  bl.forEach(function(b){var t=uBlockText(b,S);card.append(el('div',{class:'ulrow'},el('span',{class:'ult',text:t}),el('div',{class:'ulbt'},uCopyBtn('Kopieren',t),el('a',{class:'ibtn small',href:uGcal(b,S),target:'_blank',rel:'noopener'},icon('plus'),el('span',{text:'Google Kalender'})))));});
   $umain.append(card);
 }
 function uFillRolle(){
