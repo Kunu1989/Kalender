@@ -5464,7 +5464,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var PDF_DATE = /^(\d{1,2})\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})\b/;
     function pdfKey(s) { return s.replace(/\s+/g, '').toLowerCase(); }
     function pdfDay(items) {
-      var f = {}, ck = {}, trips = [], bem = [];
+      var f = {}, trips = [], bem = [];
       var HEAD = { 'schichtnr.': 'schichtnr', dienstbeginn: 'dbeg', dienstende: 'dend', '∑km': 'sumkm', fahrzeit: '-', 'schichtlänge': 'laenge', '(tarif)': 'az1', '(arbzg)': 'az2', pause: 'pause', pause1anfang: 'p1a', pause2anfang: 'p2a', pauseende: 'pe', arbeitszeit: '-' };
       var lokH = items.filter(function (i) { return pdfKey(i.s) === 'loknummer'; })[0];
       if (!lokH) return null;
@@ -5502,16 +5502,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       set('laenge', dur(raw.laenge)); set('az1', dur(raw.az1)); set('az2', clock(raw.az2) === '00:00' ? '' : clock(raw.az2));
       function num(s) { s = String(s || '').replace(/\s/g, ''); return /[1-9]/.test(s) ? s : ''; }
       set('sumkm', num(raw.sumkm));
-      /* Zulagen-Kästchen (nur in den Vorlagen 2022 und 2023) */
-      var ZL = { fae: 'fae', ptz: 'ptz', pnz2: 'pnz2', pnz3: 'pnz3', fpp: 'fpp', fpp1: 'fpp1', fpp2: 'fpp2', flb: 'st1_flexi', flexib1: 'st1_flexi', flexib2: 'st2_flexi',
-        naz: 'z_nacht', saz: 'z_samstag', soz: 'z_sonntag', fez: 'z_feiert', 'wf/vf': 'z_wfvf', mwert: 'z_mwert', zoa: 'z_zoa', nz: 'z_nachtzeit', urenge: 'z_urlaub', efz: 'z_efz', entgeltfortzahlungfb: 'z_efzfb' };
-      var zl = items.filter(function (i) { return i.y > lokH.y + 6 && ZL[pdfKey(i.s)]; }), zTop = zl.length ? Math.min.apply(null, zl.map(function (i) { return i.y; })) - 8 : 1e9;
-      zl.forEach(function (l) {
-        var k = ZL[pdfKey(l.s)], v = items.filter(function (i) { return i !== l && !ZL[pdfKey(i.s)] && Math.abs(i.y - l.y) <= 4 && i.x >= l.e - 1 && i.x - l.e < 45; }).sort(function (a, b) { return a.x - b.x; })[0];
-        if (!v) return;
-        if (/^z_/.test(k)) set(k, dur(v.s));
-        else if (/^(x|✓|[1-9])/i.test(v.s)) ck[k === 'fpp' ? (/mfp/i.test(f.schichtnr || '') ? 'fpp2' : 'fpp1') : k] = true;
-      });
+      /* Zulagen-Kästchen (Vorlagen 2022 und 2023) werden nicht übernommen; ihre Beschriftungen begrenzen nur den Bereich der Fahrten */
+      var ZL = /^(fae|ptz|pnz2|pnz3|fpp|fpp1|fpp2|flb|flexib1|flexib2|naz|saz|soz|fez|wf\/vf|mwert|zoa|nz|urenge|efz|entgeltfortzahlungfb)$/;
+      var zl = items.filter(function (i) { return i.y > lokH.y + 6 && ZL.test(pdfKey(i.s)); }), zTop = zl.length ? Math.min.apply(null, zl.map(function (i) { return i.y; })) - 8 : 1e9;
       /* Fahrten und Bemerkungen: Spalten nach den Überschriften */
       var heads = [['lok', /^loknummer$/], ['zug', /^zugnummer$/], ['vn', /^von\/nach$/], ['ueber', /^über$/], ['km', /^km$/]].map(function (h) {
         var i = items.filter(function (q) { return Math.abs(q.y - lokH.y) <= 4 && h[1].test(pdfKey(q.s)); })[0];
@@ -5539,7 +5532,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       set('bemerk', bem.join('\n'));
       if (!Object.keys(f).length && !trips.length) return null;
       if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
-      return { fields: f, checks: ck, trips: trips };
+      return { fields: f, checks: {}, trips: trips };
     }
     function pdfDays(buf, prog) {
       var days = {}, n = 0, doc;
