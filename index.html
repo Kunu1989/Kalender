@@ -5152,8 +5152,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<button type="button" class="btn2' + (V.conf === 'res' ? ' k-danger' : '') + '" data-vw="res">' + (V.conf === 'res' ? 'Wirklich ersetzen?' : 'Wiederherstellen') + '</button>' +
         (sf && sf.t ? '<p class="vw-p">Notfallkopie vom letzten Ersetzen: ' + esc(bkDate(sf)) + '</p><button type="button" class="btn2' + (V.conf === 'safe' ? ' k-danger' : '') + '" data-vw="safe">' + (V.conf === 'safe' ? 'Wirklich zurückholen?' : 'Notfallkopie zurückholen') + '</button>' : '') +
         (V.rmsg ? '<p class="msg ' + (V.rok ? 'ok' : 'err') + '">' + esc(V.rmsg) + '</p>' : '') + '</div>';
-      h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei (Tage-Datei oder Fahrtenbuch als Excel) oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
-        '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain,.xlsx,.xls">' +
+      h += '<div class="k-card k-form"><h3>Tage hinzufügen</h3><p class="vw-p">Fügt Tage aus einer Datei (Tage-Datei oder Fahrtenbuch als Excel oder PDF) oder einem Text hinzu. Vorhandene Tage bleiben unverändert, nur Tage ohne Eintrag werden ergänzt.</p>' +
+        '<label class="lbl" for="vw-file">Datei wählen</label><input type="file" id="vw-file" accept=".json,application/json,text/plain,.xlsx,.xls,.pdf,application/pdf">' +
         '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
         '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
         '<p id="vw-imsg" class="msg ' + (V.iok ? 'ok' : 'err') + '"' + (V.imsg ? '' : ' hidden') + '>' + esc(V.imsg) + '</p></div>';
@@ -5434,6 +5434,131 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         })(og[0], og[1]); });
       });
       return { app: 'fahrtenkalender-tage', days: days, n: n };
+    }
+    /* ---------- Fahrtenbuch aus PDF einlesen (Vorlagen 2021, 2022 und 2023; Zuordnung über die Lage der Beschriftungen) ---------- */
+    var pdfLoaded = null;
+    function pdfLoad() {
+      if (window.pdfjsLib) return Promise.resolve();
+      if (pdfLoaded) return pdfLoaded;
+      return (pdfLoaded = new Promise(function (ok, no) {
+        var s = document.createElement('script'); s.src = 'vendor/pdf.min.js'; s.onload = ok;
+        s.onerror = function () { pdfLoaded = null; no(new Error('Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.')); };
+        document.head.appendChild(s);
+      }));
+    }
+    /* Textstücke einer Seite holen (y von oben) und direkt aneinanderstehende Stücke zusammenfügen */
+    function pdfItems(pg) {
+      var H = pg.getViewport({ scale: 1 }).height;
+      return pg.getTextContent().then(function (tc) {
+        var a = [], out = [];
+        tc.items.forEach(function (it) { if (it.str && it.str.trim()) a.push({ x: it.transform[4], e: it.transform[4] + it.width, y: H - it.transform[5], s: it.str }); });
+        a.sort(function (p, q) { return Math.abs(p.y - q.y) > 1.5 ? p.y - q.y : p.x - q.x; });
+        a.forEach(function (it) {
+          var l = out[out.length - 1], gap = l ? it.x - l.e : 99;
+          if (l && Math.abs(l.y - it.y) <= 1.5 && gap < 3.5 && gap > -3) { l.s += (gap > 1 ? ' ' : '') + it.s; l.e = it.e; } else out.push(it);
+        });
+        out.forEach(function (it) { it.s = it.s.replace(/\s+/g, ' ').trim(); });
+        return out;
+      });
+    }
+    var PDF_DATE = /^(\d{1,2})\.\s*(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(\d{4})\b/;
+    function pdfKey(s) { return s.replace(/\s+/g, '').toLowerCase(); }
+    function pdfDay(items) {
+      var f = {}, ck = {}, trips = [], bem = [];
+      var HEAD = { 'schichtnr.': 'schichtnr', dienstbeginn: 'dbeg', dienstende: 'dend', '∑km': 'sumkm', fahrzeit: '-', 'schichtlänge': 'laenge', '(tarif)': 'az1', '(arbzg)': 'az2', pause: 'pause', pause1anfang: 'p1a', pause2anfang: 'p2a', pauseende: 'pe', arbeitszeit: '-' };
+      var lokH = items.filter(function (i) { return pdfKey(i.s) === 'loknummer'; })[0];
+      if (!lokH) return null;
+      /* Kopf: jeder Wert gehört zur nächsten Beschriftung links davon in derselben Zeile */
+      var labs = [], vals = [], raw = {}, pe = 0;
+      items.forEach(function (i) {
+        if (i.y > lokH.y - 4) return;
+        var k = HEAD[pdfKey(i.s)];
+        if (!k) { vals.push(i); return; }
+        if (pdfKey(i.s) === 'arbeitszeit') return;
+        if (k === 'pe') k = ++pe === 1 ? 'p1e' : 'p2e';
+        labs.push({ k: k, x: i.x, y: k === 'az1' || k === 'az2' ? i.y - 4 : i.y });
+      });
+      if (!labs.some(function (l) { return l.k === 'schichtnr'; })) return null;
+      vals.forEach(function (v) {
+        var best = null;
+        labs.forEach(function (l) { if (Math.abs(l.y - v.y) <= 7.5 && l.x < v.x && (!best || l.x > best.x)) best = l; });
+        if (best && best.k !== '-') raw[best.k] = raw[best.k] ? raw[best.k] + ' ' + v.s : v.s;
+      });
+      function mins(s) { var m = /^(\d{1,3})(?::|h)\s*(\d{1,2})?m?$/i.exec(String(s || '').trim()); return m ? +m[1] * 60 + +(m[2] || 0) : null; }
+      function clock(s) { var m = mins(s); return m === null || m >= 1440 ? '' : p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+      function dur(s) { var m = mins(s); return m ? Math.floor(m / 60) + ':' + p2(m % 60) : ''; }
+      function set(k, v) { if (v) f[k] = v; }
+      set('schichtnr', raw.schichtnr);
+      /* Uhrzeit 0:00 bleibt erhalten, ausgeblendete Nullen ("0h") zählen nur, wenn die zugehörige Anfangszeit da ist */
+      var beg = clock(raw.dbeg), end = clock(raw.dend);
+      if (beg === '00:00' && !end) beg = '';
+      set('dbeg', beg); if (beg || (end && end !== '00:00')) set('dend', end || '00:00');
+      var pz = String(raw.pause || '').match(/\d{1,2}:\d{2}/g) || [];
+      [['p1a', 'p1e', pz[0], pz[1]], ['p2a', 'p2e', pz[2], pz[3]]].forEach(function (q) {
+        var a = clock(q[2] || raw[q[0]]), z = clock(q[3] || raw[q[1]]);
+        if (a === '00:00' && (!z || z === '00:00')) a = '';
+        if (a) { f[q[0]] = a; f[q[1]] = z || '00:00'; } else if (z && z !== '00:00') f[q[1]] = z;
+      });
+      set('laenge', dur(raw.laenge)); set('az1', dur(raw.az1)); set('az2', clock(raw.az2) === '00:00' ? '' : clock(raw.az2));
+      function num(s) { s = String(s || '').replace(/\s/g, ''); return /[1-9]/.test(s) ? s : ''; }
+      set('sumkm', num(raw.sumkm));
+      /* Zulagen-Kästchen (nur in den Vorlagen 2022 und 2023) */
+      var ZL = { fae: 'fae', ptz: 'ptz', pnz2: 'pnz2', pnz3: 'pnz3', fpp: 'fpp', fpp1: 'fpp1', fpp2: 'fpp2', flb: 'st1_flexi', flexib1: 'st1_flexi', flexib2: 'st2_flexi',
+        naz: 'z_nacht', saz: 'z_samstag', soz: 'z_sonntag', fez: 'z_feiert', 'wf/vf': 'z_wfvf', mwert: 'z_mwert', zoa: 'z_zoa', nz: 'z_nachtzeit', urenge: 'z_urlaub', efz: 'z_efz', entgeltfortzahlungfb: 'z_efzfb' };
+      var zl = items.filter(function (i) { return i.y > lokH.y + 6 && ZL[pdfKey(i.s)]; }), zTop = zl.length ? Math.min.apply(null, zl.map(function (i) { return i.y; })) - 8 : 1e9;
+      zl.forEach(function (l) {
+        var k = ZL[pdfKey(l.s)], v = items.filter(function (i) { return i !== l && !ZL[pdfKey(i.s)] && Math.abs(i.y - l.y) <= 4 && i.x >= l.e - 1 && i.x - l.e < 45; }).sort(function (a, b) { return a.x - b.x; })[0];
+        if (!v) return;
+        if (/^z_/.test(k)) set(k, dur(v.s));
+        else if (/^(x|✓|[1-9])/i.test(v.s)) ck[k === 'fpp' ? (/mfp/i.test(f.schichtnr || '') ? 'fpp2' : 'fpp1') : k] = true;
+      });
+      /* Fahrten und Bemerkungen: Spalten nach den Überschriften */
+      var heads = [['lok', /^loknummer$/], ['zug', /^zugnummer$/], ['vn', /^von\/nach$/], ['ueber', /^über$/], ['km', /^km$/]].map(function (h) {
+        var i = items.filter(function (q) { return Math.abs(q.y - lokH.y) <= 4 && h[1].test(pdfKey(q.s)); })[0];
+        return i ? { k: h[0], c: (i.x + i.e) / 2 } : null;
+      });
+      if (heads.some(function (h) { return !h; })) return null;
+      var rows = [];
+      items.filter(function (i) { return i.y > lokH.y + 6 && i.y < zTop; }).sort(function (a, b) { return a.y - b.y; }).forEach(function (i) {
+        var r = rows[rows.length - 1];
+        if (r && Math.abs(r.y - i.y) <= 5) r.a.push(i); else rows.push({ y: i.y, a: [i] });
+      });
+      rows.forEach(function (r) {
+        r.a.sort(function (a, b) { return a.x - b.x; });
+        var t = { lok: '', zug: '', vn: '', ueber: '', km: '' }, one = r.a.length === 1 ? r.a[0] : null;
+        if (one && one.x < lokH.x && one.e - one.x > 90) { bem.push(one.s); return; }
+        r.a.forEach(function (i) {
+          var x = i.e - i.x > 70 ? i.x + 10 : (i.x + i.e) / 2, best = heads[0];
+          heads.forEach(function (h) { if (Math.abs(h.c - x) < Math.abs(best.c - x)) best = h; });
+          t[best.k] = t[best.k] ? t[best.k] + ' ' + i.s : i.s;
+        });
+        t.km = num(t.km);
+        if (!t.zug && !t.vn && !t.ueber && !t.km && !/^(stwg\b|\d{3,4}([ .]?\d){3,4}$)/i.test(t.lok)) { if (t.lok) bem.push(t.lok); return; }
+        trips.push(t);
+      });
+      set('bemerk', bem.join('\n'));
+      if (!Object.keys(f).length && !trips.length) return null;
+      if (!trips.length) trips.push({ lok: '', zug: '', vn: '', ueber: '', km: '' });
+      return { fields: f, checks: ck, trips: trips };
+    }
+    function pdfDays(buf, prog) {
+      var days = {}, n = 0, doc;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', location.href).href;
+      return pdfjsLib.getDocument({ data: buf }).promise.then(function (d) {
+        doc = d; var p = Promise.resolve();
+        for (var i = 1; i <= doc.numPages; i++) (function (nr) {
+          p = p.then(function () { prog(nr, doc.numPages); return doc.getPage(nr); }).then(pdfItems).then(function (items) {
+            /* Jeder Tag beginnt an seiner Datumsüberschrift und reicht bis zur nächsten */
+            var hd = items.filter(function (i) { return PDF_DATE.test(i.s); }).sort(function (a, b) { return a.y - b.y; });
+            hd.forEach(function (h, j) {
+              var m = PDF_DATE.exec(h.s), day = m[3] + '-' + p2(SHM[m[2].toLowerCase()]) + '-' + p2(+m[1]), bottom = j + 1 < hd.length ? hd[j + 1].y - 6 : 1e9;
+              var r = pdfDay(items.filter(function (i) { return i.y > h.y + 6 && i.y < bottom; }));
+              if (r && !days[day]) { days[day] = r; n++; }
+            });
+          });
+        })(i);
+        return p.then(function () { doc.destroy(); return { app: 'fahrtenkalender-tage', days: days, n: n }; });
+      });
     }
     /* ---------- PDF-Export (A5): Monatsübersicht und Tageskarten ---------- */
     var xpLoaded = null, MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -5743,6 +5868,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             $('#vw-imp').value = JSON.stringify({ app: res.app, days: res.days });
             xm.textContent = 'Excel gelesen: ' + res.n + ' Tage (' + ks[0].split('-').reverse().join('.') + ' bis ' + ks[ks.length - 1].split('-').reverse().join('.') + '). Jetzt „Tage hinzufügen“ tippen. Vorhandene Tage bleiben unverändert.';
           }).catch(function (er) { xm.className = 'msg err'; xm.textContent = 'Die Excel konnte nicht gelesen werden' + (er && er.message ? ': ' + er.message : '.'); });
+          return;
+        }
+        if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+          var pm = function (t, ok) { var m = $('#vw-imsg'); if (m) { m.hidden = false; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } };
+          pm('PDF wird gelesen …', true); $('#vw-imp').value = '';
+          Promise.all([pdfLoad(), new Promise(function (ok, no) { r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsArrayBuffer(f); })]).then(function (a) {
+            return pdfDays(a[1], function (nr, all) { pm('PDF wird gelesen … Seite ' + nr + ' von ' + all, true); });
+          }).then(function (res) {
+            var ks = Object.keys(res.days).sort();
+            if (!res.n) return pm('In der PDF wurden keine Tage erkannt. Eingescannte Seiten oder Fotos kann die App hier nicht lesen.', false);
+            $('#vw-imp').value = JSON.stringify({ app: res.app, days: res.days });
+            pm('PDF gelesen: ' + res.n + (res.n === 1 ? ' Tag (' : ' Tage (') + ks[0].split('-').reverse().join('.') + ' bis ' + ks[ks.length - 1].split('-').reverse().join('.') + '). Jetzt „Tage hinzufügen“ tippen. Vorhandene Tage bleiben unverändert.', true);
+          }).catch(function (er) { pm('Die PDF konnte nicht gelesen werden' + (er && er.message ? ': ' + er.message : '.'), false); });
           return;
         }
         r.onload = function () {
