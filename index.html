@@ -3255,6 +3255,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
     function fromTrips(items) {
       var all = loadAll(), S = {}, ST = {}, B = {}, V = {}, K = {}, KB = {}, VT = {}, BT = {};
+      var ic1 = null; items.forEach(function (x) { if (x.n === 'IC1 Stwg') ic1 = x.id; });
       Object.keys(all).forEach(function (day) {
         var e = all[day] || {};
         (e.trips || []).forEach(function (t) {
@@ -3263,6 +3264,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           if (!isGf(t.zug)) ks.forEach(function (k) { (S[k] = S[k] || []).push(day); (ST[k] = ST[k] || []).push({ day: day, k: k, z: String(t.zug || '').trim(), v: '' }); });
           var km = parseFloat(String(t.km || '').replace(',', '.')) || 0;
           var b = brOf(t.lok, items); if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
+          /* Nur "Stwg" (oder "Stwg IC1") ohne Wagennummer: im Verlauf von IC1 Stwg zeigen */
+          var sw = String(t.lok || '').trim();
+          if (ic1 && /^stwg\.?(\s*ic\s*-?1)?$/i.test(sw)) (BT[ic1] = BT[ic1] || []).push({ day: day, k: sw, z: String(t.zug || '').trim(), v: String(t.vn || '').trim() });
           parseLok(t.lok).forEach(function (k) {
             (V[k] = V[k] || []).push(day); K[k] = (K[k] || 0) + km;
             var en = { day: day, k: k, z: String(t.zug || '').trim(), v: String(t.vn || '').trim() };
