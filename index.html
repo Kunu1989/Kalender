@@ -174,6 +174,13 @@ body {
   .rail a:hover { background: var(--calc); }
   .rail a[aria-current="page"]:hover { background: var(--rail-act); }
   .rail a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Gleitende Hervorhebung des aktiven Reiters */
+  .rail-ind { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; border-radius: 16px; background: var(--rail-act); opacity: 0; }
+  .rail-ind.on { opacity: 1; }
+  .rail-ind.go { transition: transform .32s cubic-bezier(.22,.8,.3,1), width .32s cubic-bezier(.22,.8,.3,1), height .32s cubic-bezier(.22,.8,.3,1); }
+  .rail a { position: relative; z-index: 1; transition: color .2s; }
+  .rail.has-ind a[aria-current="page"], .rail.has-ind a[aria-current="page"]:hover { background: transparent; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   .wrap { max-width: 760px; }
   body.split .wrap { max-width: 1240px; }
   #view-start .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -7095,5 +7102,32 @@ if(location.hash.indexOf('#info')===0)show();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
+</script>
+<script>
+/* Navigationsleiste: die Hervorhebung gleitet zum aktiven Reiter */
+(function () {
+  var nav = document.querySelector('nav.rail');
+  if (!nav) return;
+  var ind = document.createElement('span');
+  ind.setAttribute('aria-hidden', 'true');
+  ind.className = 'rail-ind go';
+  nav.insertBefore(ind, nav.firstChild);
+  function place(anim) {
+    var a = nav.querySelector('a[aria-current="page"]');
+    if (!a || !a.offsetWidth) { ind.classList.remove('on'); nav.classList.remove('has-ind'); return; }
+    if (!anim) ind.classList.remove('go');
+    ind.style.width = a.offsetWidth + 'px';
+    ind.style.height = a.offsetHeight + 'px';
+    ind.style.transform = 'translate(' + a.offsetLeft + 'px, ' + a.offsetTop + 'px)';
+    ind.classList.add('on'); nav.classList.add('has-ind');
+    if (!anim) { void ind.offsetWidth; ind.classList.add('go'); }
+  }
+  new MutationObserver(function () { place(ind.classList.contains('on')); })
+    .observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+  var t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { place(false); }, 60); });
+  window.addEventListener('load', function () { place(false); });
+  place(false);
+})();
 </script>
 </body></html>
