@@ -644,11 +644,23 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .st { display: inline-flex; align-items: center; }
 .st .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k-g); margin-left: 8px; flex: none; }
 .mo-kom { width: 100%; min-height: 80px; resize: vertical; font: inherit; }
-.fz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-.fz-t { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); display: flex; flex-direction: column; justify-content: center; border-radius: 12px; padding: 8px 12px; min-height: 52px; min-width: 0; cursor: pointer; }
-.fz-t.pl { grid-column: 1; }
+.fz-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; container-type: inline-size; }
+.fz-top { display: flex; gap: 8px; align-items: center; }
+.fz-top .in { flex: 1; min-width: 0; }
+.fz-top .k-ib { flex: none; height: 48px; }
+.fz-t { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); display: grid; grid-template-columns: 74px 32px minmax(0, 1fr) auto; column-gap: 6px; align-items: center; border-radius: 12px; padding: 8px 10px; min-height: 52px; min-width: 0; cursor: pointer; }
+.fz-t.pl { margin-bottom: -4px; }
 .fz-t b { display: block; font-size: 15px; }
-.fz-t span { display: block; font-size: 12.5px; color: var(--muted); }
+.fz-t span { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fz-t .fz-n { color: var(--ink); font-weight: 700; text-align: right; }
+.fz-t .fz-km { text-align: right; }
+.fz-t .fz-d { grid-column: 4; text-align: right; }
+/* Schmal (Handy): km über „zuletzt“, sonst wird die Zeile zu eng */
+@container (max-width: 360px) {
+  .fz-t { grid-template-columns: 78px 36px minmax(0, 1fr); }
+  .fz-t b, .fz-t .fz-n { grid-row: 1 / span 2; }
+  .fz-t .fz-km, .fz-t .fz-d { grid-column: 3; text-align: right; }
+}
 
 .vl-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0 2px; }
 .vl-m { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 2px; }
@@ -3636,7 +3648,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<div class="k-kv"><span>Fahrzeuge gefahren</span><b>' + fzCount(b, items, T) + '</b></div>' +
         '<div class="k-kv"><span>Kilometer gesamt</span><b>' + fkm(T.KB[b.id] || 0) + ' km</b></div></div>' +
         '<div class="k-card"><div class="mo-nav" style="margin-bottom:8px"><button type="button" class="k-ib" data-by="-1" aria-label="Vorheriges Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + bS.year + '</b><button type="button" class="k-ib" data-by="1" aria-label="Nächstes Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>' + monthGrid(r.u, bS.year) + '</div>' +
-        '<div class="k-card"><div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-btab="f" aria-pressed="' + (bS.tab !== 'v') + '">Fahrzeuge</button><button type="button" data-btab="v" aria-pressed="' + (bS.tab === 'v') + '">Verlauf</button></div><input class="in" id="fz-q" type="search" placeholder="Nummer suchen" autocomplete="off" value="' + esc(bS.fq) + '" aria-label="Fahrzeug suchen"><div class="' + (bS.tab === 'v' ? 'vl-l' : 'fz-g') + '" id="fz-list">' + listBody(b, items, T) + '</div></div>';
+        '<div class="k-card"><div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-btab="f" aria-pressed="' + (bS.tab !== 'v') + '">Fahrzeuge</button><button type="button" data-btab="v" aria-pressed="' + (bS.tab === 'v') + '">Verlauf</button></div><div class="fz-top"><input class="in" id="fz-q" type="search" placeholder="Nummer suchen" autocomplete="off" value="' + esc(bS.fq) + '" aria-label="Fahrzeug suchen">' + (bS.tab === 'v' ? '' : '<button type="button" class="k-ib" data-fzsort aria-label="Fahrzeuge sortieren">' + $('#br-sort svg').outerHTML + '</button>') + '</div><div class="' + (bS.tab === 'v' ? 'vl-l' : 'fz-g') + '" id="fz-list">' + listBody(b, items, T) + '</div></div>';
       if (r.own.length) {
         h += '<div class="k-card"><h3>Von Hand nachgetragen</h3>' + r.own.slice().sort().reverse().map(function (d) {
           return '<div class="k-x"><span>' + fmt(d) + '</span><button type="button" data-bxdel="' + d + '" aria-label="Eintrag ' + fmt(d) + ' entfernen">' + XI + '</button></div>';
@@ -3677,7 +3689,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function fzTile(k, T, pl) {
       var f = fzInfo(k, T);
       var xl = !f.n && XLS[k];
-      return '<button type="button" class="fz-t' + (f.n ? '' : FZN[k] ? ' out' : xl ? ' xl' : ' off') + (pl ? ' pl' : '') + (bS.fz === k ? ' sel' : '') + '" data-fz="' + esc(k) + '" aria-pressed="' + (bS.fz === k) + '"><b>' + esc(k) + '</b>' + (f.n || xl || FZN[k] ? '' : '<span>noch nicht gefahren</span>') + '</button>';
+      return '<button type="button" class="fz-t' + (f.n ? '' : FZN[k] ? ' out' : xl ? ' xl' : ' off') + (pl ? ' pl' : '') + (bS.fz === k ? ' sel' : '') + '" data-fz="' + esc(k) + '" aria-pressed="' + (bS.fz === k) + '"><b>' + esc(k) + '</b>' +
+        (f.n ? '<span class="fz-n" title="' + f.n + ' Mal gefahren">' + f.n + '×</span><span class="fz-km">' + ((T.K[k] || 0) > 0 ? fkm(T.K[k]) + ' km' : '') + '</span><span class="fz-d">' + (f.last ? 'zuletzt ' + fmt(f.last) : '') + '</span>'
+          : xl || FZN[k] ? '' : '<span class="fz-d">noch nicht gefahren</span>') + '</button>';
     }
     function fzStat(k, T) {
       var f = fzInfo(k, T);
@@ -3731,6 +3745,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (qt) rows = rows.filter(function (r) { var s = r.join(' '); return s.indexOf(qt) >= 0 || (q && s.replace(/\D/g, '').indexOf(q) >= 0); });
       if (!rows.length) return '<p class="k-empty" style="grid-column:1/-1;margin:0">' + (qt ? 'Kein Fahrzeug gefunden.' : 'Noch kein Fahrzeug erfasst. Es erscheint hier, sobald du es im Formular einträgst.') + '</p>';
       var h = '';
+      if (br.fs && br.fs.m === 'n') {
+        rows = rows.map(function (r, i) { return { r: r, i: i, n: Math.max.apply(null, r.map(function (k) { return fzInfo(k, T).n; })) }; })
+          .sort(function (x, y) { return (br.fs.a ? x.n - y.n : y.n - x.n) || x.i - y.i; }).map(function (x) { return x.r; });
+        h += '<p class="k-sortpill" style="margin:0"><span>Anzahl Fahrten' + (br.fs.a ? ' ↑' : ' ↓') + '</span></p>';
+      }
       rows.forEach(function (r) {
         r.forEach(function (k, i) { h += fzTile(k, T, r.length > 1 && i === 0); });
         if (r.indexOf(bS.fz) >= 0) h += fzStat(bS.fz, T);
@@ -4131,6 +4150,23 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     });
     $('#br-add').addEventListener('click', function () { bS.add = !bS.add; bS.sort = false; renderB(); });
     $('#br-sort').addEventListener('click', function () { if (bS.sort) { bS.sort = false; renderB(); } else bSheet(true); });
+    function fzSheet() {
+      bSheet(false);
+      var m = br.fs && br.fs.m === 'n' ? 'n' : 'o', asc = m === 'n' && br.fs.a;
+      var el = document.createElement('div'); el.id = 'bsh'; el.className = 'bsh';
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Fahrzeuge sortieren');
+      el.innerHTML = '<div class="bsh-bg" data-sx></div><div class="bsh-p"><div class="bsh-g"></div><h3>Fahrzeuge sortieren</h3>' +
+        '<div class="bsh-r' + (m === 'o' ? ' on' : '') + '"><button type="button" class="bsh-b" data-fs="o"><span class="bsh-dot"></span>Nummer</button></div>' +
+        '<div class="bsh-r' + (m === 'n' ? ' on' : '') + '"><button type="button" class="bsh-b" data-fs="n"><span class="bsh-dot"></span>Anzahl Fahrten</button><span class="bsh-seg"><button type="button" data-fs="n" data-sd="0" aria-label="absteigend" aria-pressed="' + (m === 'n' && !asc) + '">↓</button><button type="button" data-fs="n" data-sd="1" aria-label="aufsteigend" aria-pressed="' + asc + '">↑</button></span></div></div>';
+      el.addEventListener('click', function (e) {
+        var b;
+        if (e.target.closest('[data-sx]')) { bSheet(false); return; }
+        if ((b = e.target.closest('[data-fs]'))) { br.fs = { m: b.dataset.fs, a: b.dataset.sd === '1' }; bSave(); bSheet(false); renderB(); }
+      });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Escape') bSheet(false); });
+      document.body.appendChild(el);
+      var f = $('.bsh-r.on .bsh-b', el); if (f) f.focus({ preventScroll: true });
+    }
     function bSheet(open) {
       var o = $('#bsh'); if (o) o.remove();
       if (!open) return;
@@ -4175,6 +4211,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         return;
       }
       if ((b = t.closest('[data-by]'))) { bS.year += +b.dataset.by; renderB(); return; }
+      if (t.closest('[data-fzsort]')) { fzSheet(); return; }
       if ((b = t.closest('[data-btab]'))) { bS.tab = b.dataset.btab; bS.fz = ''; renderB(); return; }
       if ((b = t.closest('[data-fall]'))) { bS.fall = b.dataset.fall; renderB(); return; }
       if ((b = t.closest('[data-goday]'))) { setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
