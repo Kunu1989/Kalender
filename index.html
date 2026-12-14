@@ -369,6 +369,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 
 .trip { display: flex; flex-direction: column; gap: 12px; padding: 0 0 14px; margin-top: 18px; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
 .trip:first-child { margin-top: 0; }
+#trips > .tins { width: 100%; margin-top: 12px; }
 .trip > *:not(.triphead) { margin-left: 12px; margin-right: 12px; }
 .triphead { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .trip > .triphead { background: var(--tile); color: var(--tile-fg); padding: 0 4px 0 14px; }
@@ -1717,6 +1718,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<div class="fld"><label class="lbl" for="km-' + i + '">km</label><input class="in" id="km-' + i + '" data-t="km" type="text" inputmode="decimal" autocomplete="off" value="' + esc(t.km) + '"></div>' +
         zbHtml(t, i) +
         '</div>';
+      /* Zwischen zwei Fahrten einfügen; unter der letzten steht #addtrip */
+      if (i < trips.length - 1) h += '<button type="button" class="btn2 tins" data-tins="' + i + '" aria-label="Fahrt hinzufügen nach Fahrt ' + n + '">+ Fahrt hinzufügen</button>';
     });
     $('#trips').innerHTML = h;
     $$('.zbe').forEach(growTa);
@@ -2152,6 +2155,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var i = +a.dataset.zba; trips[i].zb = (trips[i].zb || []).concat([{ zug: '', zeit: '', ort: '', erl: '' }]);
       renderTrips(); var f = $('#zbt-' + i + '-' + (trips[i].zb.length - 1)); if (f) f.focus();
     } else { var q = a.dataset.zbr.split(':'); trips[+q[0]].zb.splice(+q[1], 1); renderTrips(); }
+  });
+  $('#trips').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-tins]') : null;
+    if (!b) return;
+    var at = +b.dataset.tins + 1, open = {};
+    trips = readTrips();
+    trips.splice(at, 0, emptyTrip());
+    /* aufgeklappte Abschnitte wandern mit ihrer Fahrt mit */
+    Object.keys(kOpen).forEach(function (k) { open[+k >= at ? +k + 1 : k] = kOpen[k]; });
+    kOpen = open;
+    renderTrips();
+    var el = $('#lok-' + at);
+    if (el) el.focus();
   });
   $('#addtrip').addEventListener('click', function () {
     trips = readTrips();
