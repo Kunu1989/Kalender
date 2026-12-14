@@ -644,23 +644,17 @@ textarea.in.zbe { resize: none !important; overflow: hidden; display: block; wid
 .st { display: inline-flex; align-items: center; }
 .st .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k-g); margin-left: 8px; flex: none; }
 .mo-kom { width: 100%; min-height: 80px; resize: vertical; font: inherit; }
-.fz-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; container-type: inline-size; }
+.fz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .fz-top { display: flex; gap: 8px; align-items: center; }
 .fz-top .in { flex: 1; min-width: 0; }
 .fz-top .k-ib { flex: none; height: 48px; }
-.fz-t { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); display: grid; grid-template-columns: 74px 32px minmax(0, 1fr) auto; column-gap: 6px; align-items: center; border-radius: 12px; padding: 8px 10px; min-height: 52px; min-width: 0; cursor: pointer; }
-.fz-t.pl { margin-bottom: -4px; }
+.fz-t { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-content: center; align-items: baseline; border-radius: 12px; padding: 8px 12px; min-height: 52px; min-width: 0; cursor: pointer; }
+.fz-t.pl { grid-column: 1; }
 .fz-t b { display: block; font-size: 15px; }
 .fz-t span { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fz-t .fz-n { color: var(--ink); font-weight: 700; text-align: right; }
-.fz-t .fz-km { text-align: right; }
-.fz-t .fz-d { grid-column: 4; text-align: right; }
-/* Schmal (Handy): km über „zuletzt“, sonst wird die Zeile zu eng */
-@container (max-width: 360px) {
-  .fz-t { grid-template-columns: 78px 36px minmax(0, 1fr); }
-  .fz-t b, .fz-t .fz-n { grid-row: 1 / span 2; }
-  .fz-t .fz-km, .fz-t .fz-d { grid-column: 3; text-align: right; }
-}
+.fz-t .fz-n { color: var(--ink); font-weight: 700; }
+.fz-t .fz-km, .fz-t .fz-d { grid-column: 1 / -1; }
+.fz-t .fz-d { white-space: normal; }
 
 .vl-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0 2px; }
 .vl-m { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 2px; }
@@ -3690,7 +3684,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var f = fzInfo(k, T);
       var xl = !f.n && XLS[k];
       return '<button type="button" class="fz-t' + (f.n ? '' : FZN[k] ? ' out' : xl ? ' xl' : ' off') + (pl ? ' pl' : '') + (bS.fz === k ? ' sel' : '') + '" data-fz="' + esc(k) + '" aria-pressed="' + (bS.fz === k) + '"><b>' + esc(k) + '</b>' +
-        (f.n ? '<span class="fz-n" title="' + f.n + ' Mal gefahren">' + f.n + '×</span><span class="fz-km">' + ((T.K[k] || 0) > 0 ? fkm(T.K[k]) + ' km' : '') + '</span><span class="fz-d">' + (f.last ? 'zuletzt ' + fmt(f.last) : '') + '</span>'
+        (f.n ? '<span class="fz-n" title="' + f.n + ' Mal gefahren">' + f.n + '×</span><span class="fz-km">' + ((T.K[k] || 0) > 0 ? fkm(T.K[k]) + ' km' : '') + '</span>'
           : xl || FZN[k] ? '' : '<span class="fz-d">noch nicht gefahren</span>') + '</button>';
     }
     function fzStat(k, T) {
