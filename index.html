@@ -533,6 +533,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-x button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .k-tiles { display: flex; flex-direction: column; gap: 8px; }
 .mo-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 18px; }
+.mo-pick { display: flex; justify-content: center; gap: 8px; flex: 1; min-width: 0; margin: 0 8px; }
+.mo-pick select.in { width: auto; min-width: 0; height: 44px; padding: 0 6px; font-size: 17px; font-weight: 700; cursor: pointer; }
 .mo-tab { padding: 10px 6px; gap: 0; }
 .mo-h, .mo-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) 60px 44px 60px; gap: 3px; align-items: center; }
 .mo-h { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 0 0 6px; }
@@ -4411,6 +4413,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function allR() { return zRows().concat(ABZ, AUSB); }
     function mkey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
     S.m = mkey(new Date());
+    /* Monat und Jahr per Auswahlliste; Jahre vom ältesten Eintrag bis nächstes Jahr */
+    function pickHtml() {
+      var p = S.m.split('-'), now = new Date().getFullYear(), ys = [now, now + 1, +p[0]];
+      Object.keys(load('fk-schichten-v1', {})).concat(Object.keys(ms)).forEach(function (k) { if (/^\d{4}-/.test(k)) ys.push(+k.slice(0, 4)); });
+      var h = '<div class="mo-pick"><select class="in" id="mo-sm" aria-label="Monat">';
+      MN.forEach(function (n, i) { h += '<option value="' + ('0' + (i + 1)).slice(-2) + '"' + (i + 1 === +p[1] ? ' selected' : '') + '>' + n + '</option>'; });
+      h += '</select><select class="in" id="mo-sy" aria-label="Jahr">';
+      for (var y = Math.min.apply(null, ys), max = Math.max.apply(null, ys); y <= max; y++) h += '<option' + (y === +p[0] ? ' selected' : '') + '>' + y + '</option>';
+      return h + '</select></div>';
+    }
     function rec() { var r = ms[S.m] = ms[S.m] || {}; r.a = r.a || {}; r.f = r.f || {}; r.b = r.b || {}; r.x = r.x || {}; r.c = r.c || ''; return r; }
     function parseT(s) {
       s = String(s || '').trim().replace(',', '.'); if (!s) return null;
@@ -4729,7 +4741,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (S.d) { renderD(body, C); return; }
       $('#mo-back-t').textContent = 'Start';
       $('#h-monat').textContent = 'Monat';
-      var h = '<div class="mo-nav"><button type="button" class="k-ib" data-mm="-1" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + MN[+p[1] - 1] + ' ' + p[0] + '</b><button type="button" class="k-ib" data-mm="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
+      var h = '<div class="mo-nav"><button type="button" class="k-ib" data-mm="-1" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>' + pickHtml() + '<button type="button" class="k-ib" data-mm="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
       h += '<div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-mtab="a" aria-pressed="' + (S.tab === 'a') + '">Arbeitszeit</button><button type="button" data-mtab="z" aria-pressed="' + (S.tab === 'z') + '">Zulagen</button><button type="button" data-mtab="i" aria-pressed="' + (S.tab === 'i') + '">Infos</button></div>';
       if (S.tab === 'i') { h += infoHtml(); body.innerHTML = h; infoPaint(); return; }
       if (S.tab === 'a') {
@@ -4836,6 +4848,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function bind() {
       var body = $('#mo-body');
       body.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.lb) { var rl = rec(); rl.lb = rl.lb || {}; var lv = e.target.value.trim(); if (lv) rl.lb[e.target.dataset.lb] = lv; else delete rl.lb[e.target.dataset.lb]; save(KM, ms); return; } if (e.target.dataset && e.target.dataset.wk) { azCommit(e.target); return; } if (e.target.dataset && (e.target.dataset.iv || e.target.dataset.ig)) { infoCommit(e.target); return; } if (e.target.classList.contains('mo-i')) commit(e.target); });
+      body.addEventListener('change', function (e) {
+        var id = e.target.id; if (id !== 'mo-sm' && id !== 'mo-sy') return;
+        S.m = $('#mo-sy').value + '-' + $('#mo-sm').value; render();
+        var again = $('#' + id); if (again) again.focus({ preventScroll: true });
+      });
       body.addEventListener('input', function (e) {
         if (e.target.id === 'mo-kom') { rec().c = e.target.value; save(KM, ms); }
         if (e.target.id === 'az-kt') { rec().kt = e.target.value; save(KM, ms); }
