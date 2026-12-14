@@ -3734,15 +3734,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     function listBody(b, items, T) { return bS.tab === 'v' ? vList(b, items, T) : fzList(b, items, T); }
+    /* Ohne eigene Wahl folgen die Fahrzeuge der Sortierung „Kilometer“ der Baureihen */
+    function fzOrder() { return br.fs || (br.sm.m === 'k' ? { m: 'k', a: br.sm.a } : { m: 'o', a: false }); }
     function fzList(b, items, T) {
       var rows = fzRows(b, items, T), qt = bS.fq.trim(), q = qt.replace(/\D/g, '');
       if (qt) rows = rows.filter(function (r) { var s = r.join(' '); return s.indexOf(qt) >= 0 || (q && s.replace(/\D/g, '').indexOf(q) >= 0); });
       if (!rows.length) return '<p class="k-empty" style="grid-column:1/-1;margin:0">' + (qt ? 'Kein Fahrzeug gefunden.' : 'Noch kein Fahrzeug erfasst. Es erscheint hier, sobald du es im Formular einträgst.') + '</p>';
       var h = '';
-      if (br.fs && br.fs.m === 'n') {
-        rows = rows.map(function (r, i) { return { r: r, i: i, n: Math.max.apply(null, r.map(function (k) { return fzInfo(k, T).n; })) }; })
-          .sort(function (x, y) { return (br.fs.a ? x.n - y.n : y.n - x.n) || x.i - y.i; }).map(function (x) { return x.r; });
-        h += '<p class="k-sortpill" style="margin:0"><span>Anzahl Fahrten' + (br.fs.a ? ' ↑' : ' ↓') + '</span></p>';
+      var so = fzOrder();
+      if (so.m !== 'o') {
+        rows = rows.map(function (r, i) { return { r: r, i: i, n: Math.max.apply(null, r.map(function (k) { return so.m === 'k' ? T.K[k] || 0 : fzInfo(k, T).n; })) }; })
+          .sort(function (x, y) { return (so.a ? x.n - y.n : y.n - x.n) || x.i - y.i; }).map(function (x) { return x.r; });
+        h += '<p class="k-sortpill" style="margin:0;grid-column:1/-1"><span>' + (so.m === 'k' ? 'Kilometer' : 'Anzahl Fahrten') + (so.a ? ' ↑' : ' ↓') + '</span></p>';
       }
       rows.forEach(function (r) {
         r.forEach(function (k, i) { h += fzTile(k, T, r.length > 1 && i === 0); });
@@ -4146,12 +4149,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#br-sort').addEventListener('click', function () { if (bS.sort) { bS.sort = false; renderB(); } else bSheet(true); });
     function fzSheet() {
       bSheet(false);
-      var m = br.fs && br.fs.m === 'n' ? 'n' : 'o', asc = m === 'n' && br.fs.a;
+      var so = fzOrder();
+      var rows = [['o', 'Nummer'], ['n', 'Anzahl Fahrten'], ['k', 'Kilometer']].map(function (c) {
+        var on = so.m === c[0];
+        return '<div class="bsh-r' + (on ? ' on' : '') + '"><button type="button" class="bsh-b" data-fs="' + c[0] + '"><span class="bsh-dot"></span>' + c[1] + '</button>' +
+          (c[0] === 'o' ? '' : '<span class="bsh-seg"><button type="button" data-fs="' + c[0] + '" data-sd="0" aria-label="absteigend" aria-pressed="' + (on && !so.a) + '">↓</button><button type="button" data-fs="' + c[0] + '" data-sd="1" aria-label="aufsteigend" aria-pressed="' + (on && !!so.a) + '">↑</button></span>') + '</div>';
+      }).join('');
       var el = document.createElement('div'); el.id = 'bsh'; el.className = 'bsh';
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Fahrzeuge sortieren');
-      el.innerHTML = '<div class="bsh-bg" data-sx></div><div class="bsh-p"><div class="bsh-g"></div><h3>Fahrzeuge sortieren</h3>' +
-        '<div class="bsh-r' + (m === 'o' ? ' on' : '') + '"><button type="button" class="bsh-b" data-fs="o"><span class="bsh-dot"></span>Nummer</button></div>' +
-        '<div class="bsh-r' + (m === 'n' ? ' on' : '') + '"><button type="button" class="bsh-b" data-fs="n"><span class="bsh-dot"></span>Anzahl Fahrten</button><span class="bsh-seg"><button type="button" data-fs="n" data-sd="0" aria-label="absteigend" aria-pressed="' + (m === 'n' && !asc) + '">↓</button><button type="button" data-fs="n" data-sd="1" aria-label="aufsteigend" aria-pressed="' + asc + '">↑</button></span></div></div>';
+      el.innerHTML = '<div class="bsh-bg" data-sx></div><div class="bsh-p"><div class="bsh-g"></div><h3>Fahrzeuge sortieren</h3>' + rows + '</div>';
       el.addEventListener('click', function (e) {
         var b;
         if (e.target.closest('[data-sx]')) { bSheet(false); return; }
@@ -4181,6 +4187,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           if (m === 'o') br.sm = { m: 'o', a: false };
           else if (d !== undefined) br.sm = { m: m, a: d === '1' };
           else if (br.sm.m !== m) br.sm = { m: m, a: false };
+          if (m === 'k') delete br.fs;
           bSave(); bS.add = false; bSheet(false); renderB();
         }
       });
