@@ -188,6 +188,7 @@ body {
   .k-left .k-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; margin-bottom: 4px; }
   #view-start .st-top { display: none; }
   .k-split { display: grid; grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+  #st-body .k-split { grid-template-columns: minmax(340px, 1.2125fr) minmax(0, 0.9375fr); }
   .k-left, .k-right { max-height: calc(100vh - 110px); overflow-y: auto; padding: 2px 4px 12px 2px; }
   .k-ph { border: 1.5px dashed var(--line); border-radius: 16px; padding: 40px 20px; text-align: center; color: var(--muted); }
   .k-it.sel { outline: 2.5px solid var(--tile); outline-offset: -1px; }
@@ -3269,7 +3270,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           if (t.vorlage) { var vp = KET.api.get(t.vorlage); if (vp) vp.k.forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); }
           if (!isGf(t.zug)) ks.forEach(function (k) { (S[k] = S[k] || []).push(day); (ST[k] = ST[k] || []).push({ day: day, k: k, z: String(t.zug || '').trim(), v: '' }); });
           var km = parseFloat(String(t.km || '').replace(',', '.')) || 0;
-          var b = brOf(t.lok, items); if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
+          var b = brOf(t.lok, items), bare = ic1 && /^stwg\.?(\s*ic\s*-?1)?$/i.test(String(t.lok || '').trim()); if (!b && bare) { (B[ic1] = B[ic1] || []).push(day); KB[ic1] = (KB[ic1] || 0) + km; } if (b) { (B[b] = B[b] || []).push(day); KB[b] = (KB[b] || 0) + km; }
           /* Nur "Stwg" (oder "Stwg IC1") ohne Wagennummer: im Verlauf von IC1 Stwg zeigen */
           var sw = String(t.lok || '').trim();
           if (ic1 && /^stwg\.?(\s*ic\s*-?1)?$/i.test(sw)) (BT[ic1] = BT[ic1] || []).push({ day: day, k: sw, z: String(t.zug || '').trim(), v: String(t.vn || '').trim() });
