@@ -3352,7 +3352,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var sc = { abgelaufen: 'x', faellig: 'y', aktuell: 'g' }[sS.f]; if (sc && r.s.c !== sc) return false;
         return !q || (kn(r.k) + ' ' + KD.s[r.k].n).toLowerCase().indexOf(q) >= 0;
       }).sort(function (a, b) {
-        if (sS.f === 'alle') return (pos[a.k] === undefined ? 999 : pos[a.k]) - (pos[b.k] === undefined ? 999 : pos[b.k]);
+        if (sS.f === 'alle') {
+          var pf = function (k) { if (pos[k] !== undefined) return pos[k]; var g = k.replace(/\/.*$/, ''); return pos[g] !== undefined ? pos[g] + 0.5 : 999; };
+          return pf(a.k) - pf(b.k) || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
+        }
         if (!a.vb && !b.vb) return a.k < b.k ? -1 : 1;
         if (!a.vb) return 1; if (!b.vb) return -1;
         return a.vb - b.vb;
