@@ -1648,11 +1648,22 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var t = (m + 30) % 1440;
     return p2(Math.floor(t / 60)) + ':' + p2(t % 60);
   }
-  function syncPause(aid, eid) {
+  /* Dauer der jeweils anderen Pause: 30 Min -> hier 15 Min vorwählen und umgekehrt, sonst 30 Min */
+  function pauseAuto(aid) {
+    var o = aid === 'p1a' ? ['p2a', 'p2e'] : ['p1a', 'p1e'];
+    var oa = toMin($('#' + o[0]).value), oe = toMin($('#' + o[1]).value), d = 30;
+    if (oa !== null && oe !== null) { var od = (oe - oa + 1440) % 1440; if (od === 30) d = 15; else if (od === 15) d = 30; }
+    return d;
+  }
+  function syncPause(aid, eid, noRecalc) {
     var e = $('#' + eid);
     if (e.dataset.touched) return;
-    e.value = plus30($('#' + aid).value);
-    recalc();
+    var m = toMin($('#' + aid).value);
+    if (m === null) e.value = ''; else { var t = (m + pauseAuto(aid)) % 1440; e.value = p2(Math.floor(t / 60)) + ':' + p2(t % 60); }
+    if (!noRecalc) recalc();
+  }
+  function syncOther(id) {
+    if (id === 'p1a' || id === 'p1e') syncPause('p2a', 'p2e'); else if (id === 'p2a' || id === 'p2e') syncPause('p1a', 'p1e');
   }
 
   /* ---- Fahrten ---- */
@@ -2122,6 +2133,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (el.id === 'p1a') delete el.dataset.bauto;
       if (el.id === 'p1a' && (v === '' || v.length === 5)) syncPause('p1a', 'p1e');
       if (el.id === 'p2a' && (v === '' || v.length === 5)) syncPause('p2a', 'p2e');
+      if (/^p[12][ae]$/.test(el.id) && (v === '' || v.length === 5)) syncOther(el.id);
     }
     if (el.dataset && el.dataset.sauto) { if (el.value.trim() === '') delete el.dataset.manual; else el.dataset.manual = '1'; recalc(); }
     if (el.closest && el.closest('#zul')) zGrey();
@@ -2145,6 +2157,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       el.removeAttribute('aria-invalid');
       if (el.id === 'p1a') syncPause('p1a', 'p1e');
       if (el.id === 'p2a') syncPause('p2a', 'p2e');
+      if (/^p[12][ae]$/.test(el.id)) syncOther(el.id);
       recalc();
     }
   });
