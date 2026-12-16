@@ -3236,7 +3236,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         .sort(function (a, b) { return a.o - b.o; });
     }
     var ALIAS = { '0812': '412', '5812': '412', '6812': '412.2', '7812': '412.2' };
-    /* Erstmals gefahren: kein früherer Tag, keine frühere Fahrt am selben Tag, nicht "laut Excel gefahren" */
+    /* Erstmals gefahren: kein früherer Tag, keine frühere Fahrt am selben Tag (Excel-Liste zählt nicht) */
     function erst(lok, day, prev) {
       var ks = parseLok(lok).filter(function (k, i, a) { return a.indexOf(k) === i; });
       if (!ks.length || !day) return '';
@@ -3246,7 +3246,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (d >= day) return;
         ((all[d] || {}).trips || []).forEach(function (t) { parseLok(t.lok).forEach(function (k) { seen[k] = 1; }); });
       });
-      var nw = ks.filter(function (k) { return !seen[k] && !XLS[k]; });
+      var nw = ks.filter(function (k) { return !seen[k]; });
       if (!nw.length) return '';
       return nw.length === ks.length ? 'Erstmals gefahren' : 'Erstmals gefahren: ' + nw.join(', ');
     }
