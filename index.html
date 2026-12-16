@@ -446,6 +446,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kft tbody tr:first-child td { border-top: 0; }
 .kft td:nth-child(1), .kft td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
 .kft tr.kgs td:first-child { white-space: normal; }
+.kft .ke { font-size: 12px; font-weight: 700; color: var(--ok-fg); white-space: normal; line-height: 1.25; margin-top: 2px; }
+.lokh.erst { color: var(--ok-fg); font-weight: 700; white-space: nowrap; }
 .kft .kn { text-align: right; padding-right: 0; white-space: nowrap; }
 .kft th.kn { text-align: right; padding-right: 0; }
 .kft .ku { color: var(--muted); font-size: 14px; }
@@ -1718,7 +1720,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     if (typeof KEN === 'undefined') return;
     $$('#trips input[data-t="lok"]').forEach(function (el) {
       var p = $('#lokh-' + el.id.slice(4)); if (!p) return;
-      var t = KEN.hint(el.value); p.textContent = t; p.hidden = !t;
+      var t = KEN.hint(el.value), er = '';
+      if (!t) { er = KEN.erst(el.value, $('#datum').value, $$('#trips input[data-t="lok"]').slice(0, $$('#trips input[data-t="lok"]').indexOf(el)).map(function (x) { return x.value; })); t = er; }
+      p.textContent = t; p.hidden = !t; p.classList.toggle('erst', !!er);
     });
   }
   function renderTrips() {
@@ -2073,7 +2077,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var zbs = (t.zb || []).map(function (z) { var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · '); return p || z.erl ? '<tr class="kzb"><td colspan="4">Zwangsbremsung' + (p ? ' ' + esc(p) : '') + (z.erl ? '<br>' + esc(z.erl) : '') + '</td></tr>' : ''; }).join('');
       if (!(t.lok || t.zug || t.vn || t.ueber || t.km) && !zbs) return;
       var n = parseFloat(String(t.km || '').replace(/\s/g, '').replace(',', '.')); if (isFinite(n)) { kmSum += n; kmAny = true; }
-      rows += '<tr><td>' + esc(t.lok || '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + esc(t.vn || '') + (t.ueber ? '<div class="ku">über ' + esc(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
+      var er = typeof KEN === 'undefined' ? '' : KEN.erst(t.lok, $('#datum').value, tr.slice(0, tr.indexOf(t)).map(function (x) { return x.lok; }));
+      rows += '<tr><td>' + esc(t.lok || '') + (er ? '<div class="ke">' + esc(er) + '</div>' : '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + esc(t.vn || '') + (t.ueber ? '<div class="ku">über ' + esc(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
     });
     var gs = g('sumkm') || (kmAny ? (Math.round(kmSum * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '');
     var fa = rows ? '<table class="kft"><thead><tr><th>Lok</th><th>Zug</th><th>von / nach</th><th class="kn">km</th></tr></thead><tbody>' + rows + (gs ? '<tr class="kgs"><td colspan="3">Gesamt</td><td class="kn">' + esc(gs) + '</td></tr>' : '') + '</tbody></table>' : '';
@@ -3231,6 +3236,20 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         .sort(function (a, b) { return a.o - b.o; });
     }
     var ALIAS = { '0812': '412', '5812': '412', '6812': '412.2', '7812': '412.2' };
+    /* Erstmals gefahren: kein früherer Tag, keine frühere Fahrt am selben Tag, nicht "laut Excel gefahren" */
+    function erst(lok, day, prev) {
+      var ks = parseLok(lok).filter(function (k, i, a) { return a.indexOf(k) === i; });
+      if (!ks.length || !day) return '';
+      var seen = {}, all = loadAll();
+      (prev || []).forEach(function (l) { parseLok(l).forEach(function (k) { seen[k] = 1; }); });
+      Object.keys(all).forEach(function (d) {
+        if (d >= day) return;
+        ((all[d] || {}).trips || []).forEach(function (t) { parseLok(t.lok).forEach(function (k) { seen[k] = 1; }); });
+      });
+      var nw = ks.filter(function (k) { return !seen[k] && !XLS[k]; });
+      if (!nw.length) return '';
+      return nw.length === ks.length ? 'Erstmals gefahren' : 'Erstmals gefahren: ' + nw.join(', ');
+    }
     function hint(lok) {
       var v = String(lok || '').trim();
       if (!v) return '';
@@ -4346,7 +4365,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       sp.textContent = c + ' fällig';
       a.appendChild(sp);
     }
-    return { showQ: showQ, badge: badge, hint: hint, showS: function () { sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    return { showQ: showQ, badge: badge, hint: hint, erst: erst, showS: function () { sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
