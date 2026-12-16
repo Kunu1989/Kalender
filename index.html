@@ -630,6 +630,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-m thead th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .in-m th[scope="row"] { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--card); }
 .in-m td.cur { color: var(--focus); font-weight: 700; }
+.in-m tfoot td.cur { color: var(--focus); }
 .in-m tfoot th, .in-m tfoot td { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 700; }
 .in-v { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 6px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); min-height: 44px; font-size: 13px; }
 .mo-top { display: flex; justify-content: flex-end; margin-bottom: 6px; }
@@ -4634,7 +4635,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return { R: R, v: v, ag: cur, agY: ag, base: ms._vl || 0 };
     }
     function kmMonthsHtml() {
-      var all = loadAll(), cy = String(new Date().getFullYear()), cm = new Date().getMonth(), M = {}, ys = {};
+      var all = loadAll(), cy = String(new Date().getFullYear()), M = {}, ys = {};
       ys[cy] = 1;
       Object.keys(all).forEach(function (day) {
         var km = parseN((all[day].fields || {}).sumkm) || 0, y = day.slice(0, 4), m = +day.slice(5, 7) - 1;
@@ -4646,9 +4647,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
       var h = '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
       NM.forEach(function (n, m) {
-        h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (y === cy && m === cm ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>';
+        h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (M[y] && M[y][m] > 0 && M[y][m] === Math.max.apply(null, M[y]) ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>';
       });
-      h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + Y.map(function (y) { return '<td>' + f((M[y] || []).reduce(function (a, b) { return a + b; }, 0)) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
+      var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
+      h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + YS.map(function (t) { return '<td' + (t > 0 && t === YM ? ' class="cur"' : '') + '>' + f(t) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
       return h;
     }
     function infoHtml() {
