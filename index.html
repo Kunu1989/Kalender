@@ -1896,7 +1896,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     });
     var b = toMin($('#dbeg').value), e = toMin($('#dend').value);
     var len = (b !== null && e !== null) ? ((e - b + 1440) % 1440) : null;
-    if (!$('#laenge').dataset.manual) $('#laenge').value = len === null ? '' : fmtDur(len);
+    if (!$('#laenge').dataset.manual) $('#laenge').value = len === null ? '' : fmtDur(len).replace(/^(\d):/, '0$1:');
     if ($('#laenge').dataset.manual) { var lmv = /^(\d+):(\d{2})$/.exec($('#laenge').value.trim()); len = lmv ? +lmv[1] * 60 + +lmv[2] : null; }
     var pauses = 0;
     [['p1a', 'p1e'], ['p2a', 'p2e']].forEach(function (x) {
@@ -1909,7 +1909,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var az = sug;
     if (sn === 'kfp' || sn === 'mfp' || sn === 'a209') az = '7:48';
     else if (sn === 'urlaub') az = (tag && tag.getDay() >= 1 && tag.getDay() <= 5) ? '7:48' : '';
-    if (!$('#az1').dataset.manual) $('#az1').value = az;
+    if (!$('#az1').dataset.manual) $('#az1').value = az.replace(/^(\d):/, '0$1:');
     var sum = 0;
     $$('[data-t="km"]').forEach(function (el) {
       var v = parseFloat(String(el.value).replace(',', '.'));
@@ -2153,7 +2153,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var v = el.value;
       if (!/^\d{1,2}:\d{0,2}$/.test(v)) {
         var d = v.replace(/\D/g, '').slice(0, 4);
-        v = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+        v = d.length > 3 ? d.slice(0, 2) + ':' + d.slice(2) : d;
       }
       el.value = v;
       el.removeAttribute('aria-invalid');
@@ -2177,7 +2177,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var el = e.target;
     if (!el.classList || !el.classList.contains('t')) return;
     var n = normTime(el.value);
-    if (n && (el.id === 'laenge' || el.id === 'az1')) n = n.replace(/^0(\d:)/, '$1');
     if (n === null) {
       el.setAttribute('aria-invalid', 'true');
       msg('Uhrzeit prüfen: bitte als hh:mm eingeben.', 'err');
