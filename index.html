@@ -4302,6 +4302,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       (e.trips || []).forEach(function (t) {
         if (t.lok) out.push(['Fahrzeug', String(t.lok)]);
         if (t.zug) out.push(['Zug', String(t.zug)]);
+        if (t.km !== undefined && String(t.km).trim()) out.push(['Kilometer', String(t.km).trim().replace('.', ',') + ' km' + (t.vn ? ' · ' + t.vn : '')]);
         if (t.vn || t.ueber) out.push(['Fahrt', [t.vn, t.ueber ? 'über ' + t.ueber : ''].filter(Boolean).join(' ')]);
         (t.kette || []).forEach(function (k) { if (KD.s[k]) out.push(['Strecke', kn(k) + ' ' + KD.s[k].n]); });
         (t.zb || []).forEach(function (z) {
@@ -4317,6 +4318,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function sqList() {
       var q = SQ.q.trim().toLowerCase(), box = $('#sq-list');
+      if (/^\d+\.\d+$/.test(q)) q = q.replace('.', ',');
       if (!box) return;
       if (q.length < 2) { box.innerHTML = '<p class="k-empty">Mindestens 2 Zeichen eingeben, z. B. 5812 004, Würzburg oder Zwangsbremsung.</p>'; return; }
       var all = loadAll(), res = [];
