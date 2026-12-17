@@ -5834,6 +5834,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       } else if (X.mode === 'monat') {
         if (!X.month) return xpMsg('Bitte einen Monat wählen.', false);
         months = [X.month];
+      } else if (X.mode === 'alle') {
+        var ms = {}; keys.forEach(function (k) { ms[k.slice(0, 7)] = 1; }); months = Object.keys(ms).sort();
       } else {
         months = []; for (var m = 1; m <= 12; m++) months.push(X.year + '-' + p2(m));
       }
@@ -5853,7 +5855,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         /* Beschriftung der Fortsetzungsseiten: letzte bekannte Seite übernehmen */
         var last = ''; for (var i = 1; i <= doc.getNumberOfPages(); i++) { if (lab[i]) last = lab[i]; else lab[i] = last; }
         xpPages(doc, lab);
-        var name = 'Fahrtenbuch_' + (single ? single : X.mode === 'monat' ? X.month : X.year) + '.pdf';
+        var name = 'Fahrtenbuch_' + (single ? single : X.mode === 'monat' ? X.month : X.mode === 'alle' ? 'alle' : X.year) + '.pdf';
         doc.save(name);
         xpMsg('PDF erstellt: ' + name + ' (' + doc.getNumberOfPages() + ' Seiten).', true);
       }).catch(function (er) { xpMsg('Das PDF konnte nicht erstellt werden' + (er && er.message ? ': ' + er.message : '.'), false); });
@@ -5862,9 +5864,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var X = V.x, all = loadAll(), ys = {};
       Object.keys(all).forEach(function (k) { ys[k.slice(0, 4)] = 1; }); var yl = Object.keys(ys).sort();
       var h = '<div class="k-card k-form"><h3>PDF-Export (A5)</h3><p class="vw-p">Monatsübersicht und Tageskarten im A5-Format. Tageskarten gibt es für alle Tage mit Eintrag, auch Ruhe, Urlaub und Krank.</p>' +
-        '<label class="lbl" for="vw-xm">Was exportieren</label><select class="in" id="vw-xm"><option value="monat"' + (X.mode === 'monat' ? ' selected' : '') + '>Monat</option><option value="jahr"' + (X.mode === 'jahr' ? ' selected' : '') + '>Jahr</option><option value="tag"' + (X.mode === 'tag' ? ' selected' : '') + '>Ein Tag</option></select>';
+        '<label class="lbl" for="vw-xm">Was exportieren</label><select class="in" id="vw-xm"><option value="monat"' + (X.mode === 'monat' ? ' selected' : '') + '>Monat</option><option value="jahr"' + (X.mode === 'jahr' ? ' selected' : '') + '>Jahr</option><option value="alle"' + (X.mode === 'alle' ? ' selected' : '') + '>Alle Daten</option><option value="tag"' + (X.mode === 'tag' ? ' selected' : '') + '>Ein Tag</option></select>';
       if (X.mode === 'tag') h += '<label class="lbl" for="vw-xd">Tag</label><input class="in" type="date" id="vw-xd" value="' + esc(X.day) + '">';
       else if (X.mode === 'monat') h += '<label class="lbl" for="vw-xmo">Monat</label><input class="in" type="month" id="vw-xmo" value="' + esc(X.month) + '">';
+      else if (X.mode === 'alle') h += '<p class="vw-p">Alle Monate mit Einträgen in einer PDF: zuerst alle Monatsübersichten, danach die Tageskarten.</p>';
       else h += '<label class="lbl" for="vw-xy">Jahr</label><select class="in" id="vw-xy">' + (yl.length ? yl : [X.year]).map(function (y) { return '<option' + (String(X.year) === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
       if (X.mode !== 'tag') h += '<label class="vw-chk"><input type="checkbox" id="vw-xt"' + (X.cards ? ' checked' : '') + '> Mit Tageskarten</label>';
       h += '<button type="button" class="btn2 main" data-vw="xpdf">PDF erstellen</button><p id="vw-xmsg" class="msg" hidden></p></div>';
