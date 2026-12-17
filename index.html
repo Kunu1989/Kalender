@@ -470,6 +470,22 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-chip { flex: none; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--fb); border-radius: 999px; background: var(--fbg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .k-chip[aria-pressed="true"] { background: var(--tile); border-color: var(--tile); color: var(--tile-fg); }
 .k-chip i { font-style: normal; opacity: .75; margin-left: 4px; }
+#pr-body { display: flex; flex-direction: column; }
+.pf-k { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--k-n); }
+.pf-big { font-size: 24px; font-weight: 800; } .pf-big span { font-size: 15px; font-weight: 600; color: var(--k-n); }
+.pf-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 4px 0; }
+.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); }
+.pf-run { align-self: flex-start; }
+.pf-ch { margin: 2px 0 12px; flex-wrap: wrap; }
+.pf-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; }
+.pf-cat { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: var(--warn-bg); color: var(--k-y); }
+.pf-sub { color: var(--k-n); font-size: 14px; } .pf-t { font-size: 16px; }
+.pf-d { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--k-n); }
+.pf-dl { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.pf-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.btn2.pf-b { min-height: 42px; padding: 0 14px; font-size: 15px; }
+.btn2.pf-g { border-color: var(--k-g); color: var(--k-g); }
+.pf-hl { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--k-n); font: inherit; font-size: 15px; cursor: pointer; }
 .k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
 .k-chip .ct { display: none; }
 .k-chip .ct.keep { display: inline; }
@@ -1316,6 +1332,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="vw-body"></div>
+  </section>
+
+  <!-- ===== Datenprüfung ===== -->
+  <section id="view-pruefung" aria-labelledby="h-pruefung" hidden>
+    <header class="bar">
+      <a class="back" href="#verwaltung" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Verwaltung</span></a>
+      <h1 class="ftitle" id="h-pruefung" tabindex="-1">Datenprüfung</h1>
+    </header>
+    <div id="pr-body"></div>
   </section>
 
   <!-- ===== Suche ===== -->
@@ -5284,6 +5309,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<label class="lbl" for="vw-imp">oder Text einfügen</label><textarea class="in vw-ta" id="vw-imp" autocomplete="off" spellcheck="false" placeholder="Tage-Text hier einfügen"></textarea>' +
         '<button type="button" class="btn2 main" data-vw="imp">Tage hinzufügen</button>' +
         '<p id="vw-imsg" class="msg ' + (V.iok ? 'ok' : 'err') + '"' + (V.imsg ? '' : ' hidden') + '>' + esc(V.imsg) + '</p></div>';
+      h += '<div class="k-card k-form"><h3>Datenprüfung</h3><p class="vw-p">Sucht in allen Tagen nach Auffälligkeiten, zum Beispiel abweichenden Kilometern auf derselben Strecke, falscher Summe oder unstimmigen Zeiten. Was passt, kannst du ausblenden.</p><button type="button" class="btn2 main" data-vw="pruef">Datenprüfung öffnen</button></div>';
       h += xpCard();
       if (V.shot) h += shForm();
       else h += '<div class="k-card k-form"><h3>Tag aus Screenshot</h3><p class="vw-p">Ein Screenshot eines Tages aus deiner Excel-Vorlage. Die App liest die blauen Werte aus und zeigt sie zur Kontrolle an.</p>' +
@@ -6021,6 +6047,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (a === 'shrep') return shSave(true);
         if (a === 'shno') { V.shot = null; return paint(); }
         if (a === 'xpdf') return xpRun();
+        if (a === 'pruef') { location.hash = '#datenpruefung'; return; }
         if (a === 'imp') return importDays();
         if (a === 'link') return connect();
         if (a === 'merge') return done(V.ask, false);
@@ -6063,17 +6090,170 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     };
   })();
 
+  /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
+  var PRF = (function () {
+    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok']];
+    var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
+    function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
+    function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
+    function num(s) { s = String(s == null ? '' : s).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
+    function r1(n) { return Math.round(n * 10) / 10; }
+    function fm(n) { return String(r1(n)).replace('.', ','); }
+    function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
+    function dl(day) { var d = parseIso(day); return d ? shortLabel(d) : day; }
+    function dur(s) { var m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '').trim()); return m ? +m[1] * 60 + +m[2] : null; }
+    function ueN(u) { return String(u || '').toLowerCase().replace(/offenbach/g, 'fo').split(/[,\s\/]+/).filter(Boolean).sort().join(','); }
+    function days() { var a = loadAll(); return Object.keys(a).filter(function (k) { return /^\d{4}-\d\d-\d\d$/.test(k); }).sort().map(function (k) { return [k, a[k] || {}]; }); }
+
+    function scan() {
+      var D = days(), out = [], G = {}, LK = {}, nt = 0;
+      D.forEach(function (e) {
+        var day = e[0], f = e[1].fields || {}, T = e[1].trips || [];
+        nt += T.length;
+        /* Kilometer je Strecke */
+        T.forEach(function (t, i) {
+          var km = num(t.km), p = String(t.vn || '').split(/\s*[–—-]\s*/);
+          if (km === null || p.length !== 2 || !p[0].trim() || !p[1].trim() || isGf(t.zug)) return;
+          var ps = [p[0].trim(), p[1].trim()].sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+          var key = ps[0].toLowerCase() + '–' + ps[1].toLowerCase() + '~' + ueN(t.ueber);
+          var g = G[key] = G[key] || { lbl: String(t.vn).trim() + (String(t.ueber || '').trim() ? ' über ' + String(t.ueber).trim() : ''), key: key, v: {} };
+          var vk = String(r1(km)); (g.v[vk] = g.v[vk] || []).push({ day: day, i: i, zug: t.zug || '' });
+        });
+        /* Summe km */
+        var s = 0, any = false; T.forEach(function (t) { var k = num(t.km); if (k !== null) { s += k; any = true; } });
+        var g0 = num(f.sumkm);
+        if (any && g0 !== null && Math.abs(r1(s) - g0) > 0.05) out.push({ cat: 'sum', id: 'sum~' + day + '~' + fm(g0) + '~' + fm(s), day: day, title: dl(day), txt: 'Fahrten ergeben ' + fm(s) + ' km, „Summe km“ steht bei ' + fm(g0), act: { t: 'Auf ' + fm(s) + ' setzen', k: 'sumset', day: day, val: fm(s) }, lab: dl(day) + ': Summe km ' + fm(g0) });
+        /* Zeiten */
+        var b = toMin(f.dbeg), en = toMin(f.dend), l = dur(f.laenge);
+        if (b !== null && en !== null) {
+          var du = (en - b + 1440) % 1440, hm = function (m) { return Math.floor(m / 60) + ':' + p2(m % 60); };
+          if (l !== null && l !== du) out.push({ cat: 'zeit', id: 'zl~' + day + '~' + f.laenge + '~' + hm(du), day: day, title: dl(day), txt: 'Schichtlänge steht bei ' + f.laenge + ', Beginn–Ende (' + f.dbeg + '–' + f.dend + ') ergibt ' + hm(du), act: { t: 'Auf ' + hm(du) + ' setzen', k: 'lenset', day: day, val: hm(du) }, lab: dl(day) + ': Schichtlänge ' + f.laenge });
+          if (l !== null && l > 840) out.push({ cat: 'zeit', id: 'z14~' + day + '~' + f.laenge, day: day, title: dl(day), txt: 'Schichtlänge über 14 Stunden (' + f.laenge + ')', lab: dl(day) + ': Schicht über 14 h' });
+          [['p1a', 'p1e', 'Pause 1'], ['p2a', 'p2e', 'Pause 2']].forEach(function (pp) {
+            var pa = toMin(f[pp[0]]), pe = toMin(f[pp[1]]); if (pa === null || pe === null) return;
+            var tx = f[pp[0]] + '–' + f[pp[1]];
+            if (pe < pa && pa - pe < 720) { out.push({ cat: 'zeit', id: 'zp~' + day + '~' + tx, day: day, title: dl(day), txt: pp[2] + ' endet vor ihrem Beginn (' + tx + ')', lab: dl(day) + ': ' + pp[2] + ' ' + tx }); return; }
+            var ins = function (x) { return (x - b + 1440) % 1440 <= du; };
+            if (!ins(pa) || !ins(pe)) out.push({ cat: 'zeit', id: 'zo~' + day + '~' + tx, day: day, title: dl(day), txt: pp[2] + ' (' + tx + ') liegt nicht in der Schicht (' + f.dbeg + '–' + f.dend + ')', lab: dl(day) + ': ' + pp[2] + ' außerhalb der Schicht' });
+          });
+        }
+        /* Loknummern */
+        T.forEach(function (t, i) {
+          String(t.lok || '').split('/').forEach(function (x) {
+            x = x.trim(); if (!x) return;
+            var o = LK[x] = LK[x] || { n: 0, d: [] }; o.n++; o.d.push({ day: day, i: i });
+          });
+        });
+      });
+      /* Kilometer: abweichende Werte je Strecke */
+      Object.keys(G).forEach(function (k) {
+        var g = G[k], vs = Object.keys(g.v); if (vs.length < 2) return;
+        vs.sort(function (a, b) { return g.v[b].length - g.v[a].length; });
+        var top = g.v[vs[0]].length > g.v[vs[1]].length ? vs[0] : null;
+        vs.forEach(function (v) {
+          if (v === top) return;
+          var tg = top !== null ? top : (vs.length === 2 ? vs[0] === v ? vs[1] : vs[0] : null);
+          var L = g.v[v], ds = {}; L.forEach(function (x) { ds[x.day] = 1; });
+          var dk = Object.keys(ds).sort();
+          out.push({ cat: 'km', id: 'km~' + g.key + '~' + v, title: g.lbl, days: dk, day: dk.length === 1 ? dk[0] : '', diff: tg !== null ? Math.abs(+v - +tg) : 999,
+            txt: fm(+v) + ' km eingetragen' + (dk.length > 1 ? ' (' + L.length + '×)' : '') + (tg !== null ? ' · sonst <b>' + fm(+tg) + ' km</b> (' + g.v[tg].length + '×)' : ''),
+            sub: dk.length === 1 ? dl(dk[0]) + (L[0].zug ? ' · Zug ' + L[0].zug : '') : '',
+            act: tg !== null ? { t: 'Auf ' + fm(+tg) + ' ändern' + (L.length > 1 ? ' (' + L.length + '×)' : ''), k: 'kmset', list: L, val: fm(+tg) } : null, lab: g.lbl + ': ' + fm(+v) + ' km' });
+        });
+      });
+      out.sort(function (a, b) { return a.cat === 'km' && b.cat === 'km' ? a.diff - b.diff : 0; });
+      /* Lok: unübliche Schreibweise, einmalige Nummer die einer häufigen gleicht */
+      var fmt = /^(\d{3,4} \d{3}|Stwg \d{3}|Stwg|Stwg IC1)$/, keys = Object.keys(LK);
+      keys.forEach(function (x) {
+        var o = LK[x], ds = {}; o.d.forEach(function (y) { ds[y.day] = 1; }); var dk = Object.keys(ds).sort();
+        if (!fmt.test(x)) { out.push({ cat: 'lok', id: 'lf~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Ungewöhnliche Schreibweise der Loknummer' + (o.n > 1 ? ' (' + o.n + '×)' : ''), lab: 'Lok „' + x + '“' }); return; }
+        if (o.n === 1 && /^\d{3,4} \d{3}$/.test(x)) {
+          var sim = keys.filter(function (y) { return y !== x && y.length === x.length && LK[y].n >= 6 && /^\d{3,4} \d{3}$/.test(y) && y.split('').filter(function (c, j) { return c !== x.charAt(j); }).length === 1; });
+          sim.sort(function (a, b) { return LK[b].n - LK[a].n; });
+          if (sim.length) out.push({ cat: 'lok', id: 'ls~' + x, title: x, days: dk, day: dk[0], sub: dl(dk[0]), txt: 'Kommt nur einmal vor · ähnlich <b>' + sim[0] + '</b> (' + LK[sim[0]].n + '×)', act: { t: 'Auf ' + sim[0] + ' ändern', k: 'lokset', from: x, val: sim[0], list: o.d }, lab: 'Lok „' + x + '“ (einmalig)' });
+        }
+      });
+      V.days = D.length; V.trips = nt; return out;
+    }
+    function run() {
+      var I = ign(), a = scan();
+      a.forEach(function (x, i) { x.n = i; x.hidden = !!I[x.id]; });
+      V.all = a;
+    }
+    function apply(x) {
+      var A = loadAll(), a = x.act, n = 0;
+      function tot(e) { var s = 0; (e.trips || []).forEach(function (t) { var k = num(t.km); if (k !== null) s += k; }); return r1(s); }
+      if (a.k === 'kmset') {
+        a.list.forEach(function (y) {
+          var e = A[y.day]; if (!e || !e.trips || !e.trips[y.i]) return;
+          var old = tot(e), f = e.fields = e.fields || {}, cur = num(f.sumkm);
+          e.trips[y.i].km = a.val; n++;
+          if (cur === null || Math.abs(cur - old) < 0.05) f.sumkm = fm(tot(e));
+        });
+      } else if (a.k === 'sumset' || a.k === 'lenset') {
+        var e = A[a.day]; if (e) { (e.fields = e.fields || {})[a.k === 'sumset' ? 'sumkm' : 'laenge'] = a.val; n = 1; }
+      } else if (a.k === 'lokset') {
+        a.list.forEach(function (y) {
+          var e = A[y.day], t = e && e.trips && e.trips[y.i]; if (!t) return;
+          t.lok = String(t.lok).split('/').map(function (p) { return p.trim() === a.from ? a.val : p.trim(); }).join(' / '); n++;
+        });
+      }
+      if (n) localStorage.setItem(STORE, JSON.stringify(A));
+      return n;
+    }
+    function paint() {
+      var all = V.all, vis = all.filter(function (x) { return !x.hidden; }), hid = all.filter(function (x) { return x.hidden; });
+      var cn = { alle: vis.length }; CATS.forEach(function (c) { cn[c[0]] = vis.filter(function (x) { return x.cat === c[0]; }).length; });
+      var h = '<div class="k-card"><div class="pf-k">Geprüft: ' + V.days + ' Tage, ' + V.trips + ' Fahrten</div>' +
+        '<div class="pf-big">' + vis.length + (vis.length === 1 ? ' Auffälligkeit' : ' Auffälligkeiten') + (hid.length ? ' <span>· ' + hid.length + ' ausgeblendet</span>' : '') + '</div>';
+      if (vis.length) h += '<div class="pf-bar" aria-hidden="true">' + CATS.map(function (c, i) { return cn[c[0]] ? '<i class="pf-s' + i + '" style="flex:' + cn[c[0]] + '"></i>' : ''; }).join('') + '</div>';
+      h += '<button type="button" class="btn2 main pf-run" data-pa="run">Jetzt prüfen</button>' +
+        '<p class="vw-p">„Passt so“ blendet eine Auffälligkeit dauerhaft aus, auch auf deinen anderen Geräten. Sie bleibt unter „Ausgeblendete anzeigen“ erreichbar.</p></div>';
+      if (V.note) h += '<p class="msg ok">' + esc(V.note) + '</p>';
+      h += '<div class="k-chips pf-ch">' + [['alle', 'Alle']].concat(CATS).map(function (c) { return '<button type="button" class="k-chip" data-pc="' + c[0] + '" aria-pressed="' + (V.cat === c[0]) + '">' + c[1] + '<i>' + cn[c[0]] + '</i></button>'; }).join('') + '</div>';
+      var list = (V.hid ? hid : vis).filter(function (x) { return V.cat === 'alle' || x.cat === V.cat; });
+      if (!list.length) h += '<div class="k-card"><p class="vw-p">' + (V.hid ? 'Nichts ausgeblendet.' : 'Alles in Ordnung, nichts Auffälliges gefunden.') + '</p></div>';
+      list.slice(0, 200).forEach(function (x) {
+        var cl = CATS.filter(function (c) { return c[0] === x.cat; })[0][1];
+        h += '<div class="k-card pf-c"><div class="pf-h"><b>' + esc(x.title) + '</b><span class="pf-cat">' + cl + '</span></div>' +
+          (x.sub ? '<div class="pf-sub">' + esc(x.sub) + '</div>' : '') +
+          '<div class="pf-t">' + (/<b>/.test(x.txt) ? x.txt.replace(/<(?!\/?b>)[^>]*>/g, '') : esc(x.txt)) + '</div>' +
+          (x.days && x.days.length > 1 ? '<div class="pf-d">' + x.days.slice(0, 8).map(function (d) { return '<button type="button" class="pf-dl" data-goday="' + d + '">' + esc(dl(d)) + '</button>'; }).join('') + (x.days.length > 8 ? '<span>+' + (x.days.length - 8) + ' weitere</span>' : '') + '</div>' : '') +
+          '<div class="pf-a">' + (V.hid ? '<button type="button" class="btn2 pf-b" data-pa="un" data-pi="' + x.n + '">Wieder anzeigen</button>' :
+            (x.act ? '<button type="button" class="btn2 pf-b pf-g" data-pa="act" data-pi="' + x.n + '">' + esc(x.act.t) + '</button>' : '') + '<button type="button" class="btn2 pf-b" data-pa="ok" data-pi="' + x.n + '">Passt so</button>') +
+          (x.day ? '<button type="button" class="btn2 pf-b" data-goday="' + x.day + '">Zum Tag</button>' : '') + '</div></div>';
+      });
+      if (list.length > 200) h += '<p class="vw-p">Es werden die ersten 200 gezeigt, den Rest siehst du nach dem Abarbeiten.</p>';
+      if (hid.length || V.hid) h += '<button type="button" class="pf-hl" data-pa="hid">' + (V.hid ? '‹ Zurück zu den Auffälligkeiten' : 'Ausgeblendete anzeigen (' + hid.length + ') ›') + '</button>';
+      $('#pr-body').innerHTML = h;
+    }
+    $('#pr-body').addEventListener('click', function (e) {
+      var g = e.target.closest('[data-goday]'); if (g) { setDate(parseIso(g.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
+      var c = e.target.closest('[data-pc]'); if (c) { V.cat = c.dataset.pc; return paint(); }
+      var b = e.target.closest('[data-pa]'); if (!b) return;
+      var a = b.dataset.pa, x = V.all[+b.dataset.pi]; V.note = '';
+      if (a === 'run') { run(); V.note = 'Geprüft.'; return paint(); }
+      if (a === 'hid') { V.hid = !V.hid; return paint(); }
+      if (!x) return;
+      if (a === 'ok') { var I = ign(); I[x.id] = { t: Date.now(), x: x.lab || x.title }; ignPut(I); x.hidden = true; return paint(); }
+      if (a === 'un') { var J = ign(); delete J[x.id]; ignPut(J); x.hidden = false; return paint(); }
+      if (a === 'act' && x.act) { flushSave(); var n = apply(x); run(); V.note = n ? (n === 1 ? 'Geändert: 1 Eintrag.' : 'Geändert: ' + n + ' Einträge.') : 'Nichts geändert.'; return paint(); }
+    });
+    return { show: function () { V.cat = 'alle'; V.hid = false; V.note = ''; run(); paint(); } };
+  })();
+
   /* ---- Ansichten ---- */
   function route(focus) {
     combos.forEach(function (c) { c.close(false); });
     var h = location.hash;
-    var v = h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h.indexOf('#info') === 0 ? 'info' : 'start';
-    ['start', 'fahrt', 'suche', 'verwaltung', 'strecke', 'baureihen', 'monat', 'info'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
+    var v = h === '#datenpruefung' ? 'pruefung' : h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h.indexOf('#info') === 0 ? 'info' : 'start';
+    ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
     document.body.setAttribute('data-v', v); if (v !== 'strecke' && v !== 'baureihen') document.body.classList.remove('split');
-    [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === (v === 'pruefung' ? 'verwaltung' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'fahrt') growBem();
     if (v === 'suche') KEN.showQ();
     if (v === 'verwaltung') SYNC.show();
+    if (v === 'pruefung') PRF.show();
     if (v === 'start') KEN.badge();
     if (v === 'strecke') KEN.showS();
     if (v === 'baureihen') KEN.showB();
