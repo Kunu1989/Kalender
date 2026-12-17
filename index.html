@@ -6162,16 +6162,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
       });
       out.sort(function (a, b) { return a.cat === 'km' && b.cat === 'km' ? a.diff - b.diff : 0; });
-      /* Lok: unübliche Schreibweise, einmalige Nummer die einer häufigen gleicht */
+      /* Lok: unübliche Schreibweise */
       var fmt = /^(\d{3,4} \d{3}|Stwg \d{3}|Stwg|Stwg IC1)$/, keys = Object.keys(LK);
       keys.forEach(function (x) {
         var o = LK[x], ds = {}; o.d.forEach(function (y) { ds[y.day] = 1; }); var dk = Object.keys(ds).sort();
         if (!fmt.test(x)) { out.push({ cat: 'lok', id: 'lf~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Ungewöhnliche Schreibweise der Loknummer' + (o.n > 1 ? ' (' + o.n + '×)' : ''), lab: 'Lok „' + x + '“' }); return; }
-        if (o.n === 1 && /^\d{3,4} \d{3}$/.test(x)) {
-          var sim = keys.filter(function (y) { return y !== x && y.length === x.length && LK[y].n >= 6 && /^\d{3,4} \d{3}$/.test(y) && y.split('').filter(function (c, j) { return c !== x.charAt(j); }).length === 1; });
-          sim.sort(function (a, b) { return LK[b].n - LK[a].n; });
-          if (sim.length) out.push({ cat: 'lok', id: 'ls~' + x, title: x, days: dk, day: dk[0], sub: dl(dk[0]), txt: 'Kommt nur einmal vor · ähnlich <b>' + sim[0] + '</b> (' + LK[sim[0]].n + '×)', act: { t: 'Auf ' + sim[0] + ' ändern', k: 'lokset', from: x, val: sim[0], list: o.d }, lab: 'Lok „' + x + '“ (einmalig)' });
-        }
       });
       V.days = D.length; V.trips = nt; return out;
     }
