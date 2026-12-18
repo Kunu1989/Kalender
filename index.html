@@ -507,6 +507,13 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-t { fill: var(--ink); font-weight: 600; }
 .mp-e { fill: none; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .mp-g { fill: none; stroke: var(--muted); stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: .75; pointer-events: none; }
+.mp-p { fill: none; stroke-width: 4.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mp-p.p1, .mp-lg i.p1 { stroke: #d9480f; background: #d9480f; }
+.mp-p.p2, .mp-lg i.p2 { stroke: #0b7285; background: #0b7285; }
+.mp-lg { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; min-height: 30px; font-size: 13px; font-weight: 600; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.mp-lgs { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.mp.ed .mp-lgs { display: none; }
+.mp-lg i { display: inline-block; width: 18px; height: 5px; border-radius: 3px; }
 .mp-e.r { stroke: var(--tile); }
 .mp-e.s { stroke: var(--muted); stroke-width: 1.6px; stroke-dasharray: 5 4; }
 .mp-n { fill: var(--card); stroke: var(--ink); pointer-events: none; }
@@ -2619,6 +2626,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       clamp(); apply();
     }
     function pts() { return Object.keys(S.ptr).map(function (i) { return S.ptr[i]; }); }
+    var PROBE = [['Süd 005/1', 'p1', ['NBG-DUT', 'DUT-RWD', 'RWD-RPF', 'RPF-REG']], ['Süd 350', 'p2', ['ING-RWD']]];
+    function probePath(keys) {
+      return keys.map(function (k) {
+        var g = GEOR[k]; if (!g) return '';
+        return 'M' + g.split(' ').map(function (q) { var c = q.split(','); return X(c[0] / 1000).toFixed(2) + ' ' + Y(c[1] / 1000).toFixed(2); }).join('L');
+      }).join('');
+    }
     function netPath() {
       var parts = [];
       for (var i = 0; i < GEOT.length; i++) {
@@ -2663,10 +2677,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<path class="mp-de" d="' + path(GEOM.o) + '"/><path class="mp-bl" d="' + path(GEOM.b) + '"/>';
       Object.keys(GEOM.c).forEach(function (c) { var q = GEOM.c[c], x = X(q[1]).toFixed(2), y = Y(q[0]).toFixed(2); h += '<circle class="mp-cd" cx="' + x + '" cy="' + y + '" r="1"/><text class="mp-ct" data-x="' + x + '" data-y="' + y + '">' + esc2(c) + '</text>'; });
       h += '<path class="mp-g" d="' + netPath() + '"/>';
+      PROBE.forEach(function (q) { h += '<path class="mp-p ' + q[1] + '" d="' + probePath(q[2]) + '"/>'; });
       NET.n.forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<circle class="mp-n" data-id="' + n.id + '" data-l="' + lvl(n) + '" cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="2"/>'; });
       NET.n.forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<text class="mp-t" data-id="' + n.id + '" data-l="' + lvl(n) + '" data-x="' + p[0].toFixed(2) + '" data-y="' + p[1].toFixed(2) + '">' + esc2(nm(n.s)) + '</text>'; });
       h += '</g></svg>';
-      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button></div>' +
+      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button>' + '</div><div class="mp-lgs">' + PROBE.map(function (q) { return '<span class="mp-lg"><i class="' + q[1] + '"></i>' + q[0] + '</span>'; }).join('') + '</div>' +
         '<div class="mp-z"><button type="button" data-mz="in" aria-label="Vergrößern">+</button><button type="button" data-mz="out" aria-label="Verkleinern">−</button><button type="button" data-mz="fit" aria-label="Alles zeigen">⌂</button></div>' +
         '<div class="mp-info" hidden></div>';
       el.innerHTML = h;
@@ -3720,7 +3735,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function renderM(body) {
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp" id="mp"></div>' +
-        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Orte an ihrer wirklichen Lage. Graue Linien: elektrifiziertes Streckennetz in Bayern. Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
+        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Orte an ihrer wirklichen Lage. Graue Linien: elektrifiziertes Streckennetz in Bayern. Farbig: Probe-Strecken Süd 005/1 und Süd 350. Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp'));
     }
     function tabsH() {
