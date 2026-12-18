@@ -222,6 +222,9 @@ body {
   .rail a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     padding: 7px 0 6px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; transition: color .2s; }
   .rail a:nth-of-type(n+6) { display: none; }
+  .rail a { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
+  .rail a:active, .rail a:focus { background: transparent; outline: none; }
+  .rail a[aria-current="page"]:active, .rail a[aria-current="page"]:focus { background: transparent; }
   .rail a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .rail a[aria-current="page"] { color: var(--tile); background: var(--rail-act); }
   .rail a:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
@@ -7518,7 +7521,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { place(false); }, 60); });
   window.addEventListener('load', function () { place(false); });
   /* Handy: wird die Leiste ein- oder ausgeblendet (Tastatur) oder ändert sich ihre Größe, Markierung neu setzen */
-  if (window.ResizeObserver) { var raf; new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { place(false); }); }).observe(nav); }
+  if (window.ResizeObserver) { var raf, lw = -1, lh = -1; new ResizeObserver(function () { var w = nav.offsetWidth, h = nav.offsetHeight; if (w === lw && h === lh) return; lw = w; lh = h; cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { place(false); }); }).observe(nav); }
   place(false);
 })();
 </script>
