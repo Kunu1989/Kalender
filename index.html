@@ -6189,6 +6189,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function dl(day) { var d = parseIso(day); return d ? shortLabel(d) : day; }
     function dur(s) { var m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '').trim()); return m ? +m[1] * 60 + +m[2] : null; }
     function ueN(u) { return String(u || '').toLowerCase().replace(/offenbach/g, 'fo').split(/[,\s\/]+/).filter(Boolean).sort().join(','); }
+    /* feste Sollwerte: bis 18.06.2017 und ab 19.06.2017 gelten bei NN–FF andere km */
+    var RULE = { 'ff–nn~fo': { a: '227.1', b: '226.6' }, 'ff–nn~ffo': { a: '228.5', b: '228' } };
     function days() { var a = loadAll(); return Object.keys(a).filter(function (k) { return /^\d{4}-\d\d-\d\d$/.test(k); }).sort().map(function (k) { return [k, a[k] || {}]; }); }
 
     function scan() {
@@ -6201,8 +6203,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           var km = num(t.km), p = String(t.vn || '').split(/\s*[–—-]\s*/);
           if (km === null || p.length !== 2 || !p[0].trim() || !p[1].trim() || isGf(t.zug)) return;
           var ps = [p[0].trim(), p[1].trim()].sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
-          var key = ps[0].toLowerCase() + '–' + ps[1].toLowerCase() + '~' + ueN(t.ueber);
-          var g = G[key] = G[key] || { lbl: String(t.vn).trim() + (String(t.ueber || '').trim() ? ' über ' + String(t.ueber).trim() : ''), key: key, v: {} };
+          var key = ps[0].toLowerCase() + '–' + ps[1].toLowerCase() + '~' + ueN(t.ueber), rl = null, era = '';
+          if (key === 'ff–nn~fo' || key === 'ff–nn~ffo') { era = day < '2017-06-19' ? 'a' : 'b'; rl = RULE[key][era]; key += '~' + era; }
+          var g = G[key] = G[key] || { lbl: String(t.vn).trim() + (String(t.ueber || '').trim() ? ' über ' + String(t.ueber).trim() : '') + (era === 'a' ? ' (bis 18.06.2017)' : era === 'b' ? ' (ab 19.06.2017)' : ''), key: key, v: {}, rule: rl, era: era };
           var vk = String(r1(km)); (g.v[vk] = g.v[vk] || []).push({ day: day, i: i, zug: t.zug || '' });
         });
         /* Summe km */
@@ -6233,16 +6236,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       /* Kilometer: abweichende Werte je Strecke */
       Object.keys(G).forEach(function (k) {
-        var g = G[k], vs = Object.keys(g.v); if (vs.length < 2) return;
+        var g = G[k], vs = Object.keys(g.v);
+        if (!g.rule && vs.length < 2) return;
         vs.sort(function (a, b) { return g.v[b].length - g.v[a].length; });
-        var top = g.v[vs[0]].length > g.v[vs[1]].length ? vs[0] : null;
+        var top = g.rule ? g.rule : (g.v[vs[0]].length > g.v[vs[1]].length ? vs[0] : null);
         vs.forEach(function (v) {
           if (v === top) return;
           var tg = top !== null ? top : (vs.length === 2 ? vs[0] === v ? vs[1] : vs[0] : null);
           var L = g.v[v], ds = {}; L.forEach(function (x) { ds[x.day] = 1; });
           var dk = Object.keys(ds).sort();
           out.push({ cat: 'km', id: 'km~' + g.key + '~' + v, title: g.lbl, days: dk, day: dk.length === 1 ? dk[0] : '', diff: tg !== null ? Math.abs(+v - +tg) : 999,
-            txt: fm(+v) + ' km eingetragen' + (dk.length > 1 ? ' (' + L.length + '×)' : '') + (tg !== null ? ' · sonst <b>' + fm(+tg) + ' km</b> (' + g.v[tg].length + '×)' : ''),
+            txt: fm(+v) + ' km eingetragen' + (dk.length > 1 ? ' (' + L.length + '×)' : '') + (tg !== null ? (g.rule ? ' · ' + (g.era === 'a' ? 'bis 18.06.2017' : 'ab 19.06.2017') + ' gilt <b>' + fm(+tg) + ' km</b>' : ' · sonst <b>' + fm(+tg) + ' km</b> (' + (g.v[tg] || []).length + '×)') : ''),
             sub: dk.length === 1 ? dl(dk[0]) + (L[0].zug ? ' · Zug ' + L[0].zug : '') : '',
             act: tg !== null ? { t: 'Auf ' + fm(+tg) + ' ändern' + (L.length > 1 ? ' (' + L.length + '×)' : ''), k: 'kmset', list: L, val: fm(+tg) } : null, lab: g.lbl + ': ' + fm(+v) + ' km' });
         });
