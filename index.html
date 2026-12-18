@@ -7517,6 +7517,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   var t;
   window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { place(false); }, 60); });
   window.addEventListener('load', function () { place(false); });
+  /* Handy: wird die Leiste ein- oder ausgeblendet (Tastatur) oder ändert sich ihre Größe, Markierung neu setzen */
+  if (window.ResizeObserver) { var raf; new ResizeObserver(function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { place(false); }); }).observe(nav); }
   place(false);
 })();
 </script>
