@@ -2586,7 +2586,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function nm(s) { return s.replace(/ Hbf$/, '').replace(/ \((Main|Saale|Bay)\)/, '').replace(/^Abzw /, ''); }
     function esc2(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    function lvl(n) { return MAJOR[n.id] ? 0 : (/^Abzw|Rbf|tief|\(SFS\)/.test(n.s) ? 2 : 1); }
+    var TOWNS = ['Bebra', 'Gemünden (Main)', 'Aschaffenburg', 'Lutherstadt Wittenberg', 'Lichtenfels', 'Coburg', 'Ansbach', 'Crailsheim', 'Aalen', 'Treuchtlingen', 'Plattling', 'Offenbach', 'Delitzsch', 'Bitterfeld', 'Lohr'];
+    function lvl(n) { return MAJOR[n.id] ? 0 : (/Hbf$/.test(n.s) && !/tief/.test(n.s) || TOWNS.indexOf(n.s) >= 0 ? 1 : 2); }
     function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S.ov)); } catch (e) {} }
     function ll(id) { return S.ov[id] || GEOM.n[id]; }
