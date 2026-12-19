@@ -522,7 +522,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-n.sel { fill: var(--k-y); }
 .k2 { height: calc(100dvh - 210px); min-height: 420px; overflow: hidden; z-index: 0; }
 .k2 .k2m { background: #e9ecef; font-size: 14px; color: var(--muted); padding: 12px; }
-.k2 .mp-ch, .k2 .mp-info { z-index: 1000; }
+.k2 .mp-ch, .k2 .mp-info, .k2 .mp-tl, .k2 .mp-note { z-index: 1000; }
+.k2 .mp-ch .k-chip[hidden] { display: none; }
 .k2 .mp-info button:disabled { opacity: .45; }
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
 .mp-p.mp-rd { stroke: #e03131; }
@@ -3035,7 +3036,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   var KARTE2 = (function () {
     var KV = 'fk-karte2-verlaeufe-v1', LF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/', HOME = [51.3452, 12.3833];
     var OV = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-    var CLAT = 0.03, CLON = 0.045, MAXC = 16;
+    var CLAT = 0.03, CLON = 0.045, MAXC = 30, TILE = null, pend = '', idb = null;
     var Lf = null, lfP = null, M = null, el = null;
     var cells = {}, ways = {}, P = {}, adj = {}, segs = [], grid = {}, busyN = 0, msg = '';
     var st = { mode: '', vk: '', vsel: '', wp: [], sg: [], rdel: false, sel: '', gl: true, orm: false, V: null };
@@ -3112,33 +3113,46 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       for (var y = Math.floor(b.getSouth() / CLAT); y <= Math.floor(b.getNorth() / CLAT); y++) for (var x = Math.floor(b.getWest() / CLON); x <= Math.floor(b.getEast() / CLON); x++) out.push([y, x]);
       return out;
     }
+    function db(cb) {
+      if (idb) return cb(idb);
+      try { var r = indexedDB.open('fk-karte2', 1); r.onupgradeneeded = function () { r.result.createObjectStore('c'); }; r.onsuccess = function () { idb = r.result; cb(idb); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); }
+    }
+    function cget(k, cb) { db(function (d) { if (!d) return cb(null); try { var q = d.transaction('c').objectStore('c').get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+    function cput(k, v) { db(function (d) { if (!d) return; try { d.transaction('c', 'readwrite').objectStore('c').put(v, k); } catch (e) { } }); }
     function fetchCell(c, cb) {
+      var ck = c.join(',');
+      cget(ck, function (v) {
+        if (v && v.t > Date.now() - 90 * 864e5) { (v.w || []).forEach(addWay); return cb(null); }
+        fetchNet(c, function (er, els) { if (!er) { cput(ck, { t: Date.now(), w: els }); els.forEach(addWay); } cb(er); });
+      });
+    }
+    function fetchNet(c, cb) {
       var s = c[0] * CLAT, w = c[1] * CLON, q = '[out:json][timeout:90];way["railway"="rail"](' + s.toFixed(5) + ',' + w.toFixed(5) + ',' + (s + CLAT).toFixed(5) + ',' + (w + CLON).toFixed(5) + ');out geom;', i = 0;
       (function next() {
         if (i >= OV.length) return cb('Gleisdaten konnten nicht geladen werden.');
         var u = OV[i++];
         fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (j) { (j.elements || []).forEach(function (x) { if (x.type === 'way') addWay(x); }); cb(null); })
+          .then(function (j) { cb(null, (j.elements || []).filter(function (x) { return x.type === 'way'; }).map(function (x) { return { id: x.id, geometry: x.geometry }; })); })
           .catch(next);
       })();
     }
-    function ensure(done) {
+    function ensure(done, bb, far) {
       if (!M || !st.gl) return done && done();
-      if (M.getZoom() < 13) { msg = 'Zum Laden der Gleise näher heranzoomen.'; panel(); return done && done(); }
-      var need = cellsFor(M.getBounds()).filter(function (c) { return !cells[c.join(',')]; });
-      if (!need.length) { if (msg) { msg = ''; panel(); } return done && done(); }
-      if (need.length > MAXC) { msg = 'Ausschnitt zu groß, bitte näher heranzoomen.'; panel(); return done && done(); }
-      var k = ++busyN, left = need.length, fail = '';
-      msg = 'Lade Gleise … (' + left + ')'; panel();
-      need.forEach(function (c) {
-        cells[c.join(',')] = 1;
-        fetchCell(c, function (er) {
-          if (er) { fail = er; delete cells[c.join(',')]; }
-          left--; if (left) { msg = 'Lade Gleise … (' + left + ')'; panel(); return; }
-          msg = fail; panel(); if (done) done();
-        });
-      });
+      if (!far && M.getZoom() < 13) { msg = 'Zum Laden der Gleise näher heranzoomen.'; panel(); return done && done(); }
+      var need = cellsFor(bb || M.getBounds()).filter(function (c) { return !cells[c.join(',')]; });
+      if (!need.length) { if (msg && !far) { msg = ''; panel(); } return done && done(); }
+      if (need.length > (far ? 120 : MAXC)) { msg = far ? 'Die beiden Punkte liegen zu weit auseinander.' : 'Ausschnitt zu groß, bitte näher heranzoomen.'; panel(); return done && done('x'); }
+      var left = need.length, fail = '', q = need.slice(), act = 0;
+      need.forEach(function (c) { cells[c.join(',')] = 1; });
+      function upd() { msg = left ? 'Lade Gleise … (' + left + ')' : fail; panel(); }
+      function pump() {
+        while (act < 3 && q.length) (function (c) {
+          act++;
+          fetchCell(c, function (er) { act--; if (er) { fail = er; delete cells[c.join(',')]; } left--; upd(); if (!left) { if (done) done(fail ? 'x' : null); } else pump(); });
+        })(q.shift());
+      }
+      upd(); pump();
     }
     var tmr = null;
     function later() { clearTimeout(tmr); tmr = setTimeout(function () { ensure(); }, 450); }
@@ -3147,10 +3161,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!L1.vr) return; L1.vr.clearLayers();
       Object.keys(st.V).forEach(function (k) {
         var pts = dec(st.V[k]), sel = st.sel === k;
-        var pl = Lf.polyline(pts, { color: sel ? '#e03131' : '#1c7ed6', weight: sel ? 5 : 4, opacity: .85, interactive: st.mode === '' });
+        if (!sel) L1.vr.addLayer(Lf.polyline(pts, { color: '#fff', weight: 8, opacity: .85, interactive: false }));
+        var pl = Lf.polyline(pts, { color: sel ? '#e03131' : '#4dc3ff', weight: sel ? 6 : 5, opacity: 1, interactive: st.mode === '' });
         pl.on('click', function (ev) { Lf.DomEvent.stopPropagation(ev); st.sel = st.sel === k ? '' : k; st.rdel = false; drawV(); panel(); });
         L1.vr.addLayer(pl);
       });
+      updTile();
+    }
+    function updTile() {
+      if (!el) return; var o = el.querySelector('.mp-tl'); if (o) o.remove();
+      if (!st.sel || st.mode || !st.V[st.sel]) return;
+      var th = TILE ? TILE(st.sel) : '', n = document.createElement('div');
+      if (th) { n.className = 'mp-tl'; n.innerHTML = th; } else { n.className = 'mp-note mp-sel'; n.textContent = lab(st.sel); }
+      el.appendChild(n);
     }
     function drawD() {
       if (!L1.draft) return; L1.draft.clearLayers();
@@ -3164,6 +3187,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       ch.querySelector('[data-k2="gl"]').setAttribute('aria-pressed', String(st.gl));
       ch.querySelector('[data-k2="orm"]').setAttribute('aria-pressed', String(st.orm));
       ch.querySelector('[data-k2="vm"]').setAttribute('aria-pressed', String(st.mode !== ''));
+      var dl = ch.querySelector('[data-k2="del"]'); dl.hidden = !(st.sel && !st.mode && st.V[st.sel]); dl.textContent = st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen';
       var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
       if (st.mode === 'pick') {
         var o = '<option value="">Strecke wählen …</option>'; names().forEach(function (k) { o += '<option value="' + esc(k) + '"' + (k === st.vsel ? ' selected' : '') + '>' + esc(lab(k)) + (st.V[k] ? ' ✓' : '') + '</option>'; });
@@ -3171,8 +3195,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       } else if (st.mode === 'draw') {
         h = m + '<div class="mp-it"><b>' + esc(lab(st.vk)) + '</b><span class="mp-s n">' + st.wp.length + (st.wp.length === 1 ? ' Punkt' : ' Punkte') + '</span></div><div class="mp-d" style="margin:2px 0 8px">' + (st.wp.length ? 'Weiter antippen, bis das Ende erreicht ist. Zwischen den Punkten folgt die Linie den einzelnen Gleisen.' : 'Tippe nacheinander Punkte auf dem Gleis an, das gefahren wurde. Gleise werden beim Zoomen automatisch geladen.') + '</div>' +
           '<div class="mp-a"><button type="button" class="btn2" data-k2="undo"' + (st.wp.length ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-k2="save"' + (st.wp.length > 1 ? '' : ' disabled') + '>Speichern</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
-      } else if (st.sel && st.V[st.sel]) {
-        h = m + '<div class="mp-it"><b>' + esc(lab(st.sel)) + '</b><span class="mp-s n">eigener Verlauf</span></div><div class="mp-a" style="margin-top:8px"><button type="button" class="btn2" data-k2="del">' + (st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen') + '</button><button type="button" class="btn2 main" data-k2="close">Schließen</button></div>';
       } else if (msg) h = m;
       box.innerHTML = h; box.hidden = !h;
     }
@@ -3180,9 +3202,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (st.mode !== 'draw') { if (st.sel) { st.sel = ''; st.rdel = false; drawV(); panel(); } return; }
       var sn = snap(ev.latlng);
       if (!sn) { msg = 'Hier ist kein Gleis geladen. Näher an ein Gleis tippen oder warten, bis die Gleise geladen sind.'; panel(); ensure(); return; }
-      var last = st.wp[st.wp.length - 1], seg = [sn.p];
-      if (last) { seg = route(last, sn); if (!seg) { msg = 'Keine Verbindung auf den geladenen Gleisen. Eventuell ist ein Stück noch nicht geladen.'; panel(); ensure(); return; } }
-      msg = ''; st.wp.push(sn); st.sg.push(seg); drawD(); panel();
+      var last = st.wp[st.wp.length - 1];
+      if (!last) { msg = ''; st.wp.push(sn); st.sg.push([sn.p]); drawD(); panel(); return; }
+      if (st.busy) return; st.busy = true;
+      var bb = Lf.latLngBounds([last.p, sn.p]).pad(0.2), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
+      ensure(function (er) {
+        st.busy = false; var seg = er === 'x' ? null : route(last, sn);
+        if (!seg) { msg = er === 'x' ? (msg || 'Gleise konnten nicht geladen werden.') : 'Keine Verbindung auf den Gleisen. Eventuell fehlt ein Stück in OSM, setze einen Zwischenpunkt.'; panel(); return; }
+        msg = ''; st.wp.push(sn); st.sg.push(seg); drawD(); panel();
+      }, bb, true);
     }
     function act(a) {
       if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); } else M.removeLayer(L1.tracks); } }
@@ -3196,19 +3224,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (all.length < 2) return; st.V[st.vk] = enc(all); saveV(); st.sel = st.vk; st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV();
       }
       else if (a === 'del') { if (!st.rdel) { st.rdel = true; return panel(); } delete st.V[st.sel]; saveV(); st.sel = ''; st.rdel = false; drawV(); }
-      else if (a === 'close') { st.sel = ''; st.rdel = false; drawV(); }
       panel();
     }
     function mount(host) {
       el = host; st.V = loadV(); st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
-      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="orm" aria-pressed="false">Gleiskarte</button></div><div class="mp-info k2p" hidden></div>';
+      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="orm" aria-pressed="false">Gleiskarte</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
       host.addEventListener('click', function (e) { var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
       load(function (er) {
         if (er) { host.querySelector('.k2m').textContent = er; return; }
         if (!host.isConnected) return;
         var d = host.querySelector('.k2m'); d.textContent = '';
         if (M) { try { M.remove(); } catch (x) { } }
-        M = Lf.map(d, { preferCanvas: true, center: HOME, zoom: 15, maxZoom: 20, zoomControl: false, tap: false });
+        var vw = null; try { vw = JSON.parse(localStorage.getItem('k2view') || 'null'); } catch (x) { }
+        M = Lf.map(d, { preferCanvas: true, center: vw ? [vw[0], vw[1]] : [51.1, 10.3], zoom: vw ? vw[2] : 6, maxZoom: 20, zoomControl: false, tap: false });
         Lf.control.zoom({ position: 'topright' }).addTo(M);
         L1.tiles = Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(M);
         L1.orm = Lf.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, subdomains: 'abc', attribution: '© OpenRailwayMap' });
@@ -3216,11 +3244,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         Object.keys(ways).forEach(function (id) { L1.tracks.addLayer(Lf.polyline(ways[id].geometry.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false })); });
         if (st.gl) L1.tracks.addTo(M);
         Lf.DomEvent.disableClickPropagation(host.querySelector('.k2p')); Lf.DomEvent.disableClickPropagation(host.querySelector('.k2c'));
-        M.on('click', tap); M.on('moveend', later);
-        drawV(); panel(); ensure();
+        M.on('click', tap); M.on('moveend', function () { var c = M.getCenter(); try { localStorage.setItem('k2view', JSON.stringify([+c.lat.toFixed(5), +c.lng.toFixed(5), M.getZoom()])); } catch (x) { } later(); });
+        if (pend && st.V[pend]) { st.sel = pend; }
+        drawV(); panel();
+        if (pend && st.V[pend]) { var tl = el.querySelector('.mp-tl'), bh = tl ? tl.offsetHeight + 30 : 40; M.fitBounds(Lf.latLngBounds(dec(st.V[pend])), { paddingTopLeft: [24, 56], paddingBottomRight: [24, bh], maxZoom: 17, animate: false }); }
+        pend = ''; ensure();
       });
     }
-    return { mount: mount, unmount: function () { clearTimeout(tmr); if (M) { try { M.remove(); } catch (x) { } M = null; } el = null; } };
+    return { mount: mount, has: function (k) { return !!loadV()[k]; }, show: function (k) { if (!loadV()[k]) return false; pend = k; return true; }, setTile: function (f) { TILE = f; }, unmount: function () { clearTimeout(tmr); if (M) { try { M.remove(); } catch (x) { } M = null; } el = null; } };
   })();
 
   var MAP = (function () {
@@ -4227,7 +4258,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp k2" id="mp2"></div>' +
-        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Testkarte (Leipzig): Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL), Gleiskarte © OpenRailwayMap.</p>';
+        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL), Gleiskarte © OpenRailwayMap.</p>';
       KARTE2.mount($('#mp2'));
     }
     function renderM(body) {
@@ -4237,6 +4268,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp'));
     }
+    KARTE2.setTile(function (k) {
+      if (!KD.s[k]) return '';
+      var r = sInfo(k, fromTrips(brItems())); r.s = status(r.vb); return listS([r]);
+    });
     KARTE.setTile(function (k) {
       if (!KD.s[k]) return '';
       var r = sInfo(k, fromTrips(brItems())); r.s = status(r.vb); return listS([r]);
@@ -4340,7 +4375,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<div class="k-kv" style="margin-top:6px"><span>zuletzt befahren</span><b>' + fmt(r.last) + '</b></div>' +
         '<div class="k-kv"><span>Kundig bis (Zettel)</span><b>' + fmt(r.z) + '</b></div>' +
         '<div class="k-kv"><span>Befahrungen gesamt</span><b>' + r.ds.length + '</b></div></div>' +
-        '<div class="k-card"><div class="k-hd"><h3>Von / Bis</h3>' + (KARTE.has(r.k) ? '<button type="button" class="btn2 k-map" data-smap="' + esc(r.k) + '">auf Karte zeigen</button>' : '') + '</div>' + (vbHtml(r.k) || '<p class="vw-p">keine Angabe</p>') + '</div>' +
+        '<div class="k-card"><div class="k-hd"><h3>Von / Bis</h3>' + (KARTE.has(r.k) || KARTE2.has(r.k) ? '<button type="button" class="btn2 k-map" data-smap="' + esc(r.k) + '">auf Karte zeigen</button>' : '') + '</div>' + (vbHtml(r.k) || '<p class="vw-p">keine Angabe</p>') + '</div>' +
         '<div class="k-card"><h3>Letzte 12 Monate</h3>' + monthGrid(r.ds) + '</div>' +
         '<div class="k-card"><h3>Verlauf</h3>' + sVerlauf(r, T) + '</div>';
       h += '<div class="k-act">' + (arch ? '<button type="button" class="btn2 main" data-sakt="1">Aktivieren</button>' : dead ? '<button type="button" class="btn2 main" data-srest="1">Wiederherstellen</button>' : '<button type="button" class="btn2" data-sedit="1">Bearbeiten</button>') + '</div>';
@@ -4908,7 +4943,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $('#st-body').addEventListener('click', function (e) {
       var t = e.target, b;
       if ((b = t.closest('[data-goday]'))) { setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
-      if ((b = t.closest('[data-smap]'))) { if (KARTE.show(b.dataset.smap)) { sS.tab = 'm'; sS.fm = false; sS.d = ''; sS.form = ''; sS.edit = false; renderS(); window.scrollTo(0, 0); } return; }
+      if ((b = t.closest('[data-smap]'))) { var k2 = KARTE2.show(b.dataset.smap); if (k2 || KARTE.show(b.dataset.smap)) { sS.tab = k2 ? 'm2' : 'm'; sS.fm = false; sS.d = ''; sS.form = ''; sS.edit = false; renderS(); window.scrollTo(0, 0); } return; }
       if ((b = t.closest('[data-stab]'))) { sS.tab = b.dataset.stab; sS.fm = false; renderS(); return; }
       if ((b = t.closest('[data-kd]'))) { sS.kd = b.dataset.kd; sS.kconf = false; renderS(); window.scrollTo(0, 0); return; }
       if (t.closest('[data-knew]')) { sS.kd = KET.api.create(); sS.kconf = false; renderS(); window.scrollTo(0, 0); var ni = $('#kf-n'); if (ni) { ni.focus(); ni.select(); } return; }
