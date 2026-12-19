@@ -2818,9 +2818,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       clamp(); apply();
     }
     function fitTo(b) {
-      var x0 = X(b[0]), x1 = X(b[2]), y0 = Y(b[3]), y1 = Y(b[1]), w = x1 - x0, h = y1 - y0, ar = S.ar;
-      var vw = Math.max(Math.max(w, h / ar) * 1.3, W0 / 40);
-      S.vb = { x: (x0 + x1) / 2 - vw / 2, y: (y0 + y1) / 2 - vw * ar / 2 - vw * ar * 0.07, w: vw, h: vw * ar };
+      var x0 = X(b[0]), x1 = X(b[2]), y0 = Y(b[3]), y1 = Y(b[1]), w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6);
+      var W = S.el.clientWidth, H = S.el.clientHeight, ch = S.el.querySelector('.mp-ch'), top = ch ? ch.offsetTop + ch.offsetHeight + 10 : 10, bot = 14, padL = 16, padR = 16;
+      ['.mp-tl', '.mp-info:not([hidden])', '.mp-note'].forEach(function (q) { var e = S.el.querySelector(q); if (e && e.offsetHeight) bot = Math.max(bot, e.offsetHeight + 18); });
+      var aw = Math.max(W - padL - padR, 60), ah = Math.max(H - top - bot, 60), sc = Math.min(aw / w, ah / h);
+      var vw = Math.max(W / sc, W0 / 40), s2 = W / vw, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      S.vb = { x: cx - (padL + aw / 2) / s2, y: cy - (top + ah / 2) / s2, w: vw, h: vw * S.ar };
       clamp(); apply();
     }
     function box(k) {
