@@ -517,8 +517,10 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-e.s { stroke: var(--muted); stroke-width: 1.6px; stroke-dasharray: 5 4; }
 .mp-n { fill: var(--card); stroke: var(--ink); pointer-events: none; }
 .mp.ed .mp-n { pointer-events: all; cursor: grab; }
+.mp.ad .mp-svg { cursor: crosshair; }
 .mp-n.sel { fill: var(--k-y); }
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; }
+.mp-ch .k-chip { min-height: 36px; padding: 0 11px; font-size: 13px; }
 .mp-z { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .mp-z button { width: 40px; height: 40px; border: 1.5px solid var(--fb); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
 .mp-info { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
@@ -2573,10 +2575,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   var GEOP = ["11084,49446 11101,49448 11108,49446 11111,49445 11116,49438 11119,49436 11148,49422 11168,49416 11173,49413 11178,49409 11183,49400", "11183,49400 11198,49376 11201,49370 11201,49354 11207,49314 11209,49279 11218,49241 11225,49220 11229,49213 11255,49182 11260,49175 11270,49134 11283,49101 11287,49086 11292,49078 11301,49068 11305,49062 11309,49053 11313,49037 11318,49028 11325,49021 11334,49015 11410,48974 11459,48936 11465,48931 11469,48923 11471,48914 11471,48907 11467,48891 11469,48873 11465,48854 11462,48846 11458,48841 11437,48823 11430,48813 11425,48796 11428,48787 11428,48779 11432,48774", "11183,49400 11190,49388 11194,49385 11212,49379 11253,49363 11264,49355 11278,49352 11285,49347 11296,49343 11305,49343 11309,49342 11313,49340 11319,49334 11330,49333 11342,49327 11358,49313 11359,49301 11366,49294 11373,49293 11386,49296 11390,49296 11454,49275 11466,49266 11470,49248 11470,49244 11464,49238 11464,49235 11468,49229 11471,49226 11472,49221 11480,49217 11482,49211 11485,49209 11496,49207 11509,49204 11525,49205 11538,49202 11544,49200 11563,49197 11574,49197 11581,49199 11585,49198 11589,49196 11596,49189 11610,49182 11622,49171 11630,49167 11649,49164 11659,49165 11666,49161 11671,49161 11686,49164 11696,49164 11716,49165 11727,49163 11731,49160 11734,49150 11742,49141 11746,49133 11764,49123 11783,49109 11794,49099 11802,49095 11808,49093 11820,49085 11828,49084 11840,49080 11843,49081 11851,49084 11856,49084 11878,49071 11888,49070 11900,49067 11907,49064 11909,49062 11911,49057 11914,49053 11914,49050 11912,49046 11914,49043 11918,49038 11937,49028 11947,49026 11962,49029 11974,49031 11983,49029 11990,49023 12008,49016 12017,49014 12026,49014 12036,49012 12041,49011 12053,49012 12100,49011"];
   var GEOX = {"Süd 005/1": [11.084, 49.011, 12.1, 49.448], "Süd 350": [11.084, 48.774, 11.471, 49.448]};
   var KARTE = (function () {
-    var RK = Math.cos(51.2 * Math.PI / 180), SC = 100, KEY = 'fk-karte-v1';
+    var RK = Math.cos(51.2 * Math.PI / 180), SC = 100, KEY = 'fk-karte-v1', KEYC = 'fk-karte-orte-v1';
     var W0 = (15.2 - 5.8) * RK * SC, H0 = (55.2 - 47.2) * SC;
     var MAJOR = { NBG: 1, MUC: 1, FFH: 1, HAL: 1, LEI: 1, BER: 1, HH: 1, KW: 1, FUL: 1, WUE: 1, STU: 1, REG: 1, PSS: 1, AUG: 1, ERF: 1, GOE: 1, BAM: 1 };
-    var S = { vb: null, sel: '', focus: null, hl: [], note: '', edit: false, ov: null, ptr: {}, tap: null, el: null, dn: null, P: {}, rall: false };
+    var S = { vb: null, sel: '', focus: null, hl: [], note: '', edit: false, ov: null, ptr: {}, tap: null, el: null, dn: null, P: {}, rall: false, add: false, pend: null, cu: [], rdel: false };
     function X(lon) { return (lon - 5.8) * RK * SC; }
     function Y(lat) { return (55.2 - lat) * SC; }
     function path(list) {
@@ -2587,10 +2589,20 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function nm(s) { return s.replace(/ Hbf$/, '').replace(/ \((Main|Saale|Bay)\)/, '').replace(/^Abzw /, ''); }
     function esc2(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     var TOWNS = ['Bebra', 'Gemünden (Main)', 'Aschaffenburg', 'Lutherstadt Wittenberg', 'Lichtenfels', 'Coburg', 'Ansbach', 'Crailsheim', 'Aalen', 'Treuchtlingen', 'Plattling', 'Offenbach', 'Delitzsch', 'Bitterfeld', 'Lohr'];
-    function lvl(n) { return MAJOR[n.id] ? 0 : (/Hbf$/.test(n.s) && !/tief/.test(n.s) || TOWNS.indexOf(n.s) >= 0 ? 1 : 2); }
+    function lvl(n) { return n.custom || MAJOR[n.id] ? 0 : (/Hbf$/.test(n.s) && !/tief/.test(n.s) || TOWNS.indexOf(n.s) >= 0 ? 1 : 2); }
     function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S.ov)); } catch (e) {} }
     function ll(id) { return S.ov[id] || GEOM.n[id]; }
+    function loadC() { try { var o = JSON.parse(localStorage.getItem(KEYC) || '[]'); return Array.isArray(o) ? o.filter(function (c) { return c && typeof c.id === 'string' && typeof c.s === 'string' && S.ov[c.id]; }).map(function (c) { return { id: c.id, s: c.s, custom: 1 }; }) : []; } catch (e) { return []; } }
+    function saveC() { try { localStorage.setItem(KEYC, JSON.stringify(S.cu.map(function (c) { return { id: c.id, s: c.s }; }))); } catch (e) {} }
+    function allN() { return NET.n.concat(S.cu); }
+    function ovCnt() { var k = 0; Object.keys(S.ov).forEach(function (id) { if (!isC(id)) k++; }); return k; }
+    function isC(id) { for (var i = 0; i < S.cu.length; i++) if (S.cu[i].id === id) return true; return false; }
+    function addEl(n) {
+      var p = S.P[n.id], g = S.svg.firstChild, NS = 'http://www.w3.org/2000/svg';
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'mp-n'); c.dataset.id = n.id; c.dataset.l = '0'; c.setAttribute('cx', p[0].toFixed(2)); c.setAttribute('cy', p[1].toFixed(2)); c.setAttribute('r', '2'); g.appendChild(c);
+      var t = document.createElementNS(NS, 'text'); t.setAttribute('class', 'mp-t'); t.dataset.id = n.id; t.dataset.l = '0'; t.dataset.x = p[0].toFixed(2); t.dataset.y = p[1].toFixed(2); t.textContent = nm(n.s); g.appendChild(t);
+    }
     function scale() { return S.el.clientWidth / S.vb.w; }
     function apply() {
       var v = S.vb, svg = S.svg;
@@ -2672,33 +2684,48 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var es = svg.querySelectorAll('.mp-e');
       for (var i = 0; i < es.length; i++) { var e = es[i]; if (e.dataset.a === id || e.dataset.b === id) e.setAttribute('points', pl({ a: e.dataset.a, b: e.dataset.b })); }
     }
-    function nodeOf(id) { for (var i = 0; i < NET.n.length; i++) if (NET.n[i].id === id) return NET.n[i]; return null; }
+    function nodeOf(id) { var a = allN(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
     function panel() {
       var box = S.el.querySelector('.mp-info'), n = S.edit && S.sel ? nodeOf(S.sel) : null;
       var bt = S.el.querySelector('[data-medit]'); bt.setAttribute('aria-pressed', String(S.edit));
-      S.el.classList.toggle('ed', S.edit);
+      S.el.querySelector('[data-madd]').setAttribute('aria-pressed', String(S.add));
+      S.el.classList.toggle('ed', S.edit); S.el.classList.toggle('ad', S.add);
+      if (S.add) {
+        box.hidden = false;
+        if (!S.pend) { box.innerHTML = '<div class="mp-d" style="margin:0 0 8px">Auf die Karte tippen, um den neuen Ort zu setzen.</div><div class="mp-a"><button type="button" class="btn2 main" data-mdone="1">Fertig</button></div>'; return; }
+        box.innerHTML = '<div class="mp-d" style="margin:0 0 6px">Neuer Ort: <span class="mp-pc"></span>. Zum Verschieben erneut tippen.</div><input type="text" class="mp-nm" maxlength="40" placeholder="Name des Ortes" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"><div class="mp-a"><button type="button" class="btn2" data-mcancel="1">Abbrechen</button><button type="button" class="btn2 main" data-mok="1">Hinzufügen</button></div>';
+        pendTxt(); return;
+      }
       if (!S.edit) { box.hidden = true; return; }
       box.hidden = false;
-      var cnt = Object.keys(S.ov).length;
+      var cnt = ovCnt();
       if (!n) { box.innerHTML = '<div class="mp-d" style="margin:0 0 8px">Ort antippen und mit dem Finger an die richtige Stelle ziehen. Verschoben: ' + cnt + '</div><div class="mp-a">' + (cnt ? '<button type="button" class="btn2" data-mrall="1">' + (S.rall ? 'Wirklich alle zurücksetzen?' : 'Alle zurücksetzen') + '</button>' : '') + '<button type="button" class="btn2 main" data-mdone="1">Fertig</button></div>'; return; }
       var g = ll(n.id);
-      box.innerHTML = '<div class="mp-it"><b>' + esc2(n.s) + '</b><span class="mp-s n">' + (S.ov[n.id] ? 'verschoben' : 'Ausgangslage') + '</span></div><div class="mp-d">' + g[0].toFixed(4) + ' N, ' + g[1].toFixed(4) + ' O</div>' +
-        '<div class="mp-a">' + (S.ov[n.id] ? '<button type="button" class="btn2" data-mreset="1">Zurücksetzen</button>' : '') + '<button type="button" class="btn2 main" data-mdone="1">Fertig</button></div>';
+      box.innerHTML = '<div class="mp-it"><b>' + esc2(n.s) + '</b><span class="mp-s n">' + (n.custom ? 'eigener Ort' : S.ov[n.id] ? 'verschoben' : 'Ausgangslage') + '</span></div><div class="mp-d">' + g[0].toFixed(4) + ' N, ' + g[1].toFixed(4) + ' O</div>' +
+        '<div class="mp-a">' + (n.custom ? '<button type="button" class="btn2" data-mdel="1">' + (S.rdel ? 'Wirklich löschen?' : 'Löschen') + '</button>' : S.ov[n.id] ? '<button type="button" class="btn2" data-mreset="1">Zurücksetzen</button>' : '') + '<button type="button" class="btn2 main" data-mdone="1">Fertig</button></div>';
+    }
+    function pendTxt() { var e = S.el.querySelector('.mp-pc'); if (e && S.pend) e.textContent = S.pend[0].toFixed(4) + ' N, ' + S.pend[1].toFixed(4) + ' O'; }
+    function pendEl() {
+      var c = S.svg.querySelector('.mp-n[data-id="_new"]');
+      if (!S.pend) { if (c) c.remove(); return; }
+      if (!c) { c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'mp-n sel'); c.dataset.id = '_new'; c.dataset.l = '0'; S.svg.firstChild.appendChild(c); }
+      c.setAttribute('cx', X(S.pend[1]).toFixed(2)); c.setAttribute('cy', Y(S.pend[0]).toFixed(2));
     }
     function mount(el) {
       var P = S.P = {}, b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-      S.ov = load(); S.rall = false;
+      S.ov = load(); S.cu = loadC(); S.rall = false; S.rdel = false; S.add = false; S.pend = null;
       NET.n.forEach(function (n) { var g = GEOM.n[n.id]; if (!g) return; P[n.id] = [X(g[1]), Y(g[0])]; b.x0 = Math.min(b.x0, P[n.id][0]); b.x1 = Math.max(b.x1, P[n.id][0]); b.y0 = Math.min(b.y0, P[n.id][1]); b.y1 = Math.max(b.y1, P[n.id][1]); });
       NET.n.forEach(function (n) { if (S.ov[n.id] && GEOM.n[n.id]) P[n.id] = [X(S.ov[n.id][1]), Y(S.ov[n.id][0])]; });
+      S.cu.forEach(function (c) { var g = S.ov[c.id]; P[c.id] = [X(g[1]), Y(g[0])]; });
       var h = '<svg class="mp-svg" role="img" aria-label="Deutschlandkarte"><g>';
       h += '<path class="mp-de" d="' + path(GEOM.o) + '"/><path class="mp-bl" d="' + path(GEOM.b) + '"/>';
       Object.keys(GEOM.c).forEach(function (c) { var q = GEOM.c[c], x = X(q[1]).toFixed(2), y = Y(q[0]).toFixed(2); h += '<circle class="mp-cd" cx="' + x + '" cy="' + y + '" r="1"/><text class="mp-ct" data-x="' + x + '" data-y="' + y + '">' + esc2(c) + '</text>'; });
       h += '<path class="mp-g" d="' + netPath() + '"/>';
       h += '<path class="mp-p" d="' + probePath() + '"/>';
-      NET.n.forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<circle class="mp-n" data-id="' + n.id + '" data-l="' + lvl(n) + '" cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="2"/>'; });
-      NET.n.forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<text class="mp-t" data-id="' + n.id + '" data-l="' + lvl(n) + '" data-x="' + p[0].toFixed(2) + '" data-y="' + p[1].toFixed(2) + '">' + esc2(nm(n.s)) + '</text>'; });
+      allN().forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<circle class="mp-n" data-id="' + n.id + '" data-l="' + lvl(n) + '" cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="2"/>'; });
+      allN().forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<text class="mp-t" data-id="' + n.id + '" data-l="' + lvl(n) + '" data-x="' + p[0].toFixed(2) + '" data-y="' + p[1].toFixed(2) + '">' + esc2(nm(n.s)) + '</text>'; });
       h += '</g></svg>';
-      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button>' + '</div>' +
+      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button><button type="button" class="k-chip" data-madd="1" aria-pressed="false">Orte hinzufügen</button>' + '</div>' +
         '<div class="mp-z"><button type="button" data-mz="in" aria-label="Vergrößern">+</button><button type="button" data-mz="out" aria-label="Verkleinern">−</button><button type="button" data-mz="fit" aria-label="Alles zeigen">⌂</button></div>' +
         '<div class="mp-info" hidden></div>';
       el.innerHTML = h;
@@ -2715,11 +2742,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         svg.setPointerCapture(e.pointerId); S.ptr[e.pointerId] = [e.clientX, e.clientY];
         var nd = S.edit && Object.keys(S.ptr).length === 1 && e.target.closest ? e.target.closest('.mp-n') : null;
         S.dn = nd ? { id: nd.dataset.id, mv: 0, x: e.clientX, y: e.clientY } : null;
-        S.tap = null;
+        S.tap = S.add && Object.keys(S.ptr).length === 1 ? { x: e.clientX, y: e.clientY, mv: 0 } : null;
       });
       svg.addEventListener('pointermove', function (e) {
         if (!S.ptr[e.pointerId]) return;
         var old = pts(); S.ptr[e.pointerId] = [e.clientX, e.clientY]; var cur = pts(), s = scale(), r = svg.getBoundingClientRect();
+        if (S.tap) { S.tap.mv = Math.max(S.tap.mv, Math.abs(e.clientX - S.tap.x), Math.abs(e.clientY - S.tap.y)); if (cur.length > 1) S.tap = null; }
         if (S.dn && cur.length === 1) {
           S.dn.mv = Math.max(S.dn.mv, Math.abs(e.clientX - S.dn.x), Math.abs(e.clientY - S.dn.y));
           if (S.dn.mv > 4) { var w = world(e); S.ov[S.dn.id] = [+(55.2 - w[1] / SC).toFixed(5), +(w[0] / (RK * SC) + 5.8).toFixed(5)]; S.sel = S.dn.id; setPos(S.dn.id); apply(); }
@@ -2733,30 +2761,49 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         }
       });
       function up(e) {
-        var d = S.dn; delete S.ptr[e.pointerId]; S.dn = null;
-        if (d && e.type === 'pointerup') { S.sel = d.id; if (d.mv > 4) save(); S.rall = false; panel(); apply(); }
+        var d = S.dn, tp = S.tap; delete S.ptr[e.pointerId]; S.dn = null; S.tap = null;
+        if (tp && S.add && e.type === 'pointerup' && tp.mv < 6) {
+          var w = world(e), first = !S.pend; S.pend = [+(55.2 - w[1] / SC).toFixed(5), +(w[0] / (RK * SC) + 5.8).toFixed(5)]; pendEl(); apply();
+          if (first) { panel(); var inp = S.el.querySelector('.mp-nm'); if (inp && !/Android|iPhone|iPad/.test(navigator.userAgent)) inp.focus(); } else pendTxt();
+          return;
+        }
+        if (d && e.type === 'pointerup') { S.sel = d.id; if (d.mv > 4) save(); S.rall = false; S.rdel = false; panel(); apply(); }
       }
       svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
       svg.addEventListener('wheel', function (e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
       el.addEventListener('click', function (e) {
         var b2;
         if ((b2 = e.target.closest('[data-mz]'))) { var m = b2.dataset.mz; if (m === 'fit') fit(); else zoomAt(m === 'in' ? 1.6 : 0.625, el.clientWidth / 2, el.clientHeight / 2); return; }
-        if (e.target.closest('[data-medit]')) { S.edit = !S.edit; S.sel = ''; S.rall = false; panel(); apply(); return; }
-        if (e.target.closest('[data-mdone]')) { S.edit = false; S.sel = ''; S.rall = false; panel(); apply(); return; }
+        if (e.target.closest('[data-medit]')) { S.edit = !S.edit; S.add = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-madd]')) { S.add = !S.add; S.edit = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-mdone]')) { S.edit = false; S.add = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-mcancel]')) { S.pend = null; pendEl(); panel(); apply(); return; }
+        if (e.target.closest('[data-mok]')) {
+          var inp = el.querySelector('.mp-nm'), nmv = inp ? inp.value.trim() : '';
+          if (!nmv) { if (inp) { inp.focus(); inp.style.borderColor = 'var(--k-y)'; } return; }
+          var nid = 'C' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), nn = { id: nid, s: nmv, custom: 1 };
+          S.ov[nid] = S.pend.slice(); S.cu.push(nn); S.P[nid] = [X(S.pend[1]), Y(S.pend[0])]; save(); saveC();
+          S.pend = null; pendEl(); addEl(nn); S.add = false; S.edit = true; S.sel = nid; panel(); apply(); return;
+        }
+        if (e.target.closest('[data-mdel]')) {
+          if (!S.rdel) { S.rdel = true; panel(); return; }
+          var did = S.sel; S.cu = S.cu.filter(function (c) { return c.id !== did; }); delete S.ov[did]; delete S.P[did]; save(); saveC();
+          S.svg.querySelectorAll('[data-id="' + did + '"]').forEach(function (q) { q.remove(); }); S.sel = ''; S.rdel = false; panel(); apply(); return;
+        }
         if (e.target.closest('[data-mreset]')) { var id = S.sel; delete S.ov[id]; save(); setPos(id); panel(); apply(); return; }
         if (e.target.closest('[data-mrall]')) {
           if (!S.rall) { S.rall = true; panel(); return; }
-          var ids = Object.keys(S.ov); S.ov = {}; save(); S.rall = false; ids.forEach(setPos); panel(); apply();
+          var ids = Object.keys(S.ov).filter(function (q) { return !isC(q); }); ids.forEach(function (q) { delete S.ov[q]; }); save(); S.rall = false; ids.forEach(setPos); panel(); apply();
         }
       });
     }
     return {
-      mount: mount, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; },
+      mount: mount, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; S.add = false; S.pend = null; },
       has: function (k) { if (!S.ov) S.ov = load(); return !!box(k); },
       show: function (k) {
         if (!S.ov) S.ov = load();
         var r = box(k); if (!r) return false;
-        S.focus = r.b; S.hl = r.drawn ? [] : r.ids; S.note = r.drawn ? '' : 'Für diese Strecke ist noch kein Verlauf eingezeichnet.'; S.sel = ''; S.edit = false; return true;
+        S.focus = r.b; S.hl = r.drawn ? [] : r.ids; S.note = r.drawn ? '' : 'Für diese Strecke ist noch kein Verlauf eingezeichnet.'; S.sel = ''; S.edit = false; S.add = false; S.pend = null; return true;
       }
     };
   })();
