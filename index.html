@@ -6743,6 +6743,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         /* von/nach eingetragen, aber keine km */
         T.forEach(function (t, i) {
           if (t._le) { delete t._le; return; }
+          if (day < '2010-09-01') return;
           if (!String(t.vn || '').trim() || String(t.km == null ? '' : t.km).trim() !== '') return;
           out.push({ cat: 'leer', id: 'vk~' + day + '~' + i, day: day, title: dl(day), txt: 'Fahrt ' + (i + 1) + ': „' + String(t.vn).trim() + '“ ohne Kilometer' + (t.zug ? ' (Zug ' + t.zug + ')' : ''), lab: dl(day) + ': Fahrt ' + (i + 1) + ' ohne km' });
         });
