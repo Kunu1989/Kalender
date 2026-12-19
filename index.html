@@ -2692,9 +2692,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     /* ---- Zeichnen ---- */
     function drawV() {
       if (!L1.vr) return; L1.vr.clearLayers();
-      Object.keys(st.V).forEach(function (k) {
+      var ks = Object.keys(st.V).filter(function (k) { return k !== st.sel; }); if (st.sel && st.V[st.sel]) ks.push(st.sel);
+      ks.forEach(function (k) { if (k !== st.sel) L1.vr.addLayer(Lf.polyline(dec(st.V[k]), { color: '#fff', weight: 8, opacity: .85, interactive: false })); });
+      ks.forEach(function (k) {
         var pts = dec(st.V[k]), sel = st.sel === k;
-        if (!sel) L1.vr.addLayer(Lf.polyline(pts, { color: '#fff', weight: 8, opacity: .85, interactive: false }));
+        if (sel) L1.vr.addLayer(Lf.polyline(pts, { color: '#fff', weight: 10, opacity: .9, interactive: false }));
         var pl = Lf.polyline(pts, { color: sel ? '#e03131' : '#4dc3ff', weight: sel ? 6 : 5, opacity: 1, interactive: st.mode === '' });
         pl.on('click', function (ev) { Lf.DomEvent.stopPropagation(ev); st.sel = st.sel === k ? '' : k; st.rdel = false; drawV(); panel(); });
         L1.vr.addLayer(pl);
