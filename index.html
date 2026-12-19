@@ -519,7 +519,9 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp.ed .mp-n { pointer-events: all; cursor: grab; }
 .mp.ad .mp-svg { cursor: crosshair; }
 .mp-n.sel { fill: var(--k-y); }
-.mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; }
+.mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
+.mp-dr { fill: none; stroke: var(--k-y); stroke-width: 4.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mp-dwc { fill: #fff; stroke: var(--k-y); vector-effect: non-scaling-stroke; pointer-events: none; }
 .mp-ch .k-chip { min-height: 36px; padding: 0 11px; font-size: 13px; }
 .mp-z { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .mp-z button { width: 40px; height: 40px; border: 1.5px solid var(--fb); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
@@ -528,7 +530,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-it { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 16px; }
 .mp-s { font-size: 14px; font-weight: 600; white-space: nowrap; } .mp-s.x { color: var(--k-x); } .mp-s.y { color: var(--k-y); } .mp-s.g { color: var(--k-g); } .mp-s.n { color: var(--muted); }
 .mp-d { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
-.mp-a { display: flex; gap: 8px; } .mp-a .btn2 { min-height: 44px; font-size: 15px; }
+.mp-a { display: flex; flex-wrap: wrap; gap: 8px; } .mp-a .btn2 { min-height: 44px; font-size: 15px; }
+.mp-info .mp-a .btn2 { padding-left: 12px; padding-right: 12px; }
 
 .k-tabs { margin-bottom: 8px; }
 .k-tabs .k-chip { flex: 1; }
@@ -2577,10 +2580,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   var GEOXS = {"Mitte 009": [8.637, 50.053, 8.668, 50.081], "Mitte 011/24": [8.57, 50.051, 8.686, 50.099]};
   var GEOX = {"Süd 005/1": [11.084, 49.011, 12.1, 49.448], "Süd 350": [11.084, 48.774, 11.471, 49.448]};
   var KARTE = (function () {
-    var RK = Math.cos(51.2 * Math.PI / 180), SC = 100, KEY = 'fk-karte-v1', KEYC = 'fk-karte-orte-v1';
+    var RK = Math.cos(51.2 * Math.PI / 180), SC = 100, KEY = 'fk-karte-v1', KEYC = 'fk-karte-orte-v1', KEYV = 'fk-karte-verlaeufe-v1';
     var W0 = (15.2 - 5.8) * RK * SC, H0 = (55.2 - 47.2) * SC;
     var MAJOR = { NBG: 1, MUC: 1, FFH: 1, HAL: 1, LEI: 1, BER: 1, HH: 1, KW: 1, FUL: 1, WUE: 1, STU: 1, REG: 1, PSS: 1, AUG: 1, ERF: 1, GOE: 1, BAM: 1 };
-    var S = { vb: null, sel: '', focus: null, hl: [], note: '', edit: false, ov: null, ptr: {}, tap: null, el: null, dn: null, P: {}, rall: false, add: false, pend: null, cu: [], rdel: false };
+    var S = { vb: null, sel: '', focus: null, hl: [], note: '', edit: false, ov: null, ptr: {}, tap: null, el: null, dn: null, P: {}, rall: false, add: false, pend: null, cu: [], rdel: false, vm: false, vk: '', vsel: '', wp: [], sg: [], vr: null };
     function X(lon) { return (lon - 5.8) * RK * SC; }
     function Y(lat) { return (55.2 - lat) * SC; }
     function path(list) {
@@ -2596,6 +2599,95 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S.ov)); } catch (e) {} }
     function ll(id) { return S.ov[id] || GEOM.n[id]; }
     function loadC() { try { var o = JSON.parse(localStorage.getItem(KEYC) || '[]'); return Array.isArray(o) ? o.filter(function (c) { return c && typeof c.id === 'string' && typeof c.s === 'string' && S.ov[c.id]; }).map(function (c) { return { id: c.id, s: c.s, custom: 1 }; }) : []; } catch (e) { return []; } }
+    function loadV() { try { var o = JSON.parse(localStorage.getItem(KEYV) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+    function saveV() { try { localStorage.setItem(KEYV, JSON.stringify(S.vr)); } catch (e) {} }
+    function initD() { if (!S.ov) S.ov = load(); if (!S.vr) S.vr = loadV(); }
+    function vrPath() {
+      return Object.keys(S.vr || {}).map(function (k) { var q = S.vr[k] && S.vr[k].p; if (!q) return ''; return 'M' + q.split(' ').map(function (c) { c = c.split(','); return X(c[0] / 1e4).toFixed(2) + ' ' + Y(c[1] / 1e4).toFixed(2); }).join('L'); }).join('');
+    }
+    var RG = null;
+    function graph() {
+      if (RG) return RG;
+      var gx = [], gy = [], ch = [], adj = [], cells = {}, sc = {}, ends = [], sa = [], sb = [], KX = 7.07, KY = 11.13;
+      function dm(a, b) { return Math.hypot((gx[a] - gx[b]) * KX, (gy[a] - gy[b]) * KY); }
+      function link(a, b) { var w = dm(a, b); adj[a].push([b, w]); adj[b].push([a, w]); }
+      function unlink(a, b) { adj[a] = adj[a].filter(function (e) { return e[0] !== b; }); adj[b] = adj[b].filter(function (e) { return e[0] !== a; }); }
+      function ck(x, y) { return Math.floor(x / 8) * 100000 + Math.floor(y / 8); }
+      function add(x, y, c) { var id = gx.length; gx.push(x); gy.push(y); ch.push(c); adj.push([]); var k = ck(x, y); (cells[k] = cells[k] || []).push(id); return id; }
+      GEOT.forEach(function (str, ci) {
+        var q = str.split(' '), c = q[0].split(','), x = +c[0], y = +c[1], first = add(x, y, ci), prev = first, j, v;
+        for (j = 1; j < q.length; j++) { c = q[j].split(','); x += +c[0]; y += +c[1]; v = add(x, y, ci); link(prev, v); sa.push(prev); sb.push(v); prev = v; }
+        ends.push(first); if (prev !== first) ends.push(prev);
+      });
+      sa.forEach(function (a, si) {
+        var b = sb[si], n = Math.max(1, Math.floor(Math.max(Math.abs(gx[a] - gx[b]), Math.abs(gy[a] - gy[b])) / 4)), seen = {}, k, t, key;
+        for (k = 0; k <= n; k++) { t = k / n; key = ck(gx[a] + (gx[b] - gx[a]) * t, gy[a] + (gy[b] - gy[a]) * t); if (!seen[key]) { seen[key] = 1; (sc[key] = sc[key] || []).push(si); } }
+      });
+      var splits = {}, joins = [];
+      ends.forEach(function (e) {
+        var cx = Math.floor(gx[e] / 8), cy = Math.floor(gy[e] / 8), best = null, i, j;
+        for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) (sc[(cx + i) * 100000 + cy + j] || []).forEach(function (si) {
+          var a = sa[si], b = sb[si]; if (ch[a] === ch[e]) return;
+          var ax = gx[a] * KX, ay = gy[a] * KY, bx = gx[b] * KX, by = gy[b] * KY, px = gx[e] * KX, py = gy[e] * KY, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy,
+            t = L === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)), d = Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+          if (d <= 45 && (!best || d < best[0])) best = [d, si, t];
+        });
+        if (best) joins.push([e, best[1], best[2]]);
+      });
+      joins.forEach(function (q) {
+        var e = q[0], si = q[1], t = q[2];
+        if (t < 0.02) link(e, sa[si]); else if (t > 0.98) link(e, sb[si]); else (splits[si] = splits[si] || []).push([t, e]);
+      });
+      Object.keys(splits).forEach(function (si) {
+        var a = sa[si], b = sb[si], lst = splits[si].sort(function (m, n) { return m[0] - n[0]; }), prev = a;
+        unlink(a, b);
+        lst.forEach(function (q) { var p = add(Math.round(gx[a] + (gx[b] - gx[a]) * q[0]), Math.round(gy[a] + (gy[b] - gy[a]) * q[0]), ch[a]); link(prev, p); link(q[1], p); prev = p; });
+        link(prev, b);
+      });
+      RG = { x: gx, y: gy, adj: adj, cells: cells, dm: dm };
+      return RG;
+    }
+    function snapV(ux, uy, radM) {
+      var g = graph(), r = Math.min(30, Math.ceil(radM / 50)), cx = Math.floor(ux / 8), cy = Math.floor(uy / 8), best = -1, bd = radM, i, j;
+      for (i = -r; i <= r; i++) for (j = -r; j <= r; j++) (g.cells[(cx + i) * 100000 + cy + j] || []).forEach(function (v) { var d = Math.hypot((g.x[v] - ux) * 7.07, (g.y[v] - uy) * 11.13); if (d < bd) { bd = d; best = v; } });
+      return best;
+    }
+    function astar(a, b) {
+      var g = graph(), n = g.x.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n), H = [], it = 0;
+      function push(f, v) { H.push([f, v]); var i = H.length - 1; while (i > 0) { var p = (i - 1) >> 1; if (H[p][0] <= H[i][0]) break; var t = H[p]; H[p] = H[i]; H[i] = t; i = p; } }
+      function pop() { var top = H[0], last = H.pop(); if (H.length) { H[0] = last; var i = 0; for (;;) { var l = 2 * i + 1, r = l + 1, m = i; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === i) break; var t = H[m]; H[m] = H[i]; H[i] = t; i = m; } } return top; }
+      dist[a] = 0; push(g.dm(a, b), a);
+      while (H.length && it++ < 600000) {
+        var v = pop()[1]; if (done[v]) continue; done[v] = 1;
+        if (v === b) { var out = [], q = b; while (q >= 0) { out.push(q); q = prev[q]; } return out.reverse(); }
+        g.adj[v].forEach(function (e) { var u = e[0], nd = dist[v] + e[1]; if (nd < dist[u]) { dist[u] = nd; prev[u] = v; push(nd + g.dm(u, b), u); } });
+      }
+      return null;
+    }
+    function dRoute() {
+      var g = S.vk ? RG : null, d = '';
+      S.sg.forEach(function (sg) { if (sg.length) d += 'M' + sg.map(function (c) { return X(c[0] / 1e4).toFixed(2) + ' ' + Y(c[1] / 1e4).toFixed(2); }).join('L'); });
+      return d;
+    }
+    function draftUp() {
+      var pa = S.svg.querySelector('.mp-dr'), gw = S.svg.querySelector('.mp-dw'), NS = 'http://www.w3.org/2000/svg', sc = scale();
+      pa.setAttribute('d', dRoute()); gw.innerHTML = '';
+      S.wp.forEach(function (w) { var c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'mp-dwc'); c.setAttribute('cx', X(w.x / 1e4).toFixed(2)); c.setAttribute('cy', Y(w.y / 1e4).toFixed(2)); c.setAttribute('r', (5 / sc).toFixed(3)); c.setAttribute('stroke-width', (2 / sc).toFixed(3)); gw.appendChild(c); });
+    }
+    function addWp(w, scl) {
+      var lon = w[0] / (RK * SC) + 5.8, lat = 55.2 - w[1] / SC, ux = lon * 1e4, uy = lat * 1e4, rad = Math.min(1500, 18 / scl * 0.01 * 111320), g = graph(), v = snapV(ux, uy, rad), cur = { v: v, x: v >= 0 ? g.x[v] : Math.round(ux), y: v >= 0 ? g.y[v] : Math.round(uy) };
+      if (S.wp.length) {
+        var pr = S.wp[S.wp.length - 1], seg = null, free = true;
+        if (pr.v >= 0 && cur.v >= 0) {
+          var path = pr.v === cur.v ? [pr.v] : astar(pr.v, cur.v);
+          if (path) { seg = path.map(function (id) { return [g.x[id], g.y[id]]; }); free = false; }
+        }
+        if (!seg) seg = [[pr.x, pr.y], [cur.x, cur.y]];
+        seg.free = free; S.sg.push(seg);
+      }
+      S.wp.push(cur);
+    }
+    function vLabel(k) { return KD.lb && KD.lb[k] || k.replace('#2', ' (2)'); }
     function saveC() { try { localStorage.setItem(KEYC, JSON.stringify(S.cu.map(function (c) { return { id: c.id, s: c.s }; }))); } catch (e) {} }
     function allN() { return NET.n.concat(S.cu); }
     function ovCnt() { var k = 0; Object.keys(S.ov).forEach(function (id) { if (!isC(id)) k++; }); return k; }
@@ -2618,6 +2710,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         n.style.display = (lv <= L || (!S.edit && z >= 1.4 && lv === 1) || S.hl.indexOf(n.dataset.id) >= 0) ? '' : 'none';
         n.classList.toggle('sel', n.dataset.id === S.sel);
       }
+      svg.querySelectorAll('.mp-dwc').forEach(function (c) { c.setAttribute('r', (5 / s).toFixed(3)); c.setAttribute('stroke-width', (2 / s).toFixed(3)); });
       var tx = svg.querySelectorAll('.mp-t');
       for (i = 0; i < tx.length; i++) {
         var t = tx[i], l2 = +t.dataset.l, show = (l2 <= L && (!S.edit || z >= 3 || l2 < 2 || t.dataset.id === S.sel)) || S.hl.indexOf(t.dataset.id) >= 0;
@@ -2651,6 +2744,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       clamp(); apply();
     }
     function box(k) {
+      if (S.vr && S.vr[k] && S.vr[k].b) return { b: S.vr[k].b, drawn: true, ids: [] };
       if (GEOX[k] || GEOXS[k]) return { b: GEOX[k] || GEOXS[k], drawn: true, ids: [] };
       var ids = [], b = null;
       NET.e.forEach(function (e) { if (e.k === k) { [e.a, e.b].forEach(function (id) { if (ids.indexOf(id) < 0 && GEOM.n[id]) ids.push(id); }); } });
@@ -2692,7 +2786,20 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var box = S.el.querySelector('.mp-info'), n = S.edit && S.sel ? nodeOf(S.sel) : null;
       var bt = S.el.querySelector('[data-medit]'); bt.setAttribute('aria-pressed', String(S.edit));
       S.el.querySelector('[data-madd]').setAttribute('aria-pressed', String(S.add));
-      S.el.classList.toggle('ed', S.edit); S.el.classList.toggle('ad', S.add);
+      S.el.querySelector('[data-mvl]').setAttribute('aria-pressed', String(S.vm));
+      S.el.classList.toggle('ed', S.edit); S.el.classList.toggle('ad', S.add || (S.vm && !!S.vk));
+      if (S.vm) {
+        box.hidden = false;
+        if (!S.vk) {
+          var ks = Object.keys(KD.s).filter(function (k) { return !KD.dead[k]; }), o = '<option value="">Strecke wählen …</option>';
+          ks.forEach(function (k) { var dr = S.vr[k] ? ' ✓ eigener Verlauf' : (GEOX[k] || GEOXS[k]) ? ' ✓' : ''; o += '<option value="' + esc2(k) + '"' + (k === S.vsel ? ' selected' : '') + '>' + esc2(vLabel(k)) + dr + '</option>'; });
+          box.innerHTML = '<div class="mp-d" style="margin:0 0 6px">Für welche Strecke willst du den Verlauf eintragen?</div><select class="mp-vs" style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">' + o + '</select><div class="mp-a"><button type="button" class="btn2 main" data-vgo="1">Weiter</button>' + (S.vsel && S.vr[S.vsel] ? '<button type="button" class="btn2" data-vdel="1">' + (S.rdel ? 'Wirklich löschen?' : 'Verlauf löschen') + '</button>' : '') + '<button type="button" class="btn2" data-mdone="1">Fertig</button></div>';
+          return;
+        }
+        var nf = S.sg.filter(function (q) { return q.free; }).length;
+        box.innerHTML = '<div class="mp-it"><b>' + esc2(vLabel(S.vk)) + '</b><span class="mp-s n">' + S.wp.length + (S.wp.length === 1 ? ' Punkt' : ' Punkte') + '</span></div><div class="mp-d" style="margin:2px 0 8px">' + (S.wp.length ? 'Weiter antippen, bis das Ende erreicht ist. Zwischen den Punkten folgt die Linie den Gleisen.' : 'Tippe nacheinander Punkte entlang der Strecke an, vom Anfang bis zum Ende. Je näher du heranzoomst, desto genauer rastet ein Punkt auf dem Gleis ein.') + (nf ? ' ' + nf + (nf === 1 ? ' Abschnitt ist' : ' Abschnitte sind') + ' ohne Gleis als gerade Linie.' : '') + (S.vr[S.vk] ? ' Ein vorhandener eigener Verlauf wird ersetzt.' : '') + '</div><div class="mp-a"><button type="button" class="btn2" data-vundo="1"' + (S.wp.length ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-vsave="1"' + (S.wp.length > 1 ? '' : ' disabled') + '>Speichern</button><button type="button" class="btn2" data-vcancel="1">Abbrechen</button></div>';
+        return;
+      }
       if (S.add) {
         box.hidden = false;
         if (!S.pend) { box.innerHTML = '<div class="mp-d" style="margin:0 0 8px">Auf die Karte tippen, um den neuen Ort zu setzen.</div><div class="mp-a"><button type="button" class="btn2 main" data-mdone="1">Fertig</button></div>'; return; }
@@ -2716,7 +2823,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function mount(el) {
       var P = S.P = {}, b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-      S.ov = load(); S.cu = loadC(); S.rall = false; S.rdel = false; S.add = false; S.pend = null;
+      S.ov = load(); S.vr = loadV(); S.cu = loadC(); S.rall = false; S.rdel = false; S.add = false; S.pend = null; S.vm = false; S.vk = ''; S.vsel = ''; S.wp = []; S.sg = [];
       NET.n.forEach(function (n) { var g = GEOM.n[n.id]; if (!g) return; P[n.id] = [X(g[1]), Y(g[0])]; b.x0 = Math.min(b.x0, P[n.id][0]); b.x1 = Math.max(b.x1, P[n.id][0]); b.y0 = Math.min(b.y0, P[n.id][1]); b.y1 = Math.max(b.y1, P[n.id][1]); });
       NET.n.forEach(function (n) { if (S.ov[n.id] && GEOM.n[n.id]) P[n.id] = [X(S.ov[n.id][1]), Y(S.ov[n.id][0])]; });
       S.cu.forEach(function (c) { var g = S.ov[c.id]; P[c.id] = [X(g[1]), Y(g[0])]; });
@@ -2724,11 +2831,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<path class="mp-de" d="' + path(GEOM.o) + '"/><path class="mp-bl" d="' + path(GEOM.b) + '"/>';
       Object.keys(GEOM.c).forEach(function (c) { var q = GEOM.c[c], x = X(q[1]).toFixed(2), y = Y(q[0]).toFixed(2); h += '<circle class="mp-cd" cx="' + x + '" cy="' + y + '" r="1"/><text class="mp-ct" data-x="' + x + '" data-y="' + y + '">' + esc2(c) + '</text>'; });
       h += '<path class="mp-g" d="' + netPath() + '"/>';
-      h += '<path class="mp-p" d="' + probePath() + '"/>';
+      h += '<path class="mp-p" d="' + probePath() + '"/><path class="mp-p mp-vr" d="' + vrPath() + '"/><path class="mp-dr" d=""/><g class="mp-dw"></g>';
       allN().forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<circle class="mp-n" data-id="' + n.id + '" data-l="' + lvl(n) + '" cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="2"/>'; });
       allN().forEach(function (n) { var p = P[n.id]; if (!p) return; h += '<text class="mp-t" data-id="' + n.id + '" data-l="' + lvl(n) + '" data-x="' + p[0].toFixed(2) + '" data-y="' + p[1].toFixed(2) + '">' + esc2(nm(n.s)) + '</text>'; });
       h += '</g></svg>';
-      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button><button type="button" class="k-chip" data-madd="1" aria-pressed="false">Orte hinzufügen</button>' + '</div>' +
+      h += '<div class="mp-ch k-chips"><button type="button" class="k-chip" data-medit="1" aria-pressed="false">Orte verschieben</button><button type="button" class="k-chip" data-madd="1" aria-pressed="false">Orte hinzufügen</button><button type="button" class="k-chip" data-mvl="1" aria-pressed="false">Verlauf eintragen</button>' + '</div>' +
         '<div class="mp-z"><button type="button" data-mz="in" aria-label="Vergrößern">+</button><button type="button" data-mz="out" aria-label="Verkleinern">−</button><button type="button" data-mz="fit" aria-label="Alles zeigen">⌂</button></div>' +
         '<div class="mp-info" hidden></div>';
       el.innerHTML = h;
@@ -2745,7 +2852,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         svg.setPointerCapture(e.pointerId); S.ptr[e.pointerId] = [e.clientX, e.clientY];
         var nd = S.edit && Object.keys(S.ptr).length === 1 && e.target.closest ? e.target.closest('.mp-n') : null;
         S.dn = nd ? { id: nd.dataset.id, mv: 0, x: e.clientX, y: e.clientY } : null;
-        S.tap = S.add && Object.keys(S.ptr).length === 1 ? { x: e.clientX, y: e.clientY, mv: 0 } : null;
+        S.tap = (S.add || (S.vm && S.vk)) && Object.keys(S.ptr).length === 1 ? { x: e.clientX, y: e.clientY, mv: 0 } : null;
       });
       svg.addEventListener('pointermove', function (e) {
         if (!S.ptr[e.pointerId]) return;
@@ -2765,6 +2872,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       function up(e) {
         var d = S.dn, tp = S.tap; delete S.ptr[e.pointerId]; S.dn = null; S.tap = null;
+        if (tp && S.vm && S.vk && e.type === 'pointerup' && tp.mv < 6) { addWp(world(e), scale()); draftUp(); panel(); return; }
         if (tp && S.add && e.type === 'pointerup' && tp.mv < 6) {
           var w = world(e), first = !S.pend; S.pend = [+(55.2 - w[1] / SC).toFixed(5), +(w[0] / (RK * SC) + 5.8).toFixed(5)]; pendEl(); apply();
           if (first) { panel(); var inp = S.el.querySelector('.mp-nm'); if (inp && !/Android|iPhone|iPad/.test(navigator.userAgent)) inp.focus(); } else pendTxt();
@@ -2774,12 +2882,34 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
       svg.addEventListener('wheel', function (e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+      el.addEventListener('change', function (e) { var vs = e.target.closest && e.target.closest('.mp-vs'); if (vs) { S.vsel = vs.value; S.rdel = false; panel(); } });
       el.addEventListener('click', function (e) {
         var b2;
         if ((b2 = e.target.closest('[data-mz]'))) { var m = b2.dataset.mz; if (m === 'fit') fit(); else zoomAt(m === 'in' ? 1.6 : 0.625, el.clientWidth / 2, el.clientHeight / 2); return; }
-        if (e.target.closest('[data-medit]')) { S.edit = !S.edit; S.add = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
-        if (e.target.closest('[data-madd]')) { S.add = !S.add; S.edit = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
-        if (e.target.closest('[data-mdone]')) { S.edit = false; S.add = false; S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-mvl]')) { S.vm = !S.vm; S.edit = false; S.add = false; S.pend = null; pendEl(); S.vk = ''; S.vsel = ''; S.wp = []; S.sg = []; draftUp(); S.sel = ''; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-vgo]')) {
+          var vs = el.querySelector('.mp-vs'); if (!vs || !vs.value) return;
+          S.vk = vs.value; S.vsel = S.vk; S.wp = []; S.sg = []; S.rdel = false; draftUp(); panel();
+          var rb = box(S.vk); if (rb && rb.drawn) fitTo(rb.b); return;
+        }
+        if (e.target.closest('[data-vdel]')) {
+          if (!S.rdel) { S.rdel = true; panel(); return; }
+          delete S.vr[S.vsel]; saveV(); S.svg.querySelector('.mp-vr').setAttribute('d', vrPath()); S.rdel = false; S.vsel = ''; panel(); return;
+        }
+        if (e.target.closest('[data-vundo]')) { if (S.wp.length) { S.wp.pop(); if (S.sg.length) S.sg.pop(); draftUp(); panel(); } return; }
+        if (e.target.closest('[data-vcancel]')) { S.vk = ''; S.wp = []; S.sg = []; draftUp(); panel(); return; }
+        if (e.target.closest('[data-vsave]')) {
+          if (S.wp.length < 2) return;
+          var pts = [], last = '';
+          S.sg.forEach(function (sg) { sg.forEach(function (c) { var t = c[0] + ',' + c[1]; if (t !== last) { pts.push(t); last = t; } }); });
+          var bb = [1e9, 1e9, -1e9, -1e9]; S.sg.forEach(function (sg) { sg.forEach(function (c) { bb[0] = Math.min(bb[0], c[0]); bb[1] = Math.min(bb[1], c[1]); bb[2] = Math.max(bb[2], c[0]); bb[3] = Math.max(bb[3], c[1]); }); });
+          S.vr[S.vk] = { p: pts.join(' '), b: bb.map(function (q) { return +(q / 1e4).toFixed(4); }) }; saveV();
+          S.svg.querySelector('.mp-vr').setAttribute('d', vrPath());
+          S.vk = ''; S.vsel = ''; S.wp = []; S.sg = []; draftUp(); panel(); return;
+        }
+        if (e.target.closest('[data-medit]')) { S.edit = !S.edit; S.add = false; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; draftUp(); S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-madd]')) { S.add = !S.add; S.edit = false; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; draftUp(); S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
+        if (e.target.closest('[data-mdone]')) { S.edit = false; S.add = false; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; draftUp(); S.pend = null; pendEl(); S.sel = ''; S.rall = false; S.rdel = false; panel(); apply(); return; }
         if (e.target.closest('[data-mcancel]')) { S.pend = null; pendEl(); panel(); apply(); return; }
         if (e.target.closest('[data-mok]')) {
           var inp = el.querySelector('.mp-nm'), nmv = inp ? inp.value.trim() : '';
@@ -2801,10 +2931,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
     }
     return {
-      mount: mount, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; S.add = false; S.pend = null; },
-      has: function (k) { if (!S.ov) S.ov = load(); return !!box(k); },
+      mount: mount, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; S.add = false; S.pend = null; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; },
+      has: function (k) { initD(); return !!box(k); },
       show: function (k) {
-        if (!S.ov) S.ov = load();
+        initD();
         var r = box(k); if (!r) return false;
         S.focus = r.b; S.hl = r.drawn ? [] : r.ids; S.note = r.drawn ? '' : 'Für diese Strecke ist noch kein Verlauf eingezeichnet.'; S.sel = ''; S.edit = false; S.add = false; S.pend = null; return true;
       }
