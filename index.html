@@ -2092,6 +2092,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       localStorage.setItem(M, '1');
     } catch (e) {}
   })();
+  /* Einmalig: Daten der entfernten ersten Karte (eigene Orte, verschobene Orte, Verläufe) löschen */
+  (function () {
+    var M = 'fk-sync-kartealt-2026-12';
+    try {
+      if (localStorage.getItem(M)) return;
+      ['fk-karte-v1', 'fk-karte-orte-v1', 'fk-karte-verlaeufe-v1'].forEach(function (k) { localStorage.removeItem(k); });
+      localStorage.setItem(M, '1');
+    } catch (e) {}
+  })();
   function msg(t, kind) {
     var m = $('#msg');
     m.textContent = t || '';
@@ -2563,8 +2572,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var CLAT = 0.03, CLON = 0.045, MAXC = 30, TILE = null, pend = '', idb = null;
     var Lf = null, lfP = null, M = null, el = null;
     var cells = {}, ways = {}, P = {}, adj = {}, segs = [], grid = {}, busyN = 0, msg = '';
-    var st = { mode: '', vk: '', vsel: '', wp: [], sg: [], rdel: false, sel: '', gl: true, orm: false, V: null };
-    var L1 = { draft: null, dots: null, tracks: null, vr: null, orm: null, tiles: null };
+    var st = { mode: '', vk: '', vsel: '', wp: [], sg: [], rdel: false, sel: '', gl: true, V: null };
+    var L1 = { draft: null, dots: null, tracks: null, vr: null, tiles: null };
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function lab(k) { return (typeof KD !== 'undefined' && KD.lb && KD.lb[k]) || k.replace('#2', ' (2)'); }
     function names() { return typeof KD === 'undefined' ? [] : Object.keys(KD.s).filter(function (k) { return !KD.dead[k]; }); }
@@ -2709,7 +2718,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function panel() {
       if (!el) return; var box = el.querySelector('.k2p'), ch = el.querySelector('.k2c'); if (!box) return;
       ch.querySelector('[data-k2="gl"]').setAttribute('aria-pressed', String(st.gl));
-      ch.querySelector('[data-k2="orm"]').setAttribute('aria-pressed', String(st.orm));
       ch.querySelector('[data-k2="vm"]').setAttribute('aria-pressed', String(st.mode !== ''));
       var dl = ch.querySelector('[data-k2="del"]'); dl.hidden = !(st.sel && !st.mode && st.V[st.sel]); dl.textContent = st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen';
       var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
@@ -2738,7 +2746,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function act(a) {
       if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); } else M.removeLayer(L1.tracks); } }
-      else if (a === 'orm') { st.orm = !st.orm; if (st.orm) M.addLayer(L1.orm); else M.removeLayer(L1.orm); }
       else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
       else if (a === 'go') { var s = el.querySelector('.k2s'); if (!s || !s.value) return; st.vk = s.value; st.vsel = s.value; st.mode = 'draw'; st.wp = []; st.sg = []; if (!st.gl) act('gl'); ensure(); }
       else if (a === 'cancel') { st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); }
@@ -2752,7 +2759,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function mount(host) {
       el = host; st.V = loadV(); st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
-      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="orm" aria-pressed="false">Gleiskarte</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
+      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
       host.addEventListener('click', function (e) { var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
       load(function (er) {
         if (er) { host.querySelector('.k2m').textContent = er; return; }
@@ -2763,7 +2770,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         M = Lf.map(d, { preferCanvas: true, center: vw ? [vw[0], vw[1]] : [51.1, 10.3], zoom: vw ? vw[2] : 6, maxZoom: 20, zoomControl: false, tap: false });
         Lf.control.zoom({ position: 'topright' }).addTo(M);
         L1.tiles = Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(M);
-        L1.orm = Lf.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, subdomains: 'abc', attribution: '© OpenRailwayMap' });
         L1.tracks = Lf.layerGroup(); Lf.layerGroup(); L1.vr = Lf.layerGroup().addTo(M); L1.draft = Lf.layerGroup().addTo(M);
         Object.keys(ways).forEach(function (id) { L1.tracks.addLayer(Lf.polyline(ways[id].geometry.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false })); });
         if (st.gl) L1.tracks.addTo(M);
@@ -3781,7 +3787,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp k2" id="mp2"></div>' +
-        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL), Gleiskarte © OpenRailwayMap.</p>';
+        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp2'));
     }
     KARTE.setTile(function (k) {
