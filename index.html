@@ -2723,13 +2723,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function clamp() {
       var v = S.vb, mx = W0 * 0.08, my = H0 * 0.05;
-      v.w = Math.min(Math.max(v.w, W0 / 120), Math.max(W0 * 1.1, H0 * 1.1 / S.ar)); v.h = v.w * S.ar;
+      v.w = Math.min(Math.max(v.w, W0 / 200), Math.max(W0 * 1.1, H0 * 1.1 / S.ar)); v.h = v.w * S.ar;
       v.x = v.w > W0 + 2 * mx ? (W0 - v.w) / 2 : Math.min(Math.max(v.x, -mx), W0 + mx - v.w);
       v.y = v.h > H0 + 2 * my ? (H0 - v.h) / 2 : Math.min(Math.max(v.y, -my), H0 + my - v.h);
     }
     function zoomAt(f, cx, cy) {
       var v = S.vb, nx = v.x + (cx / S.el.clientWidth) * v.w, ny = v.y + (cy / S.el.clientHeight) * v.h;
-      var nw = Math.min(Math.max(v.w / f, W0 / 120), Math.max(W0 * 1.1, H0 * 1.1 / S.ar)); S.vb = { x: nx - (nx - v.x) * nw / v.w, y: ny - (ny - v.y) * nw / v.w, w: nw, h: nw * S.ar };
+      var nw = Math.min(Math.max(v.w / f, W0 / 200), Math.max(W0 * 1.1, H0 * 1.1 / S.ar)); S.vb = { x: nx - (nx - v.x) * nw / v.w, y: ny - (ny - v.y) * nw / v.w, w: nw, h: nw * S.ar };
       clamp(); apply();
     }
     function fit() {
