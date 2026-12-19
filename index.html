@@ -521,6 +521,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-n.sel { fill: var(--k-y); }
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
 .mp-p.mp-rd { stroke: #e03131; }
+.mp.mv .mp-g { display: none; }
 .mp-sel { pointer-events: none; text-align: center; font-weight: 600; color: var(--ink); }
 .mp-tl { position: absolute; left: 8px; right: 8px; bottom: 8px; }
 .mp-tl .k-it { margin: 0; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
@@ -2766,8 +2767,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function zoomAt(f, cx, cy) {
       var v = S.vb, nx = v.x + (cx / S.el.clientWidth) * v.w, ny = v.y + (cy / S.el.clientHeight) * v.h;
       var nw = Math.min(Math.max(v.w / f, W0 / 200), Math.max(W0 * 1.1, H0 * 1.1 / S.ar)); S.vb = { x: nx - (nx - v.x) * nw / v.w, y: ny - (ny - v.y) * nw / v.w, w: nw, h: nw * S.ar };
-      clamp(); apply();
+      clamp(); busy(); lazy();
     }
+    function busy() { S.el.classList.add('mv'); clearTimeout(S.mvT); S.mvT = setTimeout(function () { S.el.classList.remove('mv'); }, 160); }
+    function lazy() { if (S.raf) return; S.raf = requestAnimationFrame(function () { S.raf = 0; apply(); }); }
     function fit() {
       var b = S.bbox, w = b.x1 - b.x0, h = b.y1 - b.y0, ar = S.ar;
       var vw = Math.max(w, h / ar) * 1.08; S.vb = { x: (b.x0 + b.x1) / 2 - vw / 2, y: (b.y0 + b.y1) / 2 - vw * ar / 2, w: vw, h: vw * ar };
@@ -2902,7 +2905,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           return;
         }
         if (cur.length === 1) {
-          S.vb.x -= (cur[0][0] - old[0][0]) / s; S.vb.y -= (cur[0][1] - old[0][1]) / s; clamp(); apply();
+          S.vb.x -= (cur[0][0] - old[0][0]) / s; S.vb.y -= (cur[0][1] - old[0][1]) / s; clamp(); busy(); lazy();
         } else if (cur.length === 2) {
           var d0 = Math.hypot(old[0][0] - old[1][0], old[0][1] - old[1][1]), d1 = Math.hypot(cur[0][0] - cur[1][0], cur[0][1] - cur[1][1]);
           if (d0 > 0 && d1 > 0) zoomAt(d1 / d0, (cur[0][0] + cur[1][0]) / 2 - r.left, (cur[0][1] + cur[1][1]) / 2 - r.top);
