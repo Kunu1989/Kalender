@@ -520,6 +520,10 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp.ed .mp-n { pointer-events: all; cursor: grab; }
 .mp.ad .mp-svg { cursor: crosshair; }
 .mp-n.sel { fill: var(--k-y); }
+.k2 { height: calc(100dvh - 210px); min-height: 420px; overflow: hidden; z-index: 0; }
+.k2 .k2m { background: #e9ecef; font-size: 14px; color: var(--muted); padding: 12px; }
+.k2 .mp-ch, .k2 .mp-info { z-index: 1000; }
+.k2 .mp-info button:disabled { opacity: .45; }
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
 .mp-p.mp-rd { stroke: #e03131; }
 .mp.mv .mp-g { display: none; }
@@ -3027,6 +3031,198 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     };
   })();
 
+  /* ---- Karte 2: OSM-Hintergrund (Leaflet), Gleise live von OSM (Overpass), Routing auf einzelnen Gleisen ---- */
+  var KARTE2 = (function () {
+    var KV = 'fk-karte2-verlaeufe-v1', LF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/', HOME = [51.3452, 12.3833];
+    var OV = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+    var CLAT = 0.03, CLON = 0.045, MAXC = 16;
+    var Lf = null, lfP = null, M = null, el = null;
+    var cells = {}, ways = {}, P = {}, adj = {}, segs = [], grid = {}, busyN = 0, msg = '';
+    var st = { mode: '', vk: '', vsel: '', wp: [], sg: [], rdel: false, sel: '', gl: true, orm: false, V: null };
+    var L1 = { draft: null, dots: null, tracks: null, vr: null, orm: null, tiles: null };
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function lab(k) { return (typeof KD !== 'undefined' && KD.lb && KD.lb[k]) || k.replace('#2', ' (2)'); }
+    function names() { return typeof KD === 'undefined' ? [] : Object.keys(KD.s).filter(function (k) { return !KD.dead[k]; }); }
+    /* gespeicherte Verläufe: {name: "lat,lon dlat,dlon …"} in 1e-5° */
+    function loadV() { try { return JSON.parse(localStorage.getItem(KV) || '{}') || {}; } catch (e) { return {}; } }
+    function saveV() { try { localStorage.setItem(KV, JSON.stringify(st.V)); } catch (e) { msg = 'Speichern nicht möglich.'; } }
+    function enc(pts) { var o = [], a = 0, b = 0; pts.forEach(function (p, i) { var x = Math.round(p[0] * 1e5), y = Math.round(p[1] * 1e5); o.push(i ? (x - a) + ',' + (y - b) : x + ',' + y); a = x; b = y; }); return o.join(' '); }
+    function dec(s) { var a = 0, b = 0; return String(s).split(' ').map(function (t, i) { var q = t.split(','), x = +q[0], y = +q[1]; if (i) { a += x; b += y; } else { a = x; b = y; } return [a / 1e5, b / 1e5]; }); }
+    function load(cb) {
+      if (Lf) return cb(null);
+      if (window.L && window.L.map) { Lf = window.L; return cb(null); }
+      if (lfP) { lfP.push(cb); return; } lfP = [cb];
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = LF + 'leaflet.min.css'; document.head.appendChild(l);
+      var s = document.createElement('script'); s.src = LF + 'leaflet.min.js';
+      s.onload = function () { Lf = window.L; var q = lfP; lfP = null; q.forEach(function (f) { f(null); }); };
+      s.onerror = function () { var q = lfP; lfP = null; q.forEach(function (f) { f('Die Kartenbibliothek konnte nicht geladen werden (Internet?).'); }); };
+      document.head.appendChild(s);
+    }
+    /* ---- Gleisnetz ---- */
+    function key(lat, lon) { return lat.toFixed(7) + ',' + lon.toFixed(7); }
+    function dm(a, b) { var dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
+    function gk(lat, lon) { return Math.floor(lat / 0.002) + ',' + Math.floor(lon / 0.003); }
+    function addWay(w) {
+      if (ways[w.id] || !w.geometry || w.geometry.length < 2) return;
+      ways[w.id] = w; var g = w.geometry, prev = null;
+      g.forEach(function (q) {
+        var k = key(q.lat, q.lon); P[k] = [q.lat, q.lon];
+        if (prev) {
+          var a = prev, b = k, len = dm(P[a], P[b]); if (a === b) return;
+          (adj[a] = adj[a] || []).push([b, len]); (adj[b] = adj[b] || []).push([a, len]);
+          var sg = { a: a, b: b, len: len }, i = segs.push(sg) - 1;
+          var la0 = Math.min(P[a][0], P[b][0]), la1 = Math.max(P[a][0], P[b][0]), lo0 = Math.min(P[a][1], P[b][1]), lo1 = Math.max(P[a][1], P[b][1]);
+          for (var y = Math.floor(la0 / 0.002); y <= Math.floor(la1 / 0.002); y++) for (var x = Math.floor(lo0 / 0.003); x <= Math.floor(lo1 / 0.003); x++) (grid[y + ',' + x] = grid[y + ',' + x] || []).push(i);
+        }
+        prev = k;
+      });
+      if (L1.tracks) L1.tracks.addLayer(Lf.polyline(g.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false }));
+    }
+    function snap(ll) {
+      var p = [ll.lat, ll.lng], cy = Math.floor(p[0] / 0.002), cx = Math.floor(p[1] / 0.003), best = null, seen = {};
+      for (var y = cy - 1; y <= cy + 1; y++) for (var x = cx - 1; x <= cx + 1; x++) (grid[y + ',' + x] || []).forEach(function (i) {
+        if (seen[i]) return; seen[i] = 1;
+        var s = segs[i], A = P[s.a], B = P[s.b], k = Math.cos(p[0] * Math.PI / 180);
+        var ax = A[1] * k, ay = A[0], bx = B[1] * k, by = B[0], px = p[1] * k, py = p[0], dx = bx - ax, dy = by - ay, t = dx * dx + dy * dy ? ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy) : 0;
+        t = Math.max(0, Math.min(1, t)); var q = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], d = dm(p, q);
+        if (!best || d < best.d) best = { d: d, i: i, p: q, da: s.len * t, db: s.len * (1 - t) };
+      });
+      return best && best.d <= 60 ? best : null;
+    }
+    function heap() { var h = []; return { n: function () { return h.length; }, top: function () { return h[0][0]; }, push: function (d, k) { h.push([d, k]); var i = h.length - 1; while (i) { var p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; var t = h[p]; h[p] = h[i]; h[i] = t; i = p; } },
+      pop: function () { var r = h[0], l = h.pop(); if (h.length) { h[0] = l; var i = 0; for (;;) { var a = 2 * i + 1, b = a + 1, m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; var t = h[m]; h[m] = h[i]; h[i] = t; i = m; } } return r; } }; }
+    function route(s, e) {
+      if (s.i === e.i) return [s.p, e.p];
+      var S = segs[s.i], E = segs[e.i], dist = {}, prev = {}, H = heap(), best = Infinity, goal = null, n = 0;
+      function rel(k, d, from) { if (dist[k] === undefined || d < dist[k]) { dist[k] = d; prev[k] = from; H.push(d, k); } }
+      rel(S.a, s.da, null); rel(S.b, s.db, null);
+      while (H.n() && H.top() < best && n < 600000) {
+        var c = H.pop(), d = c[0], k = c[1]; if (d > dist[k]) continue; n++;
+        if (k === E.a && d + e.da < best) { best = d + e.da; goal = k; }
+        if (k === E.b && d + e.db < best) { best = d + e.db; goal = k; }
+        (adj[k] || []).forEach(function (q) { rel(q[0], d + q[1], k); });
+      }
+      if (!goal) return null;
+      var path = []; for (var k2 = goal; k2; k2 = prev[k2]) path.push(P[k2]);
+      path.reverse(); return [s.p].concat(path, [e.p]);
+    }
+    /* ---- Laden von Overpass ---- */
+    function cellsFor(b) {
+      var out = [];
+      for (var y = Math.floor(b.getSouth() / CLAT); y <= Math.floor(b.getNorth() / CLAT); y++) for (var x = Math.floor(b.getWest() / CLON); x <= Math.floor(b.getEast() / CLON); x++) out.push([y, x]);
+      return out;
+    }
+    function fetchCell(c, cb) {
+      var s = c[0] * CLAT, w = c[1] * CLON, q = '[out:json][timeout:90];way["railway"="rail"](' + s.toFixed(5) + ',' + w.toFixed(5) + ',' + (s + CLAT).toFixed(5) + ',' + (w + CLON).toFixed(5) + ');out geom;', i = 0;
+      (function next() {
+        if (i >= OV.length) return cb('Gleisdaten konnten nicht geladen werden.');
+        var u = OV[i++];
+        fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (j) { (j.elements || []).forEach(function (x) { if (x.type === 'way') addWay(x); }); cb(null); })
+          .catch(next);
+      })();
+    }
+    function ensure(done) {
+      if (!M || !st.gl) return done && done();
+      if (M.getZoom() < 13) { msg = 'Zum Laden der Gleise näher heranzoomen.'; panel(); return done && done(); }
+      var need = cellsFor(M.getBounds()).filter(function (c) { return !cells[c.join(',')]; });
+      if (!need.length) { if (msg) { msg = ''; panel(); } return done && done(); }
+      if (need.length > MAXC) { msg = 'Ausschnitt zu groß, bitte näher heranzoomen.'; panel(); return done && done(); }
+      var k = ++busyN, left = need.length, fail = '';
+      msg = 'Lade Gleise … (' + left + ')'; panel();
+      need.forEach(function (c) {
+        cells[c.join(',')] = 1;
+        fetchCell(c, function (er) {
+          if (er) { fail = er; delete cells[c.join(',')]; }
+          left--; if (left) { msg = 'Lade Gleise … (' + left + ')'; panel(); return; }
+          msg = fail; panel(); if (done) done();
+        });
+      });
+    }
+    var tmr = null;
+    function later() { clearTimeout(tmr); tmr = setTimeout(function () { ensure(); }, 450); }
+    /* ---- Zeichnen ---- */
+    function drawV() {
+      if (!L1.vr) return; L1.vr.clearLayers();
+      Object.keys(st.V).forEach(function (k) {
+        var pts = dec(st.V[k]), sel = st.sel === k;
+        var pl = Lf.polyline(pts, { color: sel ? '#e03131' : '#1c7ed6', weight: sel ? 5 : 4, opacity: .85, interactive: st.mode === '' });
+        pl.on('click', function (ev) { Lf.DomEvent.stopPropagation(ev); st.sel = st.sel === k ? '' : k; st.rdel = false; drawV(); panel(); });
+        L1.vr.addLayer(pl);
+      });
+    }
+    function drawD() {
+      if (!L1.draft) return; L1.draft.clearLayers();
+      var all = []; st.sg.forEach(function (s) { all = all.concat(s); });
+      if (all.length) L1.draft.addLayer(Lf.polyline(all, { color: '#f08c00', weight: 5, opacity: .95, interactive: false }));
+      st.wp.forEach(function (w) { L1.draft.addLayer(Lf.circleMarker(w.p, { radius: 5, color: '#f08c00', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
+    }
+    function sty(sh) { return 'width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)'; }
+    function panel() {
+      if (!el) return; var box = el.querySelector('.k2p'), ch = el.querySelector('.k2c'); if (!box) return;
+      ch.querySelector('[data-k2="gl"]').setAttribute('aria-pressed', String(st.gl));
+      ch.querySelector('[data-k2="orm"]').setAttribute('aria-pressed', String(st.orm));
+      ch.querySelector('[data-k2="vm"]').setAttribute('aria-pressed', String(st.mode !== ''));
+      var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
+      if (st.mode === 'pick') {
+        var o = '<option value="">Strecke wählen …</option>'; names().forEach(function (k) { o += '<option value="' + esc(k) + '"' + (k === st.vsel ? ' selected' : '') + '>' + esc(lab(k)) + (st.V[k] ? ' ✓' : '') + '</option>'; });
+        h = m + '<div class="mp-d" style="margin:0 0 6px">Für welche Strecke willst du den Verlauf eintragen?</div><select class="k2s" style="' + sty() + '">' + o + '</select><div class="mp-a"><button type="button" class="btn2 main" data-k2="go">Weiter</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
+      } else if (st.mode === 'draw') {
+        h = m + '<div class="mp-it"><b>' + esc(lab(st.vk)) + '</b><span class="mp-s n">' + st.wp.length + (st.wp.length === 1 ? ' Punkt' : ' Punkte') + '</span></div><div class="mp-d" style="margin:2px 0 8px">' + (st.wp.length ? 'Weiter antippen, bis das Ende erreicht ist. Zwischen den Punkten folgt die Linie den einzelnen Gleisen.' : 'Tippe nacheinander Punkte auf dem Gleis an, das gefahren wurde. Gleise werden beim Zoomen automatisch geladen.') + '</div>' +
+          '<div class="mp-a"><button type="button" class="btn2" data-k2="undo"' + (st.wp.length ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-k2="save"' + (st.wp.length > 1 ? '' : ' disabled') + '>Speichern</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
+      } else if (st.sel && st.V[st.sel]) {
+        h = m + '<div class="mp-it"><b>' + esc(lab(st.sel)) + '</b><span class="mp-s n">eigener Verlauf</span></div><div class="mp-a" style="margin-top:8px"><button type="button" class="btn2" data-k2="del">' + (st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen') + '</button><button type="button" class="btn2 main" data-k2="close">Schließen</button></div>';
+      } else if (msg) h = m;
+      box.innerHTML = h; box.hidden = !h;
+    }
+    function tap(ev) {
+      if (st.mode !== 'draw') { if (st.sel) { st.sel = ''; st.rdel = false; drawV(); panel(); } return; }
+      var sn = snap(ev.latlng);
+      if (!sn) { msg = 'Hier ist kein Gleis geladen. Näher an ein Gleis tippen oder warten, bis die Gleise geladen sind.'; panel(); ensure(); return; }
+      var last = st.wp[st.wp.length - 1], seg = [sn.p];
+      if (last) { seg = route(last, sn); if (!seg) { msg = 'Keine Verbindung auf den geladenen Gleisen. Eventuell ist ein Stück noch nicht geladen.'; panel(); ensure(); return; } }
+      msg = ''; st.wp.push(sn); st.sg.push(seg); drawD(); panel();
+    }
+    function act(a) {
+      if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); } else M.removeLayer(L1.tracks); } }
+      else if (a === 'orm') { st.orm = !st.orm; if (st.orm) M.addLayer(L1.orm); else M.removeLayer(L1.orm); }
+      else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
+      else if (a === 'go') { var s = el.querySelector('.k2s'); if (!s || !s.value) return; st.vk = s.value; st.vsel = s.value; st.mode = 'draw'; st.wp = []; st.sg = []; if (!st.gl) act('gl'); ensure(); }
+      else if (a === 'cancel') { st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); }
+      else if (a === 'undo') { st.wp.pop(); st.sg.pop(); drawD(); }
+      else if (a === 'save') {
+        var all = []; st.sg.forEach(function (s) { s.forEach(function (p) { var l = all[all.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) all.push(p); }); });
+        if (all.length < 2) return; st.V[st.vk] = enc(all); saveV(); st.sel = st.vk; st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV();
+      }
+      else if (a === 'del') { if (!st.rdel) { st.rdel = true; return panel(); } delete st.V[st.sel]; saveV(); st.sel = ''; st.rdel = false; drawV(); }
+      else if (a === 'close') { st.sel = ''; st.rdel = false; drawV(); }
+      panel();
+    }
+    function mount(host) {
+      el = host; st.V = loadV(); st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
+      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="orm" aria-pressed="false">Gleiskarte</button></div><div class="mp-info k2p" hidden></div>';
+      host.addEventListener('click', function (e) { var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
+      load(function (er) {
+        if (er) { host.querySelector('.k2m').textContent = er; return; }
+        if (!host.isConnected) return;
+        var d = host.querySelector('.k2m'); d.textContent = '';
+        if (M) { try { M.remove(); } catch (x) { } }
+        M = Lf.map(d, { preferCanvas: true, center: HOME, zoom: 15, maxZoom: 20, zoomControl: false, tap: false });
+        Lf.control.zoom({ position: 'topright' }).addTo(M);
+        L1.tiles = Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(M);
+        L1.orm = Lf.tileLayer('https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, subdomains: 'abc', attribution: '© OpenRailwayMap' });
+        L1.tracks = Lf.layerGroup(); Lf.layerGroup(); L1.vr = Lf.layerGroup().addTo(M); L1.draft = Lf.layerGroup().addTo(M);
+        Object.keys(ways).forEach(function (id) { L1.tracks.addLayer(Lf.polyline(ways[id].geometry.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false })); });
+        if (st.gl) L1.tracks.addTo(M);
+        Lf.DomEvent.disableClickPropagation(host.querySelector('.k2p')); Lf.DomEvent.disableClickPropagation(host.querySelector('.k2c'));
+        M.on('click', tap); M.on('moveend', later);
+        drawV(); panel(); ensure();
+      });
+    }
+    return { mount: mount, unmount: function () { clearTimeout(tmr); if (M) { try { M.remove(); } catch (x) { } M = null; } el = null; } };
+  })();
+
   var MAP = (function () {
     var N = {}, ADJ = {}, E = NET.e;
     NET.n.forEach(function (n) { N[n.id] = n; ADJ[n.id] = []; });
@@ -3966,7 +4162,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function renderS() {
       var body = $('#st-body'), T = fromTrips(brItems()); document.body.classList.remove('mapw');
-      var zb = $('#st-zt'); if (zb) { zb.setAttribute('aria-pressed', String(!!sS.zt)); zb.hidden = !!(sS.z || sS.neu || sS.d && !isWide() || sS.kd && !isWide() || sS.tab === 'k' || sS.tab === 'm' && !sS.d); }
+      var zb = $('#st-zt'); if (zb) { zb.setAttribute('aria-pressed', String(!!sS.zt)); zb.hidden = !!(sS.z || sS.neu || sS.d && !isWide() || sS.kd && !isWide() || sS.tab === 'k' || sS.tab === 'm' && !sS.d || sS.tab === 'm2'); }
       if (sS.z && Z) { document.body.classList.remove('split'); return renderZ(body); }
       var split = isWide();
       document.body.classList.toggle('split', split);
@@ -3978,6 +4174,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       $('#h-strecke').textContent = 'Strecke';
       $('#st-back-t').textContent = 'Start';
       if (sS.tab === 'm') { document.body.classList.remove('split'); return renderM(body); }
+      if (sS.tab === 'm2') { document.body.classList.remove('split'); return renderM2(body); }
       if (sS.tab === 'k') {
         if (!split) return renderK(body);
         var kold = $('.k-left', body), kls = kold ? kold.scrollTop : 0;
@@ -4026,6 +4223,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && (a.closest('#st-body') || a.closest('#br-body'))) return;
       if (!$('#view-strecke').hidden) renderS(); else renderB();
     });
+    function renderM2(body) {
+      document.body.classList.add('mapw');
+      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
+      body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp k2" id="mp2"></div>' +
+        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Testkarte (Leipzig): Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL), Gleiskarte © OpenRailwayMap.</p>';
+      KARTE2.mount($('#mp2'));
+    }
     function renderM(body) {
       document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
@@ -4038,7 +4242,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var r = sInfo(k, fromTrips(brItems())); r.s = status(r.vb); return listS([r]);
     });
     function tabsH() {
-      return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten'], ['m', 'Karte']].map(function (c) {
+      return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten'], ['m', 'Karte'], ['m2', 'Karte 2']].map(function (c) {
         return '<button type="button" class="k-chip" data-stab="' + c[0] + '" aria-pressed="' + (sS.tab === c[0]) + '">' + c[1] + '</button>';
       }).join('') + '</div>';
     }
