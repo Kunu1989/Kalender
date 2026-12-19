@@ -522,7 +522,9 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
 .mp-p.mp-rd { stroke: #e03131; }
 .mp-sel { pointer-events: none; text-align: center; font-weight: 600; color: var(--ink); }
-.mp.ed .mp-sel, .mp.ad .mp-sel, .mp.vmd .mp-sel { display: none; }
+.mp-tl { position: absolute; left: 8px; right: 8px; bottom: 8px; }
+.mp-tl .k-it { margin: 0; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.mp.ed .mp-sel, .mp.ad .mp-sel, .mp.vmd .mp-sel, .mp.ed .mp-tl, .mp.ad .mp-tl, .mp.vmd .mp-tl { display: none; }
 .mp-dr { fill: none; stroke: var(--k-y); stroke-width: 4.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .mp-dwc { fill: #fff; stroke: var(--k-y); vector-effect: non-scaling-stroke; pointer-events: none; }
 .mp-ch .k-chip { min-height: 36px; padding: 0 11px; font-size: 13px; }
@@ -2608,7 +2610,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function vrPath() {
       return Object.keys(S.vr || {}).map(function (k) { var q = S.vr[k] && S.vr[k].p; if (!q) return ''; return 'M' + q.split(' ').map(function (c) { c = c.split(','); return X(c[0] / 1e4).toFixed(2) + ' ' + Y(c[1] / 1e4).toFixed(2); }).join('L'); }).join('');
     }
-    var RG = null;
+    var RG = null, TILE = null;
     function graph() {
       if (RG) return RG;
       var gx = [], gy = [], ch = [], adj = [], cells = {}, sc = {}, ends = [], sa = [], sb = [], KX = 7.07, KY = 11.13;
@@ -2714,8 +2716,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function selUp() {
       if (!S.svg) return;
       var rp = S.svg.querySelector('.mp-rd'); if (rp) rp.setAttribute('d', S.rk ? rdPath(S.rk) : '');
-      var old = S.el.querySelector('.mp-sel'); if (old) old.remove();
-      if (S.rk) { var nt = document.createElement('div'); nt.className = 'mp-note mp-sel'; nt.textContent = vLabel(S.rk); S.el.appendChild(nt); }
+      S.el.querySelectorAll('.mp-sel, .mp-tl').forEach(function (q) { q.remove(); });
+      if (S.rk) {
+        var th = TILE ? TILE(S.rk) : '', nt = document.createElement('div');
+        if (th) { nt.className = 'mp-tl'; nt.innerHTML = th; } else { nt.className = 'mp-note mp-sel'; nt.textContent = vLabel(S.rk); }
+        S.el.appendChild(nt);
+      }
     }
     function vLabel(k) { return KD.lb && KD.lb[k] || k.replace('#2', ' (2)'); }
     function saveC() { try { localStorage.setItem(KEYC, JSON.stringify(S.cu.map(function (c) { return { id: c.id, s: c.s }; }))); } catch (e) {} }
@@ -2964,7 +2970,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
     }
     return {
-      mount: mount, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; S.add = false; S.pend = null; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; },
+      mount: mount, setTile: function (f) { TILE = f; }, reset: function () { S.fresh = true; S.sel = ''; S.edit = false; S.add = false; S.pend = null; S.vm = false; S.vk = ''; S.wp = []; S.sg = []; },
       has: function (k) { initD(); return !!box(k); },
       show: function (k) {
         initD();
@@ -3980,6 +3986,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Orte an ihrer wirklichen Lage. Graue Linien: elektrifiziertes Streckennetz (bisher Bayern, Baden-Württemberg, Hessen, Thüringen, Sachsen, Sachsen-Anhalt, Brandenburg, Berlin und Niedersachsen). Blau: Probe-Strecken Süd 005/1 und Süd 350. Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp'));
     }
+    KARTE.setTile(function (k) {
+      if (!KD.s[k]) return '';
+      var r = sInfo(k, fromTrips(brItems())); r.s = status(r.vb); return listS([r]);
+    });
     function tabsH() {
       return '<div class="k-chips k-tabs" role="group" aria-label="Bereich">' + [['s', 'Strecken'], ['k', 'Ketten'], ['m', 'Karte']].map(function (c) {
         return '<button type="button" class="k-chip" data-stab="' + c[0] + '" aria-pressed="' + (sS.tab === c[0]) + '">' + c[1] + '</button>';
