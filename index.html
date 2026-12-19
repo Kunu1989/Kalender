@@ -2650,6 +2650,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         lst.forEach(function (q) { var p = add(Math.round(gx[a] + (gx[b] - gx[a]) * q[0]), Math.round(gy[a] + (gy[b] - gy[a]) * q[0]), ch[a]); link(prev, p); link(q[1], p); prev = p; });
         link(prev, b);
       });
+      var isEnd = {}, cnt = 0;
+      ends.forEach(function (e) { isEnd[e] = 1; });
+      ends.forEach(function (e) {
+        var cx = Math.floor(gx[e] / 8), cy = Math.floor(gy[e] / 8), i, j;
+        for (i = -2; i <= 2; i++) for (j = -1; j <= 1; j++) (cells[(cx + i) * 100000 + cy + j] || []).forEach(function (v) {
+          if (v > e && isEnd[v] && ch[v] !== ch[e] && dm(e, v) <= 60) {
+            var has = false, k; for (k = 0; k < adj[e].length; k++) if (adj[e][k][0] === v) { has = true; break; }
+            if (!has) link(e, v);
+          }
+        });
+      });
       RG = { x: gx, y: gy, adj: adj, cells: cells, dm: dm };
       return RG;
     }
