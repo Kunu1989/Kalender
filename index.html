@@ -4030,7 +4030,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp" id="mp"></div>' +
-        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Orte an ihrer wirklichen Lage. Graue Linien: elektrifiziertes Streckennetz (bisher Bayern, Baden-Württemberg, Hessen, Thüringen, Sachsen, Sachsen-Anhalt, Brandenburg, Berlin und Niedersachsen). Blau: Probe-Strecken Süd 005/1 und Süd 350. Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
+        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp'));
     }
     KARTE.setTile(function (k) {
@@ -6697,7 +6697,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
   var PRF = (function () {
-    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt']];
+    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km']];
     var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
     function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
     function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
@@ -6737,7 +6737,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           var has = function (v) { return String(v == null ? '' : v).trim() !== ''; };
           if (has(t.zug) || has(t.lok) || has(t.km) || has(t.ueber) || (has(t.vn) && !t.autoVn)) return;
           if ((t.zb || []).some(function (z) { return Object.keys(z).some(function (q) { return has(z[q]); }); })) return;
+          t._le = 1;
           out.push({ cat: 'leer', id: 'le~' + day + '~' + i, day: day, title: dl(day), txt: 'Fahrt ' + (i + 1) + ' hat Strecken, aber sonst keine Angaben (Zug, Lok, km)', lab: dl(day) + ': Fahrt ' + (i + 1) + ' leer' });
+        });
+        /* von/nach eingetragen, aber keine km */
+        T.forEach(function (t, i) {
+          if (t._le) { delete t._le; return; }
+          if (!String(t.vn || '').trim() || String(t.km == null ? '' : t.km).trim() !== '') return;
+          out.push({ cat: 'leer', id: 'vk~' + day + '~' + i, day: day, title: dl(day), txt: 'Fahrt ' + (i + 1) + ': „' + String(t.vn).trim() + '“ ohne Kilometer' + (t.zug ? ' (Zug ' + t.zug + ')' : ''), lab: dl(day) + ': Fahrt ' + (i + 1) + ' ohne km' });
         });
         /* Zeiten */
         var b = toMin(f.dbeg), en = toMin(f.dend), l = dur(f.laenge);
