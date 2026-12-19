@@ -568,7 +568,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pf-k { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--k-n); }
 .pf-big { font-size: 24px; font-weight: 800; } .pf-big span { font-size: 15px; font-weight: 600; color: var(--k-n); }
 .pf-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 4px 0; }
-.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); }
+.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); }
 .pf-run { align-self: flex-start; }
 .pf-ch { margin: 2px 0 12px; flex-wrap: wrap; }
 .pf-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; }
@@ -4947,7 +4947,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       sp.textContent = c + ' fällig';
       a.appendChild(sp);
     }
-    return { showQ: showQ, badge: badge, hint: hint, erst: erst, showS: function () { sS.fm = false; if (sS.tab === 'm') KARTE.reset(); sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    /* Prüft, ob eine Loknummer zu den vorgegebenen laufenden Nummern gehört: true/false, null = Baureihe ohne Vorgabe */
+    var OKS = null, OKP = null;
+    function lokOk(k) {
+      if (!OKS) {
+        OKS = {}; OKP = {};
+        R412.concat(R248, R147, RNEW, RSW).forEach(function (x) { OKS[x] = 1; OKP[x.split(' ')[0]] = 1; var q = partner(x); if (q) { OKS[q] = 1; OKP[q.split(' ')[0]] = 1; } });
+      }
+      var pre = k.split(' ')[0];
+      if (!OKP[pre]) return null;
+      return !!OKS[k] || !!(br.fz[k]);
+    }
+    return { lokOk: lokOk, parseLok: parseLok, showQ: showQ, badge: badge, hint: hint, erst: erst, showS: function () { sS.fm = false; if (sS.tab === 'm') KARTE.reset(); sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
@@ -6686,7 +6697,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
   var PRF = (function () {
-    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok']];
+    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt']];
     var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
     function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
     function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
@@ -6720,6 +6731,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var s = 0, any = false; T.forEach(function (t) { var k = num(t.km); if (k !== null) { s += k; any = true; } });
         var g0 = num(f.sumkm);
         if (any && g0 !== null && Math.abs(r1(s) - g0) > 0.05) out.push({ cat: 'sum', id: 'sum~' + day + '~' + fm(g0) + '~' + fm(s), day: day, title: dl(day), txt: 'Fahrten ergeben ' + fm(s) + ' km, „Summe km“ steht bei ' + fm(g0), act: { t: 'Auf ' + fm(s) + ' setzen', k: 'sumset', day: day, val: fm(s) }, lab: dl(day) + ': Summe km ' + fm(g0) });
+        /* Fahrt mit Strecken, sonst leer */
+        T.forEach(function (t, i) {
+          var ks = (t.kette || []).length || t.vorlage; if (!ks) return;
+          var has = function (v) { return String(v == null ? '' : v).trim() !== ''; };
+          if (has(t.zug) || has(t.lok) || has(t.km) || has(t.ueber) || (has(t.vn) && !t.autoVn)) return;
+          if ((t.zb || []).some(function (z) { return Object.keys(z).some(function (q) { return has(z[q]); }); })) return;
+          out.push({ cat: 'leer', id: 'le~' + day + '~' + i, day: day, title: dl(day), txt: 'Fahrt ' + (i + 1) + ' hat Strecken, aber sonst keine Angaben (Zug, Lok, km)', lab: dl(day) + ': Fahrt ' + (i + 1) + ' leer' });
+        });
         /* Zeiten */
         var b = toMin(f.dbeg), en = toMin(f.dend), l = dur(f.laenge);
         if (b !== null && en !== null) {
@@ -6764,6 +6783,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var fmt = /^(\d{3,4} \d{3}|Stwg \d{3}|Stwg|Stwg IC1)$/, keys = Object.keys(LK);
       keys.forEach(function (x) {
         var o = LK[x], ds = {}; o.d.forEach(function (y) { ds[y.day] = 1; }); var dk = Object.keys(ds).sort();
+        var bad = []; try { KEN.parseLok(x).forEach(function (k) { if (KEN.lokOk(k) === false) bad.push(k); }); } catch (er) { }
+        if (bad.length) out.push({ cat: 'lok', id: 'ln~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Nummer ' + bad.join(', ') + ' gehört nicht zu den vorgegebenen laufenden Nummern' + (o.n > 1 ? ' (' + o.n + '×)' : ''), sub: dk.length === 1 ? dl(dk[0]) : '', lab: 'Lok ' + x + ': außerhalb der Nummern' });
         if (!fmt.test(x)) { out.push({ cat: 'lok', id: 'lf~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Ungewöhnliche Schreibweise der Loknummer' + (o.n > 1 ? ' (' + o.n + '×)' : ''), lab: 'Lok „' + x + '“' }); return; }
       });
       V.days = D.length; V.trips = nt; return out;
