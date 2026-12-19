@@ -183,6 +183,7 @@ body {
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   .wrap { max-width: 760px; }
   body.split .wrap { max-width: 1240px; }
+  body[data-v="strecke"].mapw .wrap { max-width: none; }
   #view-start .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body.split .bar .back { display: none; }
   .k-left .k-top { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; margin-bottom: 4px; }
@@ -3961,7 +3962,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
     }
     function renderS() {
-      var body = $('#st-body'), T = fromTrips(brItems());
+      var body = $('#st-body'), T = fromTrips(brItems()); document.body.classList.remove('mapw');
       var zb = $('#st-zt'); if (zb) { zb.setAttribute('aria-pressed', String(!!sS.zt)); zb.hidden = !!(sS.z || sS.neu || sS.d && !isWide() || sS.kd && !isWide() || sS.tab === 'k' || sS.tab === 'm' && !sS.d); }
       if (sS.z && Z) { document.body.classList.remove('split'); return renderZ(body); }
       var split = isWide();
@@ -4023,6 +4024,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!$('#view-strecke').hidden) renderS(); else renderB();
     });
     function renderM(body) {
+      document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp" id="mp"></div>' +
         '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Orte an ihrer wirklichen Lage. Graue Linien: elektrifiziertes Streckennetz (bisher Bayern, Baden-Württemberg, Hessen, Thüringen, Sachsen, Sachsen-Anhalt, Brandenburg, Berlin und Niedersachsen). Blau: Probe-Strecken Süd 005/1 und Süd 350. Gleisdaten © OpenStreetMap-Mitwirkende (ODbL).</p>';
