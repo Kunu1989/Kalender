@@ -2933,11 +2933,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var dl = ch.querySelector('[data-k2="del"]'); dl.hidden = !(st.sel && !st.mode && st.V[st.sel]); dl.textContent = st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen';
       var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
       if (st.mode === 'pick') {
-        var pc = st.pc || 'n', o = '<option value="">Strecke wählen …</option>'; names().forEach(function (k) { o += '<option value="' + esc(k) + '"' + (k === st.vsel ? ' selected' : '') + '>' + esc(lab(k)) + (st.V[k] ? ' ✓' : '') + '</option>'; });
+        var pc = st.pc || 'n'; if (box.dataset.pm === pc && box.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return; var pf = st.pf || {}, o = '<option value="">Strecke wählen …</option>'; names().forEach(function (k) { o += '<option value="' + esc(k) + '"' + (k === st.vsel ? ' selected' : '') + '>' + esc(lab(k)) + (st.V[k] ? ' ✓' : '') + '</option>'; });
         var ao = Object.keys(arbs()).map(function (a) { return '<option value="' + esc(a) + '">'; }).join('');
         h = m + '<div class="mp-d" style="margin:0 0 6px">Kategorie des Verlaufs</div><select class="k2cat" style="' + sty() + '"><option value="n"' + (pc === 'n' ? ' selected' : '') + '>Mein Netz (Streckenkenntnis)</option><option value="a"' + (pc === 'a' ? ' selected' : '') + '>Anderer Arbeitgeber</option><option value="u"' + (pc === 'u' ? ' selected' : '') + '>Umleitung</option></select>';
         if (pc === 'n') h += '<div class="mp-d" style="margin:8px 0 6px">Für welche Strecke willst du den Verlauf eintragen?</div><select class="k2s" style="' + sty() + '">' + o + '</select>';
-        else h += (pc === 'a' ? '<input class="k2arb" list="k2al" placeholder="Arbeitgeber" style="' + sty() + ';margin-top:8px"><datalist id="k2al">' + ao + '</datalist>' : '') + '<input class="k2nm" placeholder="' + (pc === 'a' ? 'Name der Strecke' : 'Name der Umleitung') + '" style="' + sty() + ';margin-top:8px">' + (pc === 'u' ? '<input class="k2dt" type="date" style="' + sty() + ';margin-top:8px" aria-label="Datum (optional)">' : '');
+        else h += (pc === 'a' ? '<input class="k2arb" list="k2al" placeholder="Arbeitgeber" value="' + esc(pf.a || '') + '" style="' + sty() + ';margin-top:8px"><datalist id="k2al">' + ao + '</datalist>' : '') + '<input class="k2nm" placeholder="' + (pc === 'a' ? 'Name der Strecke' : 'Name der Umleitung') + '" value="' + esc(pf.n || '') + '" style="' + sty() + ';margin-top:8px">' + (pc === 'u' ? '<input class="k2dt" type="date" value="' + esc(pf.d || '') + '" style="' + sty() + ';margin-top:8px" aria-label="Datum (optional)">' : '');
         h += '<div class="mp-a"><button type="button" class="btn2 main" data-k2="go">Weiter</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
       } else if (st.mode === 'draw') {
         h = m + '<div class="mp-it"><b>' + esc(dn(st.vk)) + '</b><span class="mp-s n">' + st.wp.length + (st.wp.length === 1 ? ' Punkt' : ' Punkte') + '</span></div><div class="mp-d" style="margin:2px 0 8px">' + (st.wp.length ? 'Weiter antippen, bis das Ende erreicht ist. Zwischen den Punkten folgt die Linie den einzelnen Gleisen.' : 'Tippe nacheinander Punkte auf dem Gleis an, das gefahren wurde. Gleise werden beim Zoomen automatisch geladen.') + '</div>' +
@@ -2954,7 +2954,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         else if (E.step === 1) h = hd + '<div class="mp-d" style="margin:2px 0 8px">Tippe jetzt das <b>Ende</b> des Abschnitts an.</div><div class="mp-a"><button type="button" class="btn2" data-k2="estart">Anfang neu</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
         else h = hd + '<div class="mp-d" style="margin:2px 0 8px">Der graue Abschnitt wird ersetzt. Setze die neuen Punkte auf den richtigen Gleisen, das Ende wird automatisch angebunden. Dann „Fertig“.</div><div class="mp-a"><button type="button" class="btn2" data-k2="undo"' + (st.wp.length > 1 ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-k2="edone">Fertig</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
       } else if (msg) h = m;
-      box.innerHTML = h; box.hidden = !h;
+      box.dataset.pm = st.mode === 'pick' ? (st.pc || 'n') : ''; box.innerHTML = h; box.hidden = !h;
     }
     function link(last, sn, cb) {
       var bb = Lf.latLngBounds([last.p, sn.p]).pad(0.2), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
@@ -3013,7 +3013,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       else if (a === 'all') { loadAllHere(); return; }
       else if (a === 'lkoff') { lk.a = null; lk.step = 0; lk.sel = ''; lk.del = false; msg = ''; drawL(); }
       else if (a === 'lkdel') { if (!lk.del) { lk.del = true; return panel(); } unapply(lk.sel); LKS = LKS.filter(function (l) { return l[0] !== lk.sel; }); saveL(); lk.sel = ''; lk.del = false; drawL(); }
-      else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
+      else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.pf = {}; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
       else if (a === 'go') {
         var pc = st.pc || 'n', key, ka = null;
         if (pc === 'n') { var sl = el.querySelector('.k2s'); if (!sl || !sl.value) return; key = sl.value; }
@@ -3052,6 +3052,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       el = host; loadK(); lmOpen = false; loadL(); try { (JSON.parse(localStorage.getItem('k2all') || '[]') || []).forEach(function (k) { ALLS[k] = 1; }); } catch (e) { } st.V = loadV(); st.ed = null; st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
       host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="lk" aria-pressed="false">Verbindung</button><button type="button" class="k-chip" data-k2="all">Alle Gleise laden</button><button type="button" class="k-chip" data-k2="dl">Gleisdaten laden</button><button type="button" class="k-chip" data-k2="ed" hidden>Bearbeiten</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><button type="button" class="k2lb" data-lm="open" aria-label="Ebenen" aria-expanded="false">☰</button><div class="k2lm" hidden></div><div class="mp-info k2p" hidden></div>';
       host.addEventListener('click', function (e) { var r = e.target.closest('[data-lm]'); if (r) return lmAct(r.dataset.lm); var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
+      host.addEventListener('input', function (e) { var c = e.target.classList; st.pf = st.pf || {}; if (c.contains('k2arb')) st.pf.a = e.target.value; else if (c.contains('k2nm')) st.pf.n = e.target.value; else if (c.contains('k2dt')) st.pf.d = e.target.value; else if (c.contains('k2s')) st.vsel = e.target.value; });
       host.addEventListener('change', function (e) { if (e.target.classList.contains('k2cat')) { st.pc = e.target.value; msg = ''; panel(); } });
       load(function (er) {
         if (er) { host.querySelector('.k2m').textContent = er; return; }
