@@ -2682,13 +2682,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
     }
     function snap(ll, any) {
+      var R = 60; if (M && !any) { try { R = Math.max(60, Math.min(250, 14 * 40075016 * Math.cos(ll.lat * Math.PI / 180) / (256 * Math.pow(2, M.getZoom())))); } catch (e) { } }
       var p = [ll.lat, ll.lng], cy = Math.floor(p[0] / 0.002), cx = Math.floor(p[1] / 0.003), cand = [], seen = {};
       for (var y = cy - 1; y <= cy + 1; y++) for (var x = cx - 1; x <= cx + 1; x++) (grid[y + ',' + x] || []).forEach(function (i) {
         if (seen[i]) return; seen[i] = 1;
         var s = segs[i]; if (s.dead) return; var A = P[s.a], B = P[s.b], k = Math.cos(p[0] * Math.PI / 180);
         var ax = A[1] * k, ay = A[0], bx = B[1] * k, by = B[0], px = p[1] * k, py = p[0], dx = bx - ax, dy = by - ay, t = dx * dx + dy * dy ? ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy) : 0;
         t = Math.max(0, Math.min(1, t)); var q = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], d = dm(p, q);
-        if (d <= 60) cand.push({ d: d, i: i, p: q, da: s.len * t, db: s.len * (1 - t) });
+        if (d <= R) cand.push({ d: d, i: i, p: q, da: s.len * t, db: s.len * (1 - t) });
       });
       cand.sort(function (u, v) { return u.d - v.d; });
       if (!any) for (var ci = 0; ci < cand.length; ci++) if (ufs[ufF(segs[cand[ci].i].a)] >= 150) return cand[ci];
@@ -2991,7 +2992,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (st.mode === 'edit' && st.ed && st.ed.step < 2) return editPick(ev);
       if (st.mode !== 'draw' && !(st.mode === 'edit' && st.ed)) { if (st.sel) { st.sel = ''; st.rdel = false; drawV(); panel(); } return; }
       var sn = snap(ev.latlng);
-      if (!sn) { msg = 'Hier ist kein Gleis geladen. Näher an ein Gleis tippen oder warten, bis die Gleise geladen sind.'; panel(); ensure(); return; }
+      if (!sn) {
+        var miss = cellsFor(M.getBounds()).some(function (c) { return !cells[c.join(',')]; });
+        if (miss && M.getZoom() >= 13) { msg = 'Hier ist noch kein Gleis geladen. Bitte kurz warten.'; panel(); ensure(); }
+        else { msg = M.getZoom() < 15 ? 'Kein Gleis getroffen. Bitte näher heranzoomen und direkt auf das Gleis tippen.' : 'Kein Gleis getroffen. Direkt auf das Gleis tippen. Fehlt es, über „Alle Gleise laden“ nachladen.'; panel(); }
+        return;
+      }
       var last = st.wp[st.wp.length - 1];
       if (!last) { msg = ''; st.wp.push(sn); st.sg.push([sn.p]); drawD(); panel(); return; }
       if (st.busy) return; st.busy = true;
