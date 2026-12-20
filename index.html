@@ -2569,7 +2569,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   var KARTE = (function () {
     var KV = 'fk-karte2-verlaeufe-v1', LF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/', HOME = [51.3452, 12.3833];
     var OV = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-    var CLAT = 0.03, CLON = 0.045, MAXC = 30, TILE = null, pend = '', idb = null;
+    var CLAT = 0.03, CLON = 0.045, MAXC = 30, TILE = null, pend = '', idb = null, IDX = null, TG = {}, GP = 10, GQ = 10;
     var Lf = null, lfP = null, M = null, el = null;
     var cells = {}, ways = {}, P = {}, adj = {}, segs = [], grid = {}, busyN = 0, msg = '';
     var st = { mode: '', vk: '', vsel: '', wp: [], sg: [], rdel: false, sel: '', gl: true, V: null };
@@ -2596,6 +2596,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function key(lat, lon) { return lat.toFixed(7) + ',' + lon.toFixed(7); }
     function dm(a, b) { var dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180); return Math.sqrt(dx * dx + dy * dy); }
     function gk(lat, lon) { return Math.floor(lat / 0.002) + ',' + Math.floor(lon / 0.003); }
+    var uf = {}, ufs = {};
+    function ufF(k) { var r = k; while (uf[r] !== undefined && uf[r] !== r) r = uf[r]; while (uf[k] !== undefined && uf[k] !== r && k !== r) { var n = uf[k]; uf[k] = r; k = n; } return r; }
+    function ufU(a, b) { if (uf[a] === undefined) { uf[a] = a; ufs[a] = 1; } if (uf[b] === undefined) { uf[b] = b; ufs[b] = 1; } var x = ufF(a), y = ufF(b); if (x === y) return; if (ufs[x] < ufs[y]) { var t = x; x = y; y = t; } uf[y] = x; ufs[x] += ufs[y]; }
     function addWay(w) {
       if (ways[w.id] || !w.geometry || w.geometry.length < 2) return;
       ways[w.id] = w; var g = w.geometry, prev = null;
@@ -2603,25 +2606,37 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var k = key(q.lat, q.lon); P[k] = [q.lat, q.lon];
         if (prev) {
           var a = prev, b = k, len = dm(P[a], P[b]); if (a === b) return;
-          (adj[a] = adj[a] || []).push([b, len]); (adj[b] = adj[b] || []).push([a, len]);
+          (adj[a] = adj[a] || []).push([b, len]); (adj[b] = adj[b] || []).push([a, len]); ufU(a, b);
           var sg = { a: a, b: b, len: len }, i = segs.push(sg) - 1;
           var la0 = Math.min(P[a][0], P[b][0]), la1 = Math.max(P[a][0], P[b][0]), lo0 = Math.min(P[a][1], P[b][1]), lo1 = Math.max(P[a][1], P[b][1]);
           for (var y = Math.floor(la0 / 0.002); y <= Math.floor(la1 / 0.002); y++) for (var x = Math.floor(lo0 / 0.003); x <= Math.floor(lo1 / 0.003); x++) (grid[y + ',' + x] = grid[y + ',' + x] || []).push(i);
         }
         prev = k;
       });
-      if (L1.tracks) L1.tracks.addLayer(Lf.polyline(g.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false }));
+      var gk2 = Math.floor(g[0].lat / (CLAT * GP)) + '_' + Math.floor(g[0].lon / (CLON * GQ)), G = TG[gk2] || (TG[gk2] = { parts: [], dirty: true, layer: null, b: [90, 180, -90, -180] });
+      G.parts.push(g.map(function (q) { return [q.lat, q.lon]; })); G.dirty = true;
+      g.forEach(function (q) { if (q.lat < G.b[0]) G.b[0] = q.lat; if (q.lon < G.b[1]) G.b[1] = q.lon; if (q.lat > G.b[2]) G.b[2] = q.lat; if (q.lon > G.b[3]) G.b[3] = q.lon; });
+    }
+    function showTracks() {
+      if (!M || !L1.tracks) return; var bd = M.getBounds().pad(0.3);
+      Object.keys(TG).forEach(function (k) {
+        var G = TG[k], vis = st.gl && G.b[0] <= bd.getNorth() && G.b[2] >= bd.getSouth() && G.b[1] <= bd.getEast() && G.b[3] >= bd.getWest();
+        if (!vis || G.dirty) { if (G.layer) { L1.tracks.removeLayer(G.layer); G.layer = null; } }
+        if (vis && !G.layer) { G.layer = Lf.polyline(G.parts, { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false, smoothFactor: 0.3 }); L1.tracks.addLayer(G.layer); G.dirty = false; }
+      });
     }
     function snap(ll) {
-      var p = [ll.lat, ll.lng], cy = Math.floor(p[0] / 0.002), cx = Math.floor(p[1] / 0.003), best = null, seen = {};
+      var p = [ll.lat, ll.lng], cy = Math.floor(p[0] / 0.002), cx = Math.floor(p[1] / 0.003), cand = [], seen = {};
       for (var y = cy - 1; y <= cy + 1; y++) for (var x = cx - 1; x <= cx + 1; x++) (grid[y + ',' + x] || []).forEach(function (i) {
         if (seen[i]) return; seen[i] = 1;
         var s = segs[i], A = P[s.a], B = P[s.b], k = Math.cos(p[0] * Math.PI / 180);
         var ax = A[1] * k, ay = A[0], bx = B[1] * k, by = B[0], px = p[1] * k, py = p[0], dx = bx - ax, dy = by - ay, t = dx * dx + dy * dy ? ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy) : 0;
         t = Math.max(0, Math.min(1, t)); var q = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], d = dm(p, q);
-        if (!best || d < best.d) best = { d: d, i: i, p: q, da: s.len * t, db: s.len * (1 - t) };
+        if (d <= 60) cand.push({ d: d, i: i, p: q, da: s.len * t, db: s.len * (1 - t) });
       });
-      return best && best.d <= 60 ? best : null;
+      cand.sort(function (u, v) { return u.d - v.d; });
+      for (var ci = 0; ci < cand.length; ci++) if (ufs[ufF(segs[cand[ci].i].a)] >= 150) return cand[ci];
+      return cand[0] || null;
     }
     function heap() { var h = []; return { n: function () { return h.length; }, top: function () { return h[0][0]; }, push: function (d, k) { h.push([d, k]); var i = h.length - 1; while (i) { var p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; var t = h[p]; h[p] = h[i]; h[i] = t; i = p; } },
       pop: function () { var r = h[0], l = h.pop(); if (h.length) { h[0] = l; var i = 0; for (;;) { var a = 2 * i + 1, b = a + 1, m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; var t = h[m]; h[m] = h[i]; h[i] = t; i = m; } } return r; } }; }
@@ -2648,10 +2663,48 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function db(cb) {
       if (idb) return cb(idb);
-      try { var r = indexedDB.open('fk-karte2', 1); r.onupgradeneeded = function () { r.result.createObjectStore('c'); }; r.onsuccess = function () { idb = r.result; cb(idb); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); }
+      try { var r = indexedDB.open('fk-karte2', 2); r.onupgradeneeded = function () { var d = r.result; if (!d.objectStoreNames.contains('c')) d.createObjectStore('c'); if (!d.objectStoreNames.contains('p')) d.createObjectStore('p'); }; r.onsuccess = function () { idb = r.result; cb(idb); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); }
     }
-    function cget(k, cb) { db(function (d) { if (!d) return cb(null); try { var q = d.transaction('c').objectStore('c').get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
-    function cput(k, v) { db(function (d) { if (!d) return; try { d.transaction('c', 'readwrite').objectStore('c').put(v, k); } catch (e) { } }); }
+    function sget(st0, k, cb) { db(function (d) { if (!d) return cb(null); try { var q = d.transaction(st0).objectStore(st0).get(k); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+    function sput(st0, k, v) { db(function (d) { if (!d) return; try { d.transaction(st0, 'readwrite').objectStore(st0).put(v, k); } catch (e) { } }); }
+    function cget(k, cb) { sget('c', k, cb); }
+    function cput(k, v) { sput('c', k, v); }
+    /* Gleisdaten-Pakete (fertig in der App, ohne Overpass) */
+    function loadIdx(cb) {
+      if (IDX) return cb();
+      fetch('gleise/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { IDX = j; sput('p', 'index', j); cb(); })
+        .catch(function () { sget('p', 'index', function (v) { IDX = v || { v: 0, p: {} }; cb(); }); });
+    }
+    function packOf(c) { return Math.floor(c[0] / GP) + '_' + Math.floor(c[1] / GQ); }
+    function isCov(c) { var b = IDX && IDX.p[packOf(c)]; if (!b) return false; var j = c[0] - Math.floor(c[0] / GP) * GP, k = c[1] - Math.floor(c[1] / GQ) * GQ; return b.charAt(j * GQ + k) === '1'; }
+    function packCells(k, f) { var q = k.split('_'), b = IDX.p[k] || ''; for (var j = 0; j < GP; j++) for (var i = 0; i < GQ; i++) if (b.charAt(j * GQ + i) === '1') f((+q[0]) * GP + j, (+q[1]) * GQ + i); }
+    function packText(k, cb) {
+      sget('p', 'p' + k, function (v) {
+        if (v && v.v === IDX.v) return cb(null, v.t);
+        fetch('gleise/p_' + k + '.json').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { sput('p', 'p' + k, { v: IDX.v, t: t }); cb(null, t); }).catch(function () { cb(v ? null : 'x', v && v.t); });
+      });
+    }
+    function loadPack(k, cb) {
+      packCells(k, function (y, x) { cells[y + ',' + x] = 1; });
+      packText(k, function (er, t) {
+        if (er || !t) { packCells(k, function (y, x) { delete cells[y + ',' + x]; }); return cb('x'); }
+        try {
+          JSON.parse(t).forEach(function (w) {
+            var a = 0, b = 0, g = String(w[1]).split(' ').map(function (u, i) { var q = u.split(','); if (i) { a += +q[0]; b += +q[1]; } else { a = +q[0]; b = +q[1]; } return { lat: a / 1e7, lon: b / 1e7 }; });
+            addWay({ id: w[0], geometry: g });
+          });
+        } catch (e) { packCells(k, function (y, x) { delete cells[y + ',' + x]; }); return cb('x'); }
+        cb(null);
+      });
+    }
+    function downloadAll() {
+      loadIdx(function () {
+        var ks = Object.keys(IDX.p), left = ks.length, tot = left, act = 0, fail = 0;
+        function upd() { msg = left ? 'Gleisdaten laden … ' + (tot - left) + ' von ' + tot : (fail ? 'Gleisdaten: ' + fail + ' Pakete fehlgeschlagen, bitte nochmal tippen.' : 'Gleisdaten geladen. Sie stehen jetzt auch ohne Internet bereit.'); if (!left && !fail) { try { localStorage.setItem('k2dl', String(IDX.v)); } catch (e) { } } panel(); }
+        function pump() { while (act < 4 && ks.length) (function (k) { act++; packText(k, function (er) { act--; left--; if (er) fail++; upd(); if (left) pump(); }); })(ks.shift()); }
+        if (!tot) { msg = 'Keine Gleisdaten gefunden.'; return panel(); } upd(); pump();
+      });
+    }
     function fetchCell(c, cb) {
       var ck = c.join(',');
       cget(ck, function (v) {
@@ -2678,19 +2731,25 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         }, d);
       })();
     }
-    function ensure(done, bb, far) {
+    function ensure(done, bb, far, onlyStatic) {
       if (!M || !st.gl) return done && done();
+      if (!IDX) return loadIdx(function () { ensure(done, bb, far, onlyStatic); });
       if (!far && M.getZoom() < 13) { msg = 'Zum Laden der Gleise näher heranzoomen.'; panel(); return done && done(); }
       var need = cellsFor(bb || M.getBounds()).filter(function (c) { return !cells[c.join(',')]; });
-      if (!need.length) { if (msg && !far) { msg = ''; panel(); } return done && done(); }
-      if (need.length > (far ? 120 : MAXC)) { msg = far ? 'Die beiden Punkte liegen zu weit auseinander.' : 'Ausschnitt zu groß, bitte näher heranzoomen.'; panel(); return done && done('x'); }
-      var left = need.length, fail = '', q = need.slice(), act = 0;
-      need.forEach(function (c) { cells[c.join(',')] = 1; });
+      if (!need.length) { if (msg && !far) { msg = ''; panel(); } showTracks(); return done && done(); }
+      var pk = {}, jobs = [], live = 0;
+      need.forEach(function (c) { if (isCov(c)) pk[packOf(c)] = 1; else if (!onlyStatic) { jobs.push({ c: c }); live++; } });
+      if (!jobs.length && !Object.keys(pk).length) { showTracks(); return done && done(); }
+      Object.keys(pk).forEach(function (k) { jobs.unshift({ p: k }); });
+      if (live > (far ? 120 : MAXC) || Object.keys(pk).length > (far ? 150 : 16)) { msg = far ? 'Die beiden Punkte liegen zu weit auseinander.' : 'Ausschnitt zu groß, bitte näher heranzoomen.'; panel(); return done && done('x'); }
+      var left = jobs.length, fail = '', act = 0, q = jobs.slice();
+      jobs.forEach(function (j) { if (j.c) cells[j.c.join(',')] = 1; });
       function upd() { msg = left ? 'Lade Gleise … (' + left + ')' : fail; panel(); }
+      function fin(er, c) { act--; if (er) { fail = 'Gleisdaten konnten nicht geladen werden.'; if (c) delete cells[c.join(',')]; } left--; upd(); if (!left) { showTracks(); if (done) done(fail ? 'x' : null); } else pump(); }
       function pump() {
-        while (act < 2 && q.length) (function (c) {
+        while (act < 3 && q.length) (function (j) {
           act++;
-          fetchCell(c, function (er) { act--; if (er) { fail = er; delete cells[c.join(',')]; } left--; upd(); if (!left) { if (done) done(fail ? 'x' : null); } else pump(); });
+          if (j.p) loadPack(j.p, function (er) { fin(er); }); else fetchCell(j.c, function (er) { fin(er, j.c); });
         })(q.shift());
       }
       upd(); pump();
@@ -2729,6 +2788,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!el) return; var box = el.querySelector('.k2p'), ch = el.querySelector('.k2c'); if (!box) return;
       ch.querySelector('[data-k2="gl"]').setAttribute('aria-pressed', String(st.gl));
       ch.querySelector('[data-k2="vm"]').setAttribute('aria-pressed', String(st.mode !== ''));
+      var dd = ch.querySelector('[data-k2="dl"]'); dd.textContent = IDX && localStorage.getItem('k2dl') === String(IDX.v) ? 'Gleisdaten ✓' : 'Gleisdaten laden';
       var dl = ch.querySelector('[data-k2="del"]'); dl.hidden = !(st.sel && !st.mode && st.V[st.sel]); dl.textContent = st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen';
       var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
       if (st.mode === 'pick') {
@@ -2748,14 +2808,19 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!last) { msg = ''; st.wp.push(sn); st.sg.push([sn.p]); drawD(); panel(); return; }
       if (st.busy) return; st.busy = true;
       var bb = Lf.latLngBounds([last.p, sn.p]).pad(0.2), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
-      ensure(function (er) {
-        st.busy = false; var seg = route(last, sn);
+      function fin2(er, seg) {
+        st.busy = false;
         if (!seg) { msg = er === 'x' ? 'Gleisdaten fehlen noch (Server überlastet?). Bitte den Punkt gleich noch einmal antippen.' : 'Keine Verbindung auf den Gleisen. Eventuell fehlt ein Stück in OSM, setze einen Zwischenpunkt.'; panel(); return; }
         msg = ''; st.wp.push(sn); st.sg.push(seg); drawD(); panel();
-      }, bb, true);
+      }
+      ensure(function (er) {
+        var seg = route(last, sn); if (seg) return fin2(null, seg);
+        ensure(function (er2) { fin2(er2, route(last, sn)); }, bb, true);
+      }, bb, true, true);
     }
     function act(a) {
-      if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); } else M.removeLayer(L1.tracks); } }
+      if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); showTracks(); } else M.removeLayer(L1.tracks); } }
+      else if (a === 'dl') { downloadAll(); return; }
       else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
       else if (a === 'go') { var s = el.querySelector('.k2s'); if (!s || !s.value) return; st.vk = s.value; st.vsel = s.value; st.mode = 'draw'; st.wp = []; st.sg = []; if (!st.gl) act('gl'); ensure(); }
       else if (a === 'cancel') { st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); }
@@ -2769,7 +2834,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function mount(host) {
       el = host; st.V = loadV(); st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
-      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
+      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="dl">Gleisdaten laden</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
       host.addEventListener('click', function (e) { var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
       load(function (er) {
         if (er) { host.querySelector('.k2m').textContent = er; return; }
@@ -2781,10 +2846,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         Lf.control.zoom({ position: 'topright' }).addTo(M);
         L1.tiles = Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap-Mitwirkende' }).addTo(M);
         L1.tracks = Lf.layerGroup(); Lf.layerGroup(); L1.vr = Lf.layerGroup().addTo(M); L1.draft = Lf.layerGroup().addTo(M);
-        Object.keys(ways).forEach(function (id) { L1.tracks.addLayer(Lf.polyline(ways[id].geometry.map(function (q) { return [q.lat, q.lon]; }), { color: '#6b7480', weight: 1.4, opacity: .9, interactive: false })); });
-        if (st.gl) L1.tracks.addTo(M);
+        Object.keys(TG).forEach(function (k) { TG[k].layer = null; TG[k].dirty = true; });
+        if (st.gl) { L1.tracks.addTo(M); showTracks(); }
         Lf.DomEvent.disableClickPropagation(host.querySelector('.k2p')); Lf.DomEvent.disableClickPropagation(host.querySelector('.k2c'));
-        M.on('click', tap); M.on('moveend', function () { var c = M.getCenter(); try { localStorage.setItem('k2view', JSON.stringify([+c.lat.toFixed(5), +c.lng.toFixed(5), M.getZoom()])); } catch (x) { } later(); });
+        M.on('click', tap); M.on('moveend', function () { showTracks(); var c = M.getCenter(); try { localStorage.setItem('k2view', JSON.stringify([+c.lat.toFixed(5), +c.lng.toFixed(5), M.getZoom()])); } catch (x) { } later(); });
         if (pend && st.V[pend]) { st.sel = pend; }
         drawV(); panel();
         if (pend && st.V[pend]) { var tl = el.querySelector('.mp-tl'), bh = tl ? tl.offsetHeight + 30 : 40; M.fitBounds(Lf.latLngBounds(dec(st.V[pend])), { paddingTopLeft: [24, 56], paddingBottomRight: [24, bh], maxZoom: 17, animate: false }); }
