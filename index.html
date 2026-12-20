@@ -2781,6 +2781,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!L1.draft) return; L1.draft.clearLayers();
       var all = []; st.sg.forEach(function (s) { all = all.concat(s); });
       if (all.length) L1.draft.addLayer(Lf.polyline(all, { color: '#f08c00', weight: 5, opacity: .95, interactive: false }));
+      var E = st.ed;
+      if (E && E.a) {
+        if (E.sec) L1.draft.addLayer(Lf.polyline(E.sec, { color: '#212529', weight: 9, opacity: .6, dashArray: '1 11', lineCap: 'round', interactive: false }));
+        [E.a, E.b].forEach(function (q) { if (q) L1.draft.addLayer(Lf.circleMarker(q.q, { radius: 7, color: '#212529', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
+      }
       st.wp.forEach(function (w) { L1.draft.addLayer(Lf.circleMarker(w.p, { radius: 5, color: '#f08c00', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
     }
     function sty(sh) { return 'width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)'; }
@@ -2789,6 +2794,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       ch.querySelector('[data-k2="gl"]').setAttribute('aria-pressed', String(st.gl));
       ch.querySelector('[data-k2="vm"]').setAttribute('aria-pressed', String(st.mode !== ''));
       var dd = ch.querySelector('[data-k2="dl"]'); dd.textContent = IDX && localStorage.getItem('k2dl') === String(IDX.v) ? 'Gleisdaten ✓' : 'Gleisdaten laden';
+      var ee = ch.querySelector('[data-k2="ed"]'); ee.hidden = !(st.sel && !st.mode && st.V[st.sel]);
       var dl = ch.querySelector('[data-k2="del"]'); dl.hidden = !(st.sel && !st.mode && st.V[st.sel]); dl.textContent = st.rdel ? 'Wirklich löschen?' : 'Verlauf löschen';
       var h = '', m = msg ? '<div class="mp-d" style="margin:0 0 6px">' + esc(msg) + '</div>' : '';
       if (st.mode === 'pick') {
@@ -2797,34 +2803,78 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       } else if (st.mode === 'draw') {
         h = m + '<div class="mp-it"><b>' + esc(lab(st.vk)) + '</b><span class="mp-s n">' + st.wp.length + (st.wp.length === 1 ? ' Punkt' : ' Punkte') + '</span></div><div class="mp-d" style="margin:2px 0 8px">' + (st.wp.length ? 'Weiter antippen, bis das Ende erreicht ist. Zwischen den Punkten folgt die Linie den einzelnen Gleisen.' : 'Tippe nacheinander Punkte auf dem Gleis an, das gefahren wurde. Gleise werden beim Zoomen automatisch geladen.') + '</div>' +
           '<div class="mp-a"><button type="button" class="btn2" data-k2="undo"' + (st.wp.length ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-k2="save"' + (st.wp.length > 1 ? '' : ' disabled') + '>Speichern</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
+      } else if (st.mode === 'edit' && st.ed) {
+        var E = st.ed, hd = m + '<div class="mp-it"><b>' + esc(lab(st.vk)) + '</b><span class="mp-s n">Bearbeiten</span></div>';
+        if (E.step === 0) h = hd + '<div class="mp-d" style="margin:2px 0 8px">Tippe den <b>Anfang</b> des falschen Abschnitts auf der roten Linie an.</div><div class="mp-a"><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
+        else if (E.step === 1) h = hd + '<div class="mp-d" style="margin:2px 0 8px">Tippe jetzt das <b>Ende</b> des Abschnitts an.</div><div class="mp-a"><button type="button" class="btn2" data-k2="estart">Anfang neu</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
+        else h = hd + '<div class="mp-d" style="margin:2px 0 8px">Der graue Abschnitt wird ersetzt. Setze die neuen Punkte auf den richtigen Gleisen, das Ende wird automatisch angebunden. Dann „Fertig“.</div><div class="mp-a"><button type="button" class="btn2" data-k2="undo"' + (st.wp.length > 1 ? '' : ' disabled') + '>Zurück</button><button type="button" class="btn2 main" data-k2="edone">Fertig</button><button type="button" class="btn2" data-k2="cancel">Abbrechen</button></div>';
       } else if (msg) h = m;
       box.innerHTML = h; box.hidden = !h;
     }
+    function link(last, sn, cb) {
+      var bb = Lf.latLngBounds([last.p, sn.p]).pad(0.2), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
+      ensure(function (er) {
+        var seg = route(last, sn); if (seg) return cb(null, seg);
+        ensure(function (er2) { cb(er2, route(last, sn)); }, bb, true);
+      }, bb, true, true);
+    }
+    function noRoute(er) { return er === 'x' ? 'Gleisdaten fehlen noch (Server überlastet?). Bitte den Punkt gleich noch einmal antippen.' : 'Keine Verbindung auf den Gleisen. Eventuell fehlt ein Stück in OSM, setze einen Zwischenpunkt.'; }
+    function editPick(ev) {
+      var E = st.ed, pts = E.pts, cp = M.latLngToContainerPoint(ev.latlng), best = null, P2 = pts.map(function (q) { return M.latLngToContainerPoint(q); });
+      for (var i = 0; i < pts.length - 1; i++) {
+        var A = P2[i], B = P2[i + 1], dx = B.x - A.x, dy = B.y - A.y, l2 = dx * dx + dy * dy, t = l2 ? ((cp.x - A.x) * dx + (cp.y - A.y) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+        var d = Math.sqrt(Math.pow(A.x + dx * t - cp.x, 2) + Math.pow(A.y + dy * t - cp.y, 2));
+        if (!best || d < best.d) best = { d: d, i: i, t: t, q: [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t] };
+      }
+      if (!best || best.d > 32) { msg = 'Bitte auf die rote Linie tippen.'; panel(); return; }
+      msg = '';
+      if (E.step === 0) { E.a = best; E.step = 1; drawD(); panel(); return; }
+      var a = E.a, b = best; if (a.i + a.t > b.i + b.t) { var x = a; a = b; b = x; }
+      if (b.i + b.t - a.i - a.t < 1e-6) { msg = 'Bitte einen anderen Punkt wählen.'; panel(); return; }
+      E.a = a; E.b = b; E.sec = [a.q].concat(pts.slice(a.i + 1, b.i + 1), [b.q]);
+      var bb = Lf.latLngBounds(E.sec).pad(0.3), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
+      if (st.busy) return; st.busy = true; msg = 'Lade Gleise …'; drawD(); panel();
+      function go(last) {
+        var s1 = snap(Lf.latLng(a.q[0], a.q[1])), s2 = snap(Lf.latLng(b.q[0], b.q[1]));
+        if (!s1 || !s2) { if (!last) return ensure(function () { go(true); }, bb, true); st.busy = false; E.step = 0; E.a = E.b = null; msg = 'Hier sind keine Gleisdaten geladen. Bitte noch einmal versuchen.'; drawD(); panel(); return; }
+        st.busy = false; E.s1 = s1; E.s2 = s2; E.step = 2; st.wp = [s1]; st.sg = [[s1.p]]; msg = ''; drawD(); panel();
+      }
+      ensure(function () { go(false); }, bb, true, true);
+    }
     function tap(ev) {
-      if (st.mode !== 'draw') { if (st.sel) { st.sel = ''; st.rdel = false; drawV(); panel(); } return; }
+      if (st.mode === 'edit' && st.ed && st.ed.step < 2) return editPick(ev);
+      if (st.mode !== 'draw' && !(st.mode === 'edit' && st.ed)) { if (st.sel) { st.sel = ''; st.rdel = false; drawV(); panel(); } return; }
       var sn = snap(ev.latlng);
       if (!sn) { msg = 'Hier ist kein Gleis geladen. Näher an ein Gleis tippen oder warten, bis die Gleise geladen sind.'; panel(); ensure(); return; }
       var last = st.wp[st.wp.length - 1];
       if (!last) { msg = ''; st.wp.push(sn); st.sg.push([sn.p]); drawD(); panel(); return; }
       if (st.busy) return; st.busy = true;
-      var bb = Lf.latLngBounds([last.p, sn.p]).pad(0.2), PAD = 0.01; bb = Lf.latLngBounds([bb.getSouth() - PAD, bb.getWest() - PAD], [bb.getNorth() + PAD, bb.getEast() + PAD]);
-      function fin2(er, seg) {
+      link(last, sn, function (er, seg) {
         st.busy = false;
-        if (!seg) { msg = er === 'x' ? 'Gleisdaten fehlen noch (Server überlastet?). Bitte den Punkt gleich noch einmal antippen.' : 'Keine Verbindung auf den Gleisen. Eventuell fehlt ein Stück in OSM, setze einen Zwischenpunkt.'; panel(); return; }
+        if (!seg) { msg = noRoute(er); panel(); return; }
         msg = ''; st.wp.push(sn); st.sg.push(seg); drawD(); panel();
-      }
-      ensure(function (er) {
-        var seg = route(last, sn); if (seg) return fin2(null, seg);
-        ensure(function (er2) { fin2(er2, route(last, sn)); }, bb, true);
-      }, bb, true, true);
+      });
     }
     function act(a) {
       if (a === 'gl') { st.gl = !st.gl; if (L1.tracks) { if (st.gl) { M.addLayer(L1.tracks); ensure(); showTracks(); } else M.removeLayer(L1.tracks); } }
       else if (a === 'dl') { downloadAll(); return; }
       else if (a === 'vm') { if (st.mode) return act('cancel'); st.mode = 'pick'; st.vk = ''; st.sel = ''; st.wp = []; st.sg = []; drawV(); drawD(); }
       else if (a === 'go') { var s = el.querySelector('.k2s'); if (!s || !s.value) return; st.vk = s.value; st.vsel = s.value; st.mode = 'draw'; st.wp = []; st.sg = []; if (!st.gl) act('gl'); ensure(); }
-      else if (a === 'cancel') { st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); }
-      else if (a === 'undo') { st.wp.pop(); st.sg.pop(); drawD(); }
+      else if (a === 'cancel') { st.mode = ''; st.vk = ''; st.ed = null; st.busy = false; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); }
+      else if (a === 'ed') { if (!st.sel || !st.V[st.sel]) return; st.mode = 'edit'; st.vk = st.sel; st.wp = []; st.sg = []; st.rdel = false; st.ed = { pts: dec(st.V[st.sel]), step: 0 }; msg = ''; if (!st.gl) act('gl'); drawV(); drawD(); }
+      else if (a === 'estart') { if (st.ed) { st.ed.step = 0; st.ed.a = st.ed.b = null; } msg = ''; drawD(); }
+      else if (a === 'edone') {
+        if (st.busy || !st.ed) return; var E = st.ed, last = st.wp[st.wp.length - 1]; st.busy = true; msg = 'Verbinde …'; panel();
+        link(last, E.s2, function (er, seg) {
+          st.busy = false;
+          if (!seg) { msg = noRoute(er); panel(); return; }
+          var all = E.pts.slice(0, E.a.i + 1); st.sg.forEach(function (q) { all = all.concat(q); }); all = all.concat(seg, [E.s2.p], E.pts.slice(E.b.i + 1));
+          var out = []; all.forEach(function (q) { var l = out[out.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) out.push(q); });
+          st.V[st.vk] = enc(out); saveV(); st.sel = st.vk; st.mode = ''; st.vk = ''; st.ed = null; st.wp = []; st.sg = []; msg = ''; drawD(); drawV(); panel();
+        });
+        return;
+      }
+      else if (a === 'undo') { if (st.mode === 'edit' && st.wp.length <= 1) return; st.wp.pop(); st.sg.pop(); drawD(); }
       else if (a === 'save') {
         var all = []; st.sg.forEach(function (s) { s.forEach(function (p) { var l = all[all.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) all.push(p); }); });
         if (all.length < 2) return; st.V[st.vk] = enc(all); saveV(); st.sel = st.vk; st.mode = ''; st.vk = ''; st.wp = []; st.sg = []; msg = ''; drawD(); drawV();
@@ -2833,8 +2883,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       panel();
     }
     function mount(host) {
-      el = host; st.V = loadV(); st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
-      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="dl">Gleisdaten laden</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
+      el = host; st.V = loadV(); st.ed = null; st.mode = ''; st.sel = ''; st.wp = []; st.sg = []; st.rdel = false; msg = '';
+      host.innerHTML = '<div class="k2m" style="position:absolute;inset:0">Karte wird geladen …</div><div class="k2c k-chips mp-ch"><button type="button" class="k-chip" data-k2="vm" aria-pressed="false">Verlauf eintragen</button><button type="button" class="k-chip" data-k2="gl" aria-pressed="true">Gleise</button><button type="button" class="k-chip" data-k2="dl">Gleisdaten laden</button><button type="button" class="k-chip" data-k2="ed" hidden>Bearbeiten</button><button type="button" class="k-chip" data-k2="del" hidden>Verlauf löschen</button></div><div class="mp-info k2p" hidden></div>';
       host.addEventListener('click', function (e) { var b = e.target.closest('[data-k2]'); if (b) act(b.dataset.k2); });
       load(function (er) {
         if (er) { host.querySelector('.k2m').textContent = er; return; }
