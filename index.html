@@ -504,6 +504,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k2 .k2m { background: #e9ecef; font-size: 14px; color: var(--muted); padding: 12px; }
 .k2 .mp-ch, .k2 .mp-info, .k2 .mp-tl, .k2 .mp-note { z-index: 1000; }
 .k2 .mp-ch .k-chip[hidden] { display: none; }
+@media (max-width: 699px) { .k2 .k2c, .k2 .k2p, .k2 .leaflet-control-zoom, .k2-hint { display: none !important; } .k2 { height: calc(100dvh - 222px); } }
 .k2 .mp-info button:disabled { opacity: .45; }
 .mp-ch { position: absolute; left: 8px; right: 56px; top: 8px; flex-wrap: wrap; }
 .mp-sel { pointer-events: none; text-align: center; font-weight: 600; color: var(--ink); }
@@ -3972,7 +3973,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       document.body.classList.add('mapw');
       $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp k2" id="mp2"></div>' +
-        '<p class="k-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL).</p>';
+        '<p class="k-hint k2-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp2'));
     }
     KARTE.setTile(function (k) {
