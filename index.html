@@ -2837,7 +2837,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       updTile();
     }
     function updTile() {
-      if (!el) return; var o = el.querySelector('.mp-tl'); if (o) o.remove();
+      if (!el) return; el.querySelectorAll('.mp-tl, .mp-sel').forEach(function (o) { o.remove(); });
       if (!st.sel || st.mode || !st.V[st.sel]) return;
       var th = TILE && cat(st.sel) === 'n' ? TILE(st.sel) : '', n = document.createElement('div');
       if (th) { n.className = 'mp-tl'; n.innerHTML = th; } else { n.className = 'mp-note mp-sel'; n.textContent = dn(st.sel) + (cat(st.sel) === 'a' ? ' · Arbeitgeber' : cat(st.sel) === 'u' ? ' · Umleitung' : ''); }
