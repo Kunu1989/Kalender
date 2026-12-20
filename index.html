@@ -6729,7 +6729,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             act: tg !== null ? { t: 'Auf ' + fm(+tg) + ' ändern' + (L.length > 1 ? ' (' + L.length + '×)' : ''), k: 'kmset', list: L, val: fm(+tg) } : null, lab: g.lbl + ': ' + fm(+v) + ' km' });
         });
       });
-      out.sort(function (a, b) { return a.cat === 'km' && b.cat === 'km' ? a.diff - b.diff : 0; });
       /* Lok: unübliche Schreibweise */
       var fmt = /^(\d{3,4} \d{3}|Stwg \d{3}|Stwg|Stwg IC1)$/, keys = Object.keys(LK);
       keys.forEach(function (x) {
@@ -6738,6 +6737,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (bad.length) out.push({ cat: 'lok', id: 'ln~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Nummer ' + bad.join(', ') + ' gehört nicht zu den vorgegebenen laufenden Nummern' + (o.n > 1 ? ' (' + o.n + '×)' : ''), sub: dk.length === 1 ? dl(dk[0]) : '', lab: 'Lok ' + x + ': außerhalb der Nummern' });
         if (!fmt.test(x)) { out.push({ cat: 'lok', id: 'lf~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Ungewöhnliche Schreibweise der Loknummer' + (o.n > 1 ? ' (' + o.n + '×)' : ''), lab: 'Lok „' + x + '“' }); return; }
       });
+      function lastDay(f) { return f.day || (f.days && f.days.length ? f.days.slice().sort().pop() : '') || ''; }
+      out.sort(function (a, b) { var x = lastDay(a), y = lastDay(b); return x === y ? (a.cat === 'km' && b.cat === 'km' ? a.diff - b.diff : 0) : (x < y ? 1 : -1); });
       V.days = D.length; V.trips = nt; return out;
     }
     function run() {
