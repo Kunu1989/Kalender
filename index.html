@@ -467,6 +467,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kcl, .kcr { display: contents; }
 .kp .k-s { order: 1; } .kp .k-f { order: 2; } .kp .k-b { order: 3; } .kp .k-w { order: 4; } .kp .k-z { order: 5; }
 .cg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.cg.cgt { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 699px) { .cg.cgt { grid-template-columns: minmax(0, 1fr); } }
 .cv { min-width: 0; margin-bottom: 12px; }
 .cv.w { grid-column: 1 / -1; }
 .cl { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
@@ -2232,7 +2234,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           var g = '';
           $$('[data-k]', bk).forEach(function (el) { var v = val(el); if (v) g += it(lab(el), v); });
           var fl = $$('[data-c]', bk).filter(function (c) { return c.checked; }).map(function (c) { var l = c.closest('label'); return '<span class="kpill">' + esc(l ? l.textContent.trim() : '') + '</span>'; }).join('');
-          if (g || fl) { var bt = bk !== det ? $('.blk-t', bk) : null; inner += (bt ? '<div class="cs">' + esc(bt.textContent) + '</div>' : '') + (g ? '<div class="cg">' + g + '</div>' : '') + (fl ? '<div>' + fl + '</div>' : ''); }
+          if (g || fl) { var bt = bk !== det ? $('.blk-t', bk) : null; inner += (bt ? '<div class="cs">' + esc(bt.textContent) + '</div>' : '') + (g ? '<div class="cg' + (det.id === 'acc-tausch' ? ' cgt' : '') + '">' + g + '</div>' : '') + (fl ? '<div>' + fl + '</div>' : ''); }
         });
       }
       if (inner) wa += '<div class="cgrp">' + (det.id === 'acc-hotel' ? '' : '<div class="cs">' + esc(title) + '</div>') + inner + '</div>';
