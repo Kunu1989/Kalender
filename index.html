@@ -6878,6 +6878,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var o = LK[x], ds = {}; o.d.forEach(function (y) { ds[y.day] = 1; }); var dk = Object.keys(ds).sort();
         var bad = []; try { KEN.parseLok(x).forEach(function (k) { if (KEN.lokOk(k) === false) bad.push(k); }); } catch (er) { }
         if (bad.length) out.push({ cat: 'lok', id: 'ln~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Nummer ' + bad.join(', ') + ' gehört nicht zu den vorgegebenen laufenden Nummern' + (o.n > 1 ? ' (' + o.n + '×)' : ''), sub: dk.length === 1 ? dl(dk[0]) : '', lab: 'Lok ' + x + ': außerhalb der Nummern' });
+        if (!bad.length && fmt.test(x)) { var hb = ''; try { hb = KEN.hint(x); } catch (er) { } if (hb) out.push({ cat: 'lok', id: 'lb~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Keine passende Baureihe zu dieser Loknummer. Lege sie unter Baureihen an.' + (o.n > 1 ? ' (' + o.n + '×)' : ''), sub: dk.length === 1 ? dl(dk[0]) : '', lab: 'Lok ' + x + ': keine Baureihe' }); }
         if (!fmt.test(x)) { out.push({ cat: 'lok', id: 'lf~' + x, title: x, days: dk, day: dk.length === 1 ? dk[0] : '', txt: 'Ungewöhnliche Schreibweise der Loknummer' + (o.n > 1 ? ' (' + o.n + '×)' : ''), lab: 'Lok „' + x + '“' }); return; }
       });
       function lastDay(f) { return f.day || (f.days && f.days.length ? f.days.slice().sort().pop() : '') || ''; }
