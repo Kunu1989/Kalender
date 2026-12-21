@@ -200,6 +200,7 @@ body {
   #view-fahrt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start;
     grid-template-areas: "head head" "datum fb" "schicht fb" "weitere fb" "zul fb" "rest fb" "save save"; grid-template-rows: auto auto auto auto auto 1fr auto; }
   #view-fahrt[hidden] { display: none; }
+  .rl { cursor: help; }
   #view-fahrt > .panel { margin: 0; }
   #view-fahrt > .bar { grid-area: head; margin: 0; }
   #view-fahrt > .panel[aria-label="Datum"] { grid-area: datum; }
@@ -2196,13 +2197,20 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     if (g('laenge')) pz.push('Schichtlänge ' + g('laenge'));
     if (g('az2')) pz.push('Arbeitszeit (ArbZG) ' + g('az2'));
     if (pz.length) sh += '<div class="kpz">' + esc(pz.join(' · ')) + '</div>';
+    function rlH(txt) {
+      txt = String(txt || ''); if (typeof KEN === 'undefined' || !KEN.rl) return esc(txt);
+      return txt.split(/(\s*(?:,|–|—|-|\/|→)\s*)/).map(function (seg, i) {
+        if (i % 2) return esc(seg);
+        var nm = KEN.rl(seg); return nm ? '<span class="rl" title="' + esc(nm) + '">' + esc(seg) + '</span>' : esc(seg);
+      }).join('');
+    }
     var tr = readTrips(), rows = '', kmSum = 0, kmAny = false;
     tr.forEach(function (t) {
       var zbs = (t.zb || []).map(function (z) { var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · '); return p || z.erl ? '<tr class="kzb"><td colspan="4">Zwangsbremsung' + (p ? ' ' + esc(p) : '') + (z.erl ? '<br>' + esc(z.erl) : '') + '</td></tr>' : ''; }).join('');
       if (!(t.lok || t.zug || t.vn || t.ueber || t.km) && !zbs) return;
       var n = parseFloat(String(t.km || '').replace(/\s/g, '').replace(',', '.')); if (isFinite(n)) { kmSum += n; kmAny = true; }
       var er = typeof KEN === 'undefined' ? '' : KEN.erst(t.lok, $('#datum').value, tr.slice(0, tr.indexOf(t)).map(function (x) { return x.lok; }));
-      rows += '<tr><td>' + esc(t.lok || '') + (er ? '<div class="ke">' + esc(er) + '</div>' : '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + esc(t.vn || '') + (t.ueber ? '<div class="ku">über ' + esc(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
+      rows += '<tr><td>' + esc(t.lok || '') + (er ? '<div class="ke">' + esc(er) + '</div>' : '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + rlH(t.vn) + (t.ueber ? '<div class="ku">über ' + rlH(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
     });
     var gs = g('sumkm') || (kmAny ? (Math.round(kmSum * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '');
     var fa = rows ? '<table class="kft"><thead><tr><th>Lok</th><th>Zug</th><th>von / nach</th><th class="kn">km</th></tr></thead><tbody>' + rows + (gs ? '<tr class="kgs"><td colspan="3">Gesamt</td><td class="kn">' + esc(gs) + '</td></tr>' : '') + '</tbody></table>' : '';
@@ -4999,7 +5007,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!OKP[pre]) return null;
       return !!OKS[k] || !!(br.fz[k]);
     }
-    return { lokOk: lokOk, parseLok: parseLok, showQ: showQ, badge: badge, hint: hint, erst: erst, showS: function () { sS.fm = false; sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
+    return { rl: rlName, lokOk: lokOk, parseLok: parseLok, showQ: showQ, badge: badge, hint: hint, erst: erst, showS: function () { sS.fm = false; sS.kd = ''; sS.kconf = false; sS.d = ''; sS.form = ''; sS.edit = false; sS.neu = false; sS.conf = false; renderS(); }, showB: function () { bSheet(false); bS.d = ''; bS.fz = ''; bS.fq = ''; bS.form = ''; bS.conf = false; bS.sort = false; bS.add = false; renderB(); } };
   })();
 
   $('#trips').addEventListener('input', function (e) {
