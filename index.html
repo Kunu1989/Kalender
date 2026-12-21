@@ -467,7 +467,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kcl, .kcr { display: contents; }
 .kp .k-s { order: 1; } .kp .k-f { order: 2; } .kp .k-b { order: 3; } .kp .k-w { order: 4; } .kp .k-z { order: 5; }
 .cg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-.cg.cgt { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cg.cgt { grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, 1.25fr); }
+@media (min-width: 700px) { .cg.cgt .tz { display: block; } }
 @media (max-width: 699px) { .cg.cgt { grid-template-columns: minmax(0, 1fr); } }
 .cv { min-width: 0; margin-bottom: 12px; }
 .cv.w { grid-column: 1 / -1; }
@@ -2191,7 +2192,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   }
   function kpRender() {
     function lab(el) { var l = el.id && document.querySelector('label[for="' + el.id + '"]'); return ((l ? l.textContent : el.getAttribute('aria-label')) || '').trim(); }
-    function it(l, v, w) { return '<div class="cv' + (w ? ' w' : '') + '"><div class="cl">' + esc(l) + '</div><div class="cx">' + esc(v) + '</div></div>'; }
+    function it(l, v, w, tz) {
+      var h = esc(v);
+      if (tz) { var m = /^(.*?)\s*(\d{1,2}:\d\d\s*[-–]\s*\d{1,2}:\d\d.*)$/.exec(String(v)); if (m && m[1]) h = esc(m[1]) + ' <span class="tz">' + esc(m[2]) + '</span>'; }
+      return '<div class="cv' + (w ? ' w' : '') + '"><div class="cl">' + esc(l) + '</div><div class="cx">' + h + '</div></div>';
+    }
     function val(el) { var v = String(el.value || '').trim(); if (el.type === 'date' && /^\d{4}-\d\d-\d\d$/.test(v)) v = v.slice(8) + '.' + v.slice(5, 7) + '.' + v.slice(0, 4); return v; }
     function card(t, cls, body) { return body ? '<section class="panel ' + cls + '">' + (t ? '<h2>' + t + '</h2>' : '') + body + '</section>' : ''; }
     function g(k) { var el = $('[data-k="' + k + '"]'); return el ? val(el) : ''; }
@@ -2232,7 +2237,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var blks = $$('.blk', det); if (!blks.length) blks = [det];
         blks.forEach(function (bk) {
           var g = '';
-          $$('[data-k]', bk).forEach(function (el) { var v = val(el); if (v) g += it(lab(el), v); });
+          $$('[data-k]', bk).forEach(function (el) { var v = val(el); if (v) g += it(lab(el), v, false, /^st\d+_(von|auf)$/.test(el.getAttribute('data-k') || '')); });
           var fl = $$('[data-c]', bk).filter(function (c) { return c.checked; }).map(function (c) { var l = c.closest('label'); return '<span class="kpill">' + esc(l ? l.textContent.trim() : '') + '</span>'; }).join('');
           if (g || fl) { var bt = bk !== det ? $('.blk-t', bk) : null; inner += (bt ? '<div class="cs">' + esc(bt.textContent) + '</div>' : '') + (g ? '<div class="cg' + (det.id === 'acc-tausch' ? ' cgt' : '') + '">' + g + '</div>' : '') + (fl ? '<div>' + fl + '</div>' : ''); }
         });
