@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}  .rl { cursor: help; }
+  .secrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .secrow:not(:has(:not([hidden]))) { display: none; } .secrow .btn2 { width: auto; min-height: 40px; padding: 0 14px; }
   #rl-tip { position: fixed; z-index: 3000; max-width: min(260px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 10px; background: #1b3a52; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.3; pointer-events: none; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
   #rl-tip::before { content: ''; position: absolute; left: var(--ax, 50%); top: -6px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: #1b3a52; }
   #rl-tip.up::before { top: auto; bottom: -6px; border-bottom: 0; border-top: 6px solid #1b3a52; border-top-color: #1b3a52; border-bottom-color: transparent; }
@@ -1504,6 +1505,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           <div class="datefield"><span class="wd" id="wtag"></span><input class="dinput" type="date" id="datum"><span class="flg" id="pr-flag" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span></div>
           <button type="button" class="sq" id="next" aria-label="Nächster Tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
+        <div class="secrow"><span class="pill" id="sec-badge" hidden>2. Schicht</span><button type="button" class="btn2" id="sec-add" hidden>+ Zweite Schicht hinzufügen</button><button type="button" class="btn2" id="sec-del" hidden>Zweite Schicht entfernen</button></div>
       </div>
     </section>
 
@@ -1718,7 +1720,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datum und Feiertage (Bayern) ---- */
   function iso(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
-  function parseIso(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function parseIso(s) { var m = /^(\d{4})-(\d{2})-(\d{2})(~2)?$/.exec(s || ''); if (!m) return null; var r = new Date(+m[1], +m[2] - 1, +m[3]); if (m[4]) r.sec = true; return r; }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function easter(y) {
     var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
@@ -1845,7 +1847,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     $$('#trips input[data-t="lok"]').forEach(function (el) {
       var p = $('#lokh-' + el.id.slice(4)); if (!p) return;
       var t = KEN.hint(el.value), er = '';
-      if (!t) { er = KEN.erst(el.value, $('#datum').value, $$('#trips input[data-t="lok"]').slice(0, $$('#trips input[data-t="lok"]').indexOf(el)).map(function (x) { return x.value; })); t = er; }
+      if (!t) { er = KEN.erst(el.value, keyCur(), $$('#trips input[data-t="lok"]').slice(0, $$('#trips input[data-t="lok"]').indexOf(el)).map(function (x) { return x.value; })); t = er; }
       p.textContent = t; p.hidden = !t; p.classList.toggle('erst', !!er);
     });
   }
@@ -1937,7 +1939,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
     } else if (wd === 0 && !feiert) r.sonntag = az;
     if (feiert) r.feiert = az;
-    var vt = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() - 1), vd = loadAll()[iso(vt)], vf = vd && vd.fields;
+    var vt = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() - 1), vd = loadAll()[sec ? iso(tag) : (hasSec(iso(vt)) ? iso(vt) + '~2' : iso(vt))], vf = vd && vd.fields;
     if (vf && String(vf.hotel || '').trim() && b !== null) {
       var ve = toMin(vf.dend);
       if (ve !== null) { var gap = (b - ve + 1440) % 1440; if (gap > 0 && gap < 540) r.zoa = fmtDur(gap); }
@@ -2031,13 +2033,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   }
   function prDays() { var all = loadAll(); return Object.keys(all).filter(function (k) { return all[k] && all[k].checks && all[k].checks.pruefen; }).sort(); }
   function updatePr() {
-    var cur = $('#datum').value, on = $('#c-pruefen').checked;
+    var cur = keyCur(), on = $('#c-pruefen').checked;
     var others = prDays().filter(function (k) { return k !== cur; }), n = others.length + (on ? 1 : 0), j = $('#pr-jump');
     j.hidden = !others.length; j.textContent = n + ' offen · weiter';
     $('#pr-flag').hidden = !on; $('#pr-flag').parentNode.classList.toggle('mk', on);
   }
   $('#pr-jump').addEventListener('click', function () {
-    var cur = $('#datum').value, o = prDays().filter(function (k) { return k !== cur; });
+    var cur = keyCur(), o = prDays().filter(function (k) { return k !== cur; });
     if (!o.length) return;
     var nx = o.filter(function (k) { return k > cur; })[0] || o[0];
     setDate(parseIso(nx));
@@ -2136,7 +2138,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datumswechsel ---- */
   var lastDay = '';
-  window.addEventListener('fk-days-changed', function () { dirty = false; shown = ''; lastDay = ''; onDate(); });
+  window.addEventListener('fk-days-changed', function () { dirty = false; shown = ''; lastDay = ''; secNext = sec; onDate(); });
   function dayAnim(dir) {
     var vf = $('#view-fahrt');
     if (!vf || vf.hidden || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -2148,20 +2150,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   }
   function onDate() {
     flushSave();
-    var nwDay = $('#datum').value;
+    sec = secNext; secNext = false;
+    var nwDay = $('#datum').value + (sec ? '~2' : '');
     if (lastDay && nwDay && nwDay !== lastDay) dayAnim(nwDay > lastDay ? 1 : -1);
     lastDay = nwDay;
     var d = parseIso($('#datum').value);
-    if (!d) { shown = ''; dirty = false; $('#wtag').textContent = ''; $('#feier').hidden = true; return; }
+    if (!d) { shown = ''; dirty = false; $('#wtag').textContent = ''; $('#feier').hidden = true; secUi(); return; }
     $('#wtag').textContent = WK[d.getDay()];
     var h = holiday(d);
     $('#feier').hidden = !h;
     $('#feier').textContent = h ? 'Feiertag: ' + h : '';
-    var saved = loadAll()[iso(d)];
+    var saved = loadAll()[keyCur()];
     $$('[id^="ex-tausch"]').forEach(function (x) { delete x.dataset.open; });
     if (saved) apply(saved); else reset();
-    shown = iso(d); dirty = false; clearTimeout(saveT);
-    syncExtra();
+    shown = keyCur(); dirty = false; clearTimeout(saveT);
+    syncExtra(); secUi();
     cmpDecide(shown);
   }
   function syncExtra() {
@@ -2221,7 +2224,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var zbs = (t.zb || []).map(function (z) { var p = [z.zug && 'Zug ' + z.zug, z.zeit, z.ort].filter(Boolean).join(' · '); return p || z.erl ? '<tr class="kzb"><td colspan="4">Zwangsbremsung' + (p ? ' ' + esc(p) : '') + (z.erl ? '<br>' + esc(z.erl) : '') + '</td></tr>' : ''; }).join('');
       if (!(t.lok || t.zug || t.vn || t.ueber || t.km) && !zbs) return;
       var n = parseFloat(String(t.km || '').replace(/\s/g, '').replace(',', '.')); if (isFinite(n)) { kmSum += n; kmAny = true; }
-      var er = typeof KEN === 'undefined' ? '' : KEN.erst(t.lok, $('#datum').value, tr.slice(0, tr.indexOf(t)).map(function (x) { return x.lok; }));
+      var er = typeof KEN === 'undefined' ? '' : KEN.erst(t.lok, keyCur(), tr.slice(0, tr.indexOf(t)).map(function (x) { return x.lok; }));
       rows += '<tr><td>' + esc(t.lok || '') + (er ? '<div class="ke">' + esc(er) + '</div>' : '') + '</td><td>' + esc(t.zug || '') + '</td><td>' + rlH(t.vn) + (t.ueber ? '<div class="ku">über ' + rlH(t.ueber) + '</div>' : '') + '</td><td class="kn">' + esc(t.km || '') + '</td></tr>' + zbs;
     });
     var gs = g('sumkm') || (kmAny ? (Math.round(kmSum * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) : '');
@@ -2262,8 +2265,29 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     if (CMP.edit !== i) CMP.edit = '';
     cmpApply(CMP.edit !== i && i < iso(new Date()) && dayHas(loadAll()[i]));
   }
-  $('#fk-edit').addEventListener('click', function () { CMP.edit = shown || $('#datum').value; cmpApply(false); });
-  function setDate(d) { $('#datum').value = iso(d); onDate(); }
+  $('#fk-edit').addEventListener('click', function () { CMP.edit = shown || keyCur(); cmpApply(false); });
+  var sec = false, secNext = false;
+  function keyCur() { return $('#datum').value + (sec ? '~2' : ''); }
+  function setDate(d) { secNext = !!(d && d.sec); $('#datum').value = iso(d); onDate(); }
+  function hasSec(dIso) { return !!loadAll()[dIso + '~2']; }
+  function navDay(dir) {
+    var d = parseIso($('#datum').value) || new Date();
+    if (dir > 0) { if (!sec && hasSec(iso(d))) { sec = true; secNext = true; return onDate(); } var n = addDays(d, 1); n.sec = false; return setDate(n); }
+    if (sec) { secNext = false; return onDate(); }
+    var v = addDays(d, -1); v.sec = hasSec(iso(v)); setDate(v);
+  }
+  function secUi() {
+    var d = $('#datum').value, has = !!d && hasSec(d);
+    $('#sec-badge').hidden = !sec; $('#sec-add').hidden = sec || has || !d; $('#sec-del').hidden = !sec;
+  }
+  $('#sec-add').addEventListener('click', function () { flushSave(); secNext = true; onDate(); var f = $('#schichtnr'); if (f) f.focus(); });
+  $('#sec-del').addEventListener('click', function () {
+    var k = $('#datum').value + '~2', all = loadAll();
+    if (all[k] && dayHas(all[k]) && !confirm('Zweite Schicht dieses Tages wirklich entfernen? Alle Angaben darin gehen verloren.')) return;
+    clearTimeout(saveT); dirty = false;
+    try { delete all[k]; localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { msg('Entfernen nicht möglich.', 'err'); return; }
+    secNext = false; shown = ''; onDate();
+  });
 
   /* ---- Ereignisse ---- */
   document.addEventListener('input', function (e) {
@@ -2350,8 +2374,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   });
   ['md1', 'md3'].forEach(function (id) { $('#' + id).addEventListener('input', function () { autoChips(); }); });
   $('#datum').addEventListener('change', onDate);
-  $('#prev').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), -1)); });
-  $('#next').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), 1)); });
+  $('#prev').addEventListener('click', function () { navDay(-1); });
+  $('#next').addEventListener('click', function () { navDay(1); });
   /* DS100-Kürzel: Sprechblase mit vollem Namen (Maus: Darüberfahren, Handy: Antippen) */
   (function () {
     var tip = document.createElement('div'); tip.id = 'rl-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
@@ -2382,7 +2406,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
     if (($('#fk-pop') && !$('#fk-pop').hidden) || document.querySelector('dialog[open]')) return;
     e.preventDefault();
-    setDate(addDays(parseIso($('#datum').value) || new Date(), e.key === 'ArrowRight' ? 1 : -1));
+    navDay(e.key === 'ArrowRight' ? 1 : -1);
   });
 
   /* ---- Automatisch speichern (ohne Speichern-Knopf) ----
@@ -2406,7 +2430,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       msg('Speichern nicht möglich: Der Browser blockiert den Gerätespeicher.', 'err');
       return false;
     }
-    if (shown === $('#datum').value) updatePr();
+    if (shown === keyCur()) updatePr();
     flash();
     return true;
   }
@@ -3869,9 +3893,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     br.fz = br.fz || {}; br.added = br.added || []; br.hidden = br.hidden || {}; br.e = br.e || {}; br.x = br.x || {}; br.order = br.order || []; br.sm = br.sm && br.sm.m ? br.sm : { m: 'o', a: false };
     var MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     var XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-    function D(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function D(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, parseInt(p[2], 10)); }
     function I(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-    function fmt(s) { if (!s) return '–'; var p = s.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+    function fmt(s) { if (!s) return '–'; var p = s.split('-'); return p[2].replace('~2', ' (2)') + '.' + p[1] + '.' + p[0]; }
     function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
     function addD(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
     function addM(d, n) { return new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); }
@@ -4196,7 +4220,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var m = e.day.slice(0, 7);
         if (m !== cur) { cur = m; h += '<div class="vl-m">' + VM[+m.slice(5) - 1] + ' ' + m.slice(0, 4) + '</div>'; }
         var d = e.day.split('-');
-        h += '<button type="button" class="vl-r" data-goday="' + esc(e.day) + '"><b class="vl-d">' + d[2] + '.' + d[1] + '.' + d[0].slice(2) + '</b></button>';
+        h += '<button type="button" class="vl-r" data-goday="' + esc(e.day) + '"><b class="vl-d">' + d[2].replace('~2', ' (2)') + '.' + d[1] + '.' + d[0].slice(2) + '</b></button>';
       });
       return h;
     }
@@ -4417,7 +4441,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var VM = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
     function vlRow(e, withNr) {
       var d = e.day.split('-');
-      return '<button type="button" class="vl-r' + (withNr ? ' wn' : '') + '" data-goday="' + esc(e.day) + '"><b class="vl-d">' + (withNr ? d[2] + '.' + d[1] + '.' : d[2] + '.' + d[1] + '.' + d[0].slice(2)) + '</b>' +
+      return '<button type="button" class="vl-r' + (withNr ? ' wn' : '') + '" data-goday="' + esc(e.day) + '"><b class="vl-d">' + (withNr ? d[2] + '.' + d[1] + '.' : d[2].replace('~2', ' (2)') + '.' + d[1] + '.' + d[0].slice(2)) + '</b>' +
         (withNr ? '<span class="vl-n">' + esc(e.k) + '</span>' : '') +
         '<span class="vl-z">' + (e.z ? esc(e.z) : '<i>ohne Zug</i>') + (e.v ? '<small>' + esc(e.v) + '</small>' : '') + '</span></button>';
     }
@@ -5003,7 +5027,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var more = res.length > 60;
       box.innerHTML = '<p class="k-hint">' + res.length + (res.length === 1 ? ' Tag' : ' Tage') + '</p>' + res.slice(0, 60).map(function (r) {
         var d = D(r.day);
-        return '<button type="button" class="sq-r" data-goday="' + r.day + '"><div class="h"><b>' + WK[d.getDay()] + ' ' + fmt(r.day).slice(0, 6) + r.day.slice(2, 4) + '</b><span>' + esc(r.s) + '</span></div>' +
+        return '<button type="button" class="sq-r" data-goday="' + r.day + '"><div class="h"><b>' + WK[d.getDay()] + ' ' + fmt(r.day.slice(0, 10)).slice(0, 6) + r.day.slice(2, 4) + (r.day.length > 10 ? ' (2)' : '') + '</b><span>' + esc(r.s) + '</span></div>' +
           r.hits.slice(0, 4).map(function (h) { return '<div class="m"><i>' + h.l + ':</i> ' + h.h + '</div>'; }).join('') + '</button>';
       }).join('') + (more ? '<p class="k-hint">Nur die neuesten 60 Tage werden angezeigt. Suche genauer eingrenzen.</p>' : '');
     }
@@ -5060,7 +5084,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var ov = $('#abp'), api = { onChange: null }, popM = '';
     function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
     function get(m) { return load()[m] || {}; }
-    function fmtD(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
+    function fmtD(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2].replace('~2', ' (2)') + '.' + p[1] + '.' + p[0] : ''; }
     function mName(m) { var p = m.split('-'); return MN[+p[1] - 1] + ' ' + p[0]; }
     function prevMonth() { var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
     function set(m, k, on) {
@@ -5253,7 +5277,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!L.length) h += '<p class="k-empty" style="margin:0">Keine Einträge in diesem Monat.</p>';
       L.forEach(function (x) {
         var d = parseIso(x.d);
-        h += '<button type="button" class="mo-d" data-md="' + x.d + '"><span>' + WKS[d.getDay()] + ' ' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '.</span><b>' + fS(x.v) + '</b></button>';
+        h += '<button type="button" class="mo-d" data-md="' + x.d + '"><span>' + WKS[d.getDay()] + ' ' + x.d.slice(8, 10) + (x.d.length > 10 ? ' (2)' : '') + '.' + x.d.slice(5, 7) + '.</span><b>' + fS(x.v) + '</b></button>';
       });
       h += '</div><div class="k-card"><div class="k-kv"><span>Summe der Tage</span><b>' + fS(sum) + '</b></div>';
       if (k === 'zoa') h += '<div class="k-kv"><span>Halbiert</span><b>' + fS(Math.round(sum / 2)) + '</b></div>';
@@ -5400,7 +5424,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       L.sort(function (a, c) { return a.day < c.day ? 1 : -1; });
       return '<div class="vl-m">' + DLN[k] + ' · ' + MN[+S.m.slice(5) - 1] + ' ' + S.m.slice(0, 4) + '</div>' + L.map(function (e) {
         var d = e.day.split('-'), wd = WKS[new Date(+d[0], +d[1] - 1, +d[2]).getDay()];
-        return '<button type="button" class="vl-r wk" data-goday="' + esc(e.day) + '"><b class="vl-d">' + wd + ' ' + d[2] + '.' + d[1] + '.</b><span class="vl-n">' + esc(e.v) + '</span></button>';
+        return '<button type="button" class="vl-r wk" data-goday="' + esc(e.day) + '"><b class="vl-d">' + wd + ' ' + d[2].replace('~2', ' (2)') + '.' + d[1] + '.</b><span class="vl-n">' + esc(e.v) + '</span></button>';
       }).join('');
     }
     function infoCommit(el) {
@@ -5589,7 +5613,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!md.list.length) h += '<p class="k-empty" style="margin:0">' + (r.f !== undefined || r.c !== undefined ? 'Keine Einträge in diesem Monat.' : 'Dieser Wert wird von Hand eingetragen.') + '</p>';
       md.list.forEach(function (x) {
         var d = parseIso(x.d);
-        h += '<button type="button" class="mo-d" data-md="' + x.d + '"><span>' + WKS[d.getDay()] + ' ' + x.d.slice(8) + '.' + x.d.slice(5, 7) + '.</span><b>' + (cnt ? x.v + '×' : fT(x.v)) + '</b></button>';
+        h += '<button type="button" class="mo-d" data-md="' + x.d + '"><span>' + WKS[d.getDay()] + ' ' + x.d.slice(8, 10) + (x.d.length > 10 ? ' (2)' : '') + '.' + x.d.slice(5, 7) + '.</span><b>' + (cnt ? x.v + '×' : fT(x.v)) + '</b></button>';
       });
       h += '</div><div class="k-card"><div class="k-kv"><span>Summe</span><b>' + (cnt ? md.sum + '×' : fT(md.sum) || '0:00') + '</b></div>';
       if (!cnt) h += '<div class="k-kv"><span>Gerundet</span><b>' + (r.rule === 'h05' ? fN(Math.round(c.anz / 30) / 2) : r.rule === 'hup' ? Math.ceil(c.anz / 60) : Math.round(c.anz / 60)) + ' Std</b></div>';
@@ -6411,7 +6435,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var f = d.fields || {}; if (String(f.sumkm || '').trim()) return xpNum(f.sumkm);
       return (d.trips || []).reduce(function (a, t) { return a + xpNum(t.km); }, 0);
     }
-    function xpDe(iso) { var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+    function xpDe(iso) { var p = iso.split('-'); return p[2].replace('~2', ' (2)') + '.' + p[1] + '.' + p[0]; }
     function xpKind(f) {
       var s = String(f.schichtnr || '').trim().toLowerCase();
       if (!s) return '';
@@ -6441,7 +6465,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       for (var d = 1; d <= nd; d++) {
         var key = mk + '-' + p2(d), day = all[key], f = day ? (day.fields || {}) : {}, dt = new Date(yr, mo - 1, d), wd = dt.getDay(), kind = xpKind(f);
         if (wd === 0 || wd === 6) { doc.setFillColor.apply(doc, XC.we); doc.rect(L, y, R - L, rh, 'F'); }
-        if (kind) cnt[kind]++; if (day) km += xpDayKm(day);
+        if (kind) cnt[kind]++; if (day) km += xpDayKm(day); if (all[key + '~2']) km += xpDayKm(all[key + '~2']);
         var ty = y + rh * 0.5 + 1.2;
         doc.setFontSize(8.2); doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, kind === 'ruhe' ? XC.grey : [20, 33, 43]);
         doc.text(p2(d) + '.' + p2(mo) + '.', L + 1, ty); doc.text(WS[wd], 26, ty); doc.text(String(f.schichtnr || ''), 40, ty);
@@ -6465,7 +6489,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(20, 33, 43);
         doc.text(dt.getDate() + '. ' + MN[dt.getMonth()] + ' ' + dt.getFullYear() + (cont ? ' (Fortsetzung)' : ''), L, 20);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, XC.mut);
-        var hol = holiday(dt); doc.text(WT[dt.getDay()] + (hol ? ' · ' + hol : ''), L, 25.5);
+        var hol = holiday(dt); doc.text(WT[dt.getDay()] + (dt.sec ? ' · 2. Schicht' : '') + (hol ? ' · ' + hol : ''), L, 25.5);
         doc.setDrawColor.apply(doc, XC.dark); doc.setLineWidth(0.5); doc.line(L, 28, R, 28);
         lab[doc.getNumberOfPages()] = 'Tag ' + xpDe(iso);
         y = 33;
@@ -6595,7 +6619,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (!o || o.app !== 'fahrtenkalender-tage' || !o.days || typeof o.days !== 'object') { V.imsg = 'Das ist keine Tage-Datei dieser App.'; V.iok = false; return paint(); }
       var all = loadAll(), add = 0, skip = 0;
       Object.keys(o.days).forEach(function (k) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !o.days[k] || typeof o.days[k] !== 'object') return;
+        if (!/^\d{4}-\d{2}-\d{2}(~2)?$/.test(k) || !o.days[k] || typeof o.days[k] !== 'object') return;
         if (all[k]) { skip++; return; }
         all[k] = o.days[k]; add++;
       });
@@ -6789,12 +6813,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function r1(n) { return Math.round(n * 10) / 10; }
     function fm(n) { return String(r1(n)).replace('.', ','); }
     function isGf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
-    function dl(day) { var d = parseIso(day); return d ? shortLabel(d) : day; }
+    function dl(day) { var d = parseIso(day); return d ? shortLabel(d) + (d.sec ? ' · 2. Schicht' : '') : day; }
     function dur(s) { var m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '').trim()); return m ? +m[1] * 60 + +m[2] : null; }
     function ueN(u) { return String(u || '').toLowerCase().replace(/offenbach/g, 'fo').split(/[,\s\/]+/).filter(Boolean).sort().join(','); }
     /* feste Sollwerte: bis 18.06.2017 und ab 19.06.2017 gelten bei NN–FF andere km */
     var RULE = { 'ff–nn~fo': { a: '227.1', b: '226.6' }, 'ff–nn~ffo': { a: '228.5', b: '228' } };
-    function days() { var a = loadAll(); return Object.keys(a).filter(function (k) { return /^\d{4}-\d\d-\d\d$/.test(k); }).sort().map(function (k) { return [k, a[k] || {}]; }); }
+    function days() { var a = loadAll(); return Object.keys(a).filter(function (k) { return /^\d{4}-\d\d-\d\d(~2)?$/.test(k); }).sort().map(function (k) { return [k, a[k] || {}]; }); }
 
     function scan() {
       var D = days(), out = [], G = {}, LK = {}, nt = 0;
