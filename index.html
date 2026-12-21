@@ -2332,6 +2332,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   $('#datum').addEventListener('change', onDate);
   $('#prev').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), -1)); });
   $('#next').addEventListener('click', function () { setDate(addDays(parseIso($('#datum').value) || new Date(), 1)); });
+  /* Notebook: Pfeiltasten links/rechts wechseln den Tag (nur Fahrt eintragen, nicht beim Tippen) */
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    var vf = $('#view-fahrt'); if (!vf || vf.hidden || vf.offsetParent === null) return;
+    var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    if (($('#fk-pop') && !$('#fk-pop').hidden) || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    setDate(addDays(parseIso($('#datum').value) || new Date(), e.key === 'ArrowRight' ? 1 : -1));
+  });
 
   /* ---- Automatisch speichern (ohne Speichern-Knopf) ----
      Lokal sofort (0,6 s nach der letzten Eingabe), beim Tageswechsel, beim Verlassen der Ansicht
