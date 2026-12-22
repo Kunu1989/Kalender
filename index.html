@@ -6,10 +6,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}  .rl { cursor: help; }
-  .sq-fw { position: relative; display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .sq-fb { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; }
-  .sq-fb .sq-n { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #f08c00; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
-  .sq-fm { position: absolute; right: 0; top: 46px; z-index: 20; width: min(260px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  .sq-fw { position: relative; height: 0; }
+  #sq-fb { position: relative; }
+  #sq-fb .sq-n { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #f08c00; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+  .sq-fm { position: absolute; right: 0; top: -4px; z-index: 20; width: min(260px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
   .sq-fm[hidden] { display: none; } .sq-fm h4 { margin: 0 0 6px; font-size: 14px; }
   .sq-fr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; }
   .sq-fr i { flex: none; width: 38px; height: 22px; border-radius: 11px; background: #cfd5db; position: relative; }
@@ -1459,6 +1459,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <header class="bar">
       <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
       <h1 class="ftitle" id="h-suche" tabindex="-1">Suche</h1>
+      <div class="k-bar-r"><button type="button" class="k-ib" id="sq-fb" aria-label="Filter" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><b class="sq-n" id="sq-n" hidden></b></button></div>
     </header>
     <div id="sq-body"></div>
   </section>
@@ -5000,9 +5001,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     try { var sqs = JSON.parse(localStorage.getItem('sqf') || 'null'); if (sqs) SQFD.forEach(function (d) { if (sqs[d[0]] === 0) SQF[d[0]] = 0; }); } catch (e) { }
     function sqOff() { return SQFD.filter(function (d) { return !SQF[d[0]]; }).length; }
     function sqFMenu() {
-      var bx = $('#sq-fm'), bt = $('#sq-fb'); if (!bx) return;
+      var bt = $('#sq-fb'), bx = $('#sq-fm'); if (!bx) return;
       bx.hidden = !SQ.fo; bt.setAttribute('aria-expanded', String(SQ.fo));
-      var n = sqOff(); bt.innerHTML = 'Filter' + (n ? ' <b class="sq-n">' + n + '</b>' : '');
+      var n = sqOff(), nb = $('#sq-n'); nb.hidden = !n; nb.textContent = n;
       if (!SQ.fo) return;
       bx.innerHTML = '<h4>Treffer anzeigen</h4>' + SQFD.map(function (d) { return '<button type="button" role="switch" class="sq-fr" aria-checked="' + (SQF[d[0]] ? 'true' : 'false') + '" data-sqf="' + esc(d[0]) + '"><i></i><span>' + esc(d[1]) + '</span></button>'; }).join('');
     }
@@ -5052,18 +5053,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }).join('') + (more ? '<p class="k-hint">Nur die neuesten 60 Tage werden angezeigt. Suche genauer eingrenzen.</p>' : '');
     }
     function showQ() {
-      $('#sq-body').innerHTML = '<div class="sq-fw"><button type="button" class="sq-fb" id="sq-fb" aria-expanded="false" aria-haspopup="true"></button><div class="sq-fm" id="sq-fm" hidden></div></div><input class="in" id="sq-q" type="search" placeholder="Fahrzeug, Zug, Ort, Strecke, Bemerkung" autocomplete="off" value="' + esc(SQ.q) + '" aria-label="Suche"><div class="k-list" id="sq-list" style="margin-top:12px"></div>';
+      $('#sq-body').innerHTML = '<div class="sq-fw"><div class="sq-fm" id="sq-fm" hidden></div></div><input class="in" id="sq-q" type="search" placeholder="Fahrzeug, Zug, Ort, Strecke, Bemerkung" autocomplete="off" value="' + esc(SQ.q) + '" aria-label="Suche"><div class="k-list" id="sq-list" style="margin-top:12px"></div>';
       SQ.fo = false; sqFMenu(); sqList();
       var f = $('#sq-q'); if (f && !SQ.q) f.focus({ preventScroll: true });
     }
     $('#sq-body').addEventListener('click', function (e) {
-      if (e.target.closest('#sq-fb')) { SQ.fo = !SQ.fo; return sqFMenu(); }
       var fr = e.target.closest('[data-sqf]');
       if (fr) { var k = fr.dataset.sqf; SQF[k] = SQF[k] ? 0 : 1; try { localStorage.setItem('sqf', JSON.stringify(SQF)); } catch (er) { } sqFMenu(); sqList(); return; }
       if (SQ.fo && !e.target.closest('#sq-fm')) { SQ.fo = false; sqFMenu(); }
       var b = e.target.closest('[data-goday]'); if (!b) return;
       setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen';
     });
+    $('#sq-fb').addEventListener('click', function () { SQ.fo = !SQ.fo; sqFMenu(); });
     $('#sq-body').addEventListener('input', function (e) { if (e.target.id === 'sq-q') { SQ.q = e.target.value; sqList(); } });
     /* ---------- Erinnerung Start-Kachel ---------- */
     function badge() {
