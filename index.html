@@ -21,6 +21,27 @@
   #rl-tip::before { content: ''; position: absolute; left: var(--ax, 50%); top: -6px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: #1b3a52; }
   #rl-tip.up::before { top: auto; bottom: -6px; border-bottom: 0; border-top: 6px solid #1b3a52; border-top-color: #1b3a52; border-bottom-color: transparent; }
   #rl-tip[hidden] { display: none; }
+
+@media (max-width: 699px) {
+  #view-start .grid { grid-template-columns: 1fr; gap: 10px; }
+  #view-start .grid li { flex-direction: column; }
+  #view-start .tile { flex: none; min-height: 64px; flex-direction: row; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 18px; position: relative; }
+  #view-start .tile .icon { margin: 0; padding: 0; flex: none; }
+  #view-start .tile .title { flex: 1; font-size: 18px; }
+  #view-start .tile .sub { display: none; }
+  #view-start .tile .nb { margin: 0; align-self: center; }
+  #view-start .tile::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2.5px solid currentColor; border-top: 2.5px solid currentColor; transform: rotate(45deg); opacity: .7; transition: transform .28s ease; margin-right: 4px; }
+  #view-start .tile[aria-expanded="true"]::after { transform: rotate(135deg); }
+  #view-start .st-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  #view-start .st-sub[hidden] { display: grid; }
+  #view-start .st-sub.open { grid-template-rows: 1fr; }
+  #view-start .st-sub > div { overflow: hidden; min-height: 0; }
+  #view-start .st-sub ul { list-style: none; margin: 0; padding: 8px 0 2px 14px; display: flex; flex-direction: column; gap: 8px; }
+  #view-start .st-sub a { display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; background: var(--card); color: var(--ink); border: 1.5px solid var(--tile); text-decoration: none; font-weight: 700; font-size: 16px; }
+  #view-start .st-sub:not(.open) a { visibility: hidden; transition: visibility 0s .3s; }
+}
+@media (min-width: 700px) { #view-start .st-sub { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { #view-start .st-sub, #view-start .tile::after { transition: none; } }
 </style>
 </head><body>
 <style>
@@ -1329,11 +1350,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       <nav aria-label="Hauptmenü">
         <ul class="grid">
           <li>
-            <a class="tile" href="#info">
+            <a class="tile" href="#info" data-acc="1">
               <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></span>
               <span class="title">Info</span>
               <span class="sub">Urlaub, Schleppen, Ne 5, Fragen</span>
             </a>
+            <div class="st-sub" hidden><div><ul><li><a href="#info-urlaub">Urlaub</a></li><li><a href="#info-schleppen">Schleppen</a></li><li><a href="#info-ne5">Ne 5</a></li><li><a href="#info-azubis">Fragen an Azubis</a></li><li><a href="#info-ausbilder">Fragen an Ausbilder</a></li></ul></div></div>
           </li>
           <li>
             <a class="tile" href="#fahrt-eintragen">
@@ -1364,11 +1386,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             </a>
           </li>
           <li>
-            <a class="tile" href="#verwaltung">
+            <a class="tile" href="#verwaltung" data-acc="1">
               <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
               <span class="title">Verwaltung</span>
               <span class="sub">Daten und Einstellungen</span>
             </a>
+            <div class="st-sub" hidden><div><ul><li><a href="#verwaltung" data-vws="sync">Abgleich</a></li><li><a href="#verwaltung" data-vws="bk">Sicherung</a></li><li><a href="#verwaltung" data-vws="xp">PDF-Export</a></li><li><a href="#datenpruefung">Datenprüfung</a></li></ul></div></div>
           </li>
         </ul>
       </nav>
@@ -6364,7 +6387,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     bind();
     return {
-      show: function () { V.sub = ''; V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint(); },
+      show: function () { V.sub = window.FKVWSUB || ''; window.FKVWSUB = ''; V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint(); },
       start: function () { chip(); run({ startup: true }); },
       now: function () { run(); }
     };
@@ -6575,6 +6598,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     if (focus) { var el = $('#h-' + v); if (el) el.focus({ preventScroll: true }); }
   }
+
+  /* Startseite Handy: Info und Verwaltung klappen die Unterpunkte auf */
+  (function () {
+    var st = document.getElementById('view-start'); if (!st) return;
+    st.addEventListener('click', function (e) {
+      var t = e.target.closest('a.tile[data-acc]');
+      if (t && window.matchMedia('(max-width: 699px)').matches) {
+        e.preventDefault();
+        var sb = t.parentNode.querySelector('.st-sub'), on = !sb.classList.contains('open');
+        sb.removeAttribute('hidden'); sb.classList.toggle('open', on); t.setAttribute('aria-expanded', on);
+        return;
+      }
+      var s2 = e.target.closest('a[data-vws]'); if (s2) window.FKVWSUB = s2.getAttribute('data-vws');
+    });
+  })();
   window.addEventListener('hashchange', function () { route(true); });
   window.addEventListener('hashchange', function (e) { flushSave(); if (/#fahrt-eintragen$/.test(e.oldURL || '') && location.hash !== '#fahrt-eintragen') setTimeout(function () { SYNC.now(); }, 60); });
 
