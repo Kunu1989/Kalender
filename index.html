@@ -582,7 +582,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pf-k { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--k-n); }
 .pf-big { font-size: 24px; font-weight: 800; } .pf-big span { font-size: 15px; font-weight: 600; color: var(--k-n); }
 .pf-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 4px 0; }
-.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); } .pf-s5 { background: #f08c00; }
+.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); } .pf-s5 { background: #f08c00; } .pf-s6 { background: #7048e8; }
 .pf-run { align-self: flex-start; }
 .pf-ch { margin: 2px 0 12px; flex-wrap: wrap; }
 .pf-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; }
@@ -6830,7 +6830,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
   var PRF = (function () {
-    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km'], ['hotel', 'Hotel / Zimmer']];
+    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km'], ['hotel', 'Hotel / Zimmer'], ['bem', 'Bemerkung']];
     var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
     function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
     function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
@@ -6882,6 +6882,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
         /* Hotel ohne Zimmernummer */
         if (String(f.hotel || '').trim() && !String(f.zimmer || '').trim()) out.push({ cat: 'hotel', id: 'ho~' + day + '~' + String(f.hotel).trim(), day: day, title: dl(day), txt: 'Hotel „' + String(f.hotel).trim() + '“ eingetragen, aber keine Zimmernummer', lab: dl(day) + ': Hotel ohne Zimmernr.' });
+        /* Loknummer in der Bemerkung */
+        var bm = String(f.bemerk || ''), seenL = {}, mm, reL = /(^|[^\d])(\d{3,4}) (\d{3})(?!\d)/g;
+        while ((mm = reL.exec(bm))) {
+          var ln = mm[2] + ' ' + mm[3]; if (seenL[ln]) continue; seenL[ln] = 1;
+          var hn = ''; try { hn = KEN.hint(ln); } catch (er) { hn = 'x'; }
+          if (!hn) out.push({ cat: 'bem', id: 'bn~' + day + '~' + ln, day: day, title: dl(day), txt: 'In der Bemerkung steht die Loknummer „' + ln + '“', lab: dl(day) + ': Loknummer in Bemerkung' });
+        }
         /* Zeiten */
         var b = toMin(f.dbeg), en = toMin(f.dend), l = dur(f.laenge);
         if (b !== null && en !== null) {
