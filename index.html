@@ -6579,6 +6579,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   function route(focus) {
     combos.forEach(function (c) { c.close(false); });
     var h = location.hash;
+    if (h === '#info' && window.matchMedia('(max-width: 699px)').matches) {
+      /* Handy: keine Info-Übersicht, zurück geht zur Startseite mit aufgeklapptem Info */
+      var ia = document.querySelector('#view-start a.tile[data-acc][href="#info"]'), isb = ia && ia.parentNode.querySelector('.st-sub');
+      if (isb) { isb.removeAttribute('hidden'); isb.classList.add('open'); ia.setAttribute('aria-expanded', 'true'); }
+      history.replaceState(null, '', '#start'); h = '#start';
+    }
     var v = h === '#datenpruefung' ? 'pruefung' : h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h.indexOf('#info') === 0 ? 'info' : 'start';
     ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
     document.body.setAttribute('data-v', v); if (v !== 'strecke' && v !== 'baureihen') document.body.classList.remove('split');
