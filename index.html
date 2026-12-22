@@ -6,6 +6,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}  .rl { cursor: help; }
+  .sq-fw { position: relative; display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .sq-fb { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 14px; }
+  .sq-fb .sq-n { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #f08c00; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+  .sq-fm { position: absolute; right: 0; top: 46px; z-index: 20; width: min(260px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+  .sq-fm[hidden] { display: none; } .sq-fm h4 { margin: 0 0 6px; font-size: 14px; }
+  .sq-fr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; }
+  .sq-fr i { flex: none; width: 38px; height: 22px; border-radius: 11px; background: #cfd5db; position: relative; }
+  .sq-fr i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .sq-fr[aria-checked="true"] i { background: #1b3a52; } .sq-fr[aria-checked="true"] i::after { left: 19px; }
   #view-fahrt.cmp .secrow { display: none !important; }
   .secrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .secrow:not(:has(:not([hidden]))) { display: none; } .secrow .btn2 { width: auto; min-height: 40px; padding: 0 14px; }
   #rl-tip { position: fixed; z-index: 3000; max-width: min(260px, calc(100vw - 16px)); padding: 7px 11px; border-radius: 10px; background: #1b3a52; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.3; pointer-events: none; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
@@ -4987,7 +4996,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
     });
     /* ---------- Suche ---------- */
-    var SQ = { q: '' };
+    var SQ = { q: '', fo: false }, SQF = { Strecke: 1 }, SQFD = [['Strecke', 'Strecke']];
+    try { var sqs = JSON.parse(localStorage.getItem('sqf') || 'null'); if (sqs) SQFD.forEach(function (d) { if (sqs[d[0]] === 0) SQF[d[0]] = 0; }); } catch (e) { }
+    function sqOff() { return SQFD.filter(function (d) { return !SQF[d[0]]; }).length; }
+    function sqFMenu() {
+      var bx = $('#sq-fm'), bt = $('#sq-fb'); if (!bx) return;
+      bx.hidden = !SQ.fo; bt.setAttribute('aria-expanded', String(SQ.fo));
+      var n = sqOff(); bt.innerHTML = 'Filter' + (n ? ' <b class="sq-n">' + n + '</b>' : '');
+      if (!SQ.fo) return;
+      bx.innerHTML = '<h4>Treffer anzeigen</h4>' + SQFD.map(function (d) { return '<button type="button" role="switch" class="sq-fr" aria-checked="' + (SQF[d[0]] ? 'true' : 'false') + '" data-sqf="' + esc(d[0]) + '"><i></i><span>' + esc(d[1]) + '</span></button>'; }).join('');
+    }
     var SQL = { schichtnr: 'Schicht', bemerk: 'Bemerkung', hotel: 'Hotel', zimmer: 'Zimmer', md1: 'Mit dabei', md3: 'Mit dabei', st1_von: 'Schichttausch', st1_auf: 'Schichttausch', st2_von: 'Schichttausch', st2_auf: 'Schichttausch', st3_von: 'Schichttausch', st3_auf: 'Schichttausch', st4_von: 'Schichttausch', st4_auf: 'Schichttausch', st5_von: 'Schichttausch', st5_auf: 'Schichttausch', st6_von: 'Schichttausch', st6_auf: 'Schichttausch', st7_von: 'Schichttausch', st7_auf: 'Schichttausch', st8_von: 'Schichttausch', st8_auf: 'Schichttausch' };
     function sqEntries(e) {
       var out = [];
@@ -5019,6 +5037,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       Object.keys(all).sort().reverse().forEach(function (day) {
         var hits = [];
         sqEntries(all[day] || {}).forEach(function (en) {
+          if (SQF[en[0]] === 0) return;
           var h = sqHit(en[1], q);
           if (h && !hits.some(function (x) { return x.l === en[0] && x.t === en[1]; })) hits.push({ l: en[0], t: en[1], h: h });
         });
@@ -5033,11 +5052,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }).join('') + (more ? '<p class="k-hint">Nur die neuesten 60 Tage werden angezeigt. Suche genauer eingrenzen.</p>' : '');
     }
     function showQ() {
-      $('#sq-body').innerHTML = '<input class="in" id="sq-q" type="search" placeholder="Fahrzeug, Zug, Ort, Strecke, Bemerkung" autocomplete="off" value="' + esc(SQ.q) + '" aria-label="Suche"><div class="k-list" id="sq-list" style="margin-top:12px"></div>';
-      sqList();
+      $('#sq-body').innerHTML = '<div class="sq-fw"><button type="button" class="sq-fb" id="sq-fb" aria-expanded="false" aria-haspopup="true"></button><div class="sq-fm" id="sq-fm" hidden></div></div><input class="in" id="sq-q" type="search" placeholder="Fahrzeug, Zug, Ort, Strecke, Bemerkung" autocomplete="off" value="' + esc(SQ.q) + '" aria-label="Suche"><div class="k-list" id="sq-list" style="margin-top:12px"></div>';
+      SQ.fo = false; sqFMenu(); sqList();
       var f = $('#sq-q'); if (f && !SQ.q) f.focus({ preventScroll: true });
     }
     $('#sq-body').addEventListener('click', function (e) {
+      if (e.target.closest('#sq-fb')) { SQ.fo = !SQ.fo; return sqFMenu(); }
+      var fr = e.target.closest('[data-sqf]');
+      if (fr) { var k = fr.dataset.sqf; SQF[k] = SQF[k] ? 0 : 1; try { localStorage.setItem('sqf', JSON.stringify(SQF)); } catch (er) { } sqFMenu(); sqList(); return; }
+      if (SQ.fo && !e.target.closest('#sq-fm')) { SQ.fo = false; sqFMenu(); }
       var b = e.target.closest('[data-goday]'); if (!b) return;
       setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen';
     });
