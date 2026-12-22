@@ -4997,7 +4997,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
     });
     /* ---------- Suche ---------- */
-    var SQ = { q: '', fo: false }, SQF = { Strecke: 1 }, SQFD = [['Strecke', 'Strecke']];
+    var SQ = { q: '', fo: false }, SQF = { Strecke: 1, Bemerkung: 1 }, SQFD = [['Strecke', 'Strecke'], ['Bemerkung', 'Bemerkungen']];
     try { var sqs = JSON.parse(localStorage.getItem('sqf') || 'null'); if (sqs) SQFD.forEach(function (d) { if (sqs[d[0]] === 0) SQF[d[0]] = 0; }); } catch (e) { }
     function sqOff() { return SQFD.filter(function (d) { return !SQF[d[0]]; }).length; }
     function sqFMenu() {
