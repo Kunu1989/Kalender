@@ -64,7 +64,7 @@
 .stt-li .dt b { font-weight: 700; margin-right: 4px; }
 .stt-li .dt .stt-d, .stt-zb .stt-d { padding: 2px 8px; border-radius: 8px; background: var(--bg, #eef1f4); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .stt-zb { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
-.stt-zb b { font-size: 15px; }
+.stt-zb b { font-size: 14px; }
 .stt-li[open] .n small { display: none; }
 .stt-sel { display: flex; gap: 10px; }
 .stt-sel label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
@@ -73,7 +73,8 @@
 .mdrow .in:first-child { flex: 1; min-width: 0; }
 .mdrow .mdt { flex: none; width: 11.5em; padding: 0 8px; }
 .stt-d { font: inherit; font-size: 14px; font-weight: 600; color: var(--focus); cursor: pointer; padding: 2px 8px; border-radius: 8px; background: var(--bg, #eef1f4); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.stt-zb .stt-d { font-size: 15px; font-weight: 700; margin-right: 2px; }
+.stt-zb .stt-d { font-size: 14px; font-weight: 700; }
+.stt-zb .stt-note { font-size: 14px; color: var(--ink); }
 .stt-d:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .stt-ho > summary { min-height: 39px; padding-top: 4px; padding-bottom: 4px; }
 .stt-note { font-size: 12.5px; color: var(--muted); }
@@ -6734,7 +6735,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var h = yearSel(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
       if (!out.length) return h + '<div class="stt-note">Keine Zwangsbremsungen eingetragen.</div>';
       out.forEach(function (o) {
-        var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button>' + (z.zeit ? ' · ' + e(z.zeit) : '') + '</b><div>' + [z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-note">' + e(z.erl) + '</div>' : '') + '</div>';
+        var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + (z.zeit ? '<div>' + e(z.zeit) + '</div>' : '') + '<div>' + [z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-note">' + e(z.erl) + '</div>' : '') + '</div>';
       });
       return h;
     }
