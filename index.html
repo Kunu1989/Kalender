@@ -43,6 +43,29 @@
 }
 @media (min-width: 700px) { #view-start .st-sub { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { #view-start .st-sub, #view-start .tile::after { transition: none; } }
+
+#stt-body { display: flex; flex-direction: column; gap: 10px; }
+.stt-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.stt-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+.stt-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--focus); }
+.stt-fl { display: flex; flex-wrap: wrap; gap: 8px; }
+.stt-fl .k-chip { min-height: 38px; }
+.stt-fl .k-chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: var(--card); }
+.stt-sum { font-size: 14px; color: var(--muted); }
+.stt-li { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.stt-li > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 52px; }
+.stt-li > summary::-webkit-details-marker { display: none; }
+.stt-li .n { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.stt-li .n small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.stt-li .c { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stt-li .c small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.stt-li .dt { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.stt-li .dt div { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.stt-li .dt b { font-weight: 700; margin-right: 4px; }
+.stt-li .dt span { padding: 2px 8px; border-radius: 8px; background: var(--bg, #eef1f4); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.stt-zb { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
+.stt-zb b { font-size: 15px; }
+.stt-note { font-size: 12.5px; color: var(--muted); }
 </style>
 </head><body>
 <style>
@@ -1388,6 +1411,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
             </a>
           </li>
           <li>
+            <a class="tile" href="#statistik">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+              <span class="title">Statistik</span>
+              <span class="sub">Hotels, Mit dabei, Kilometer</span>
+            </a>
+          </li>
+          <li>
             <a class="tile" href="#verwaltung" data-acc="1">
               <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
               <span class="title">Verwaltung</span>
@@ -1477,6 +1507,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       <h1 class="ftitle" id="h-pruefung" tabindex="-1">Datenprüfung</h1>
     </header>
     <div id="pr-body"></div>
+  </section>
+
+  <section id="view-statistik" aria-labelledby="h-statistik" hidden>
+    <header class="bar">
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <h1 class="ftitle" id="h-statistik" tabindex="-1">Statistik</h1>
+    </header>
+    <div id="stt-body"></div>
   </section>
 
   <!-- ===== Suche ===== -->
@@ -6575,6 +6613,109 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     return { count: function () { run(); return V.all.filter(function (x) { return !x.hidden; }).length; }, show: function () { V.cat = 'alle'; V.hid = false; V.note = ''; run(); paint(); } };
   })();
 
+
+  /* ---- Statistik: Hotels, Mit dabei, Zwangsbremsungen, Kilometer ---- */
+  var STT = (function () {
+    var ST = { tab: 'km', year: 'all', km: { s: true, k: true, g: true } };
+    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; if (sv.km) ST.km = sv.km; } } catch (e) {}
+    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, km: ST.km })); } catch (e) {} }
+    function e(x) { return esc(String(x == null ? '' : x)); }
+    function num(x) { x = parseFloat(String(x || '').replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; }
+    function gf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
+    function dd(k) { return k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4); }
+    function rows() { var a = loadAll(); return Object.keys(a).filter(function (k) { return /^\d{4}-\d\d-\d\d(~2)?$/.test(k); }).sort().map(function (k) { return [k, a[k] || {}]; }); }
+    function years(D) { var y = {}; D.forEach(function (r) { y[r[0].slice(0, 4)] = 1; }); return Object.keys(y).sort().reverse(); }
+    function yfilter(D) { return ST.year === 'all' ? D : D.filter(function (r) { return r[0].slice(0, 4) === ST.year; }); }
+    function yearChips(D) {
+      return '<div class="stt-fl" role="group" aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) {
+        return '<button type="button" class="k-chip" data-sy="' + c[0] + '" aria-pressed="' + (ST.year === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    }
+    function group(D, getNames, extra) {
+      var G = {};
+      D.forEach(function (r) {
+        var bd = r[0].slice(0, 10);
+        getNames(r[1]).forEach(function (o) {
+          var nm = String(o.n || '').trim(); if (!nm) return;
+          var key = nm.toLowerCase(), g = G[key] = G[key] || { n: nm, days: [], sub: {} };
+          if (g.days[g.days.length - 1] !== bd) g.days.push(bd);
+          if (o.sub) { var sk = String(o.sub).trim(); if (sk) { var s2 = g.sub[sk.toLowerCase()] = g.sub[sk.toLowerCase()] || { n: sk, days: [] }; if (s2.days[s2.days.length - 1] !== bd) s2.days.push(bd); } }
+        });
+      });
+      return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.days.length - a.days.length || (a.n < b.n ? -1 : 1); });
+    }
+    function dates(ds) { return ds.slice().reverse().map(function (d) { return '<span>' + dd(d) + '</span>'; }).join(''); }
+    function hotels(D) {
+      var L = group(yfilter(D), function (f) { return [{ n: f.fields && f.fields.hotel, sub: f.fields && f.fields.zimmer }]; });
+      var nights = L.reduce(function (a, g) { return a + g.days.length; }, 0);
+      var h = yearChips(D) + '<div class="stt-sum">' + nights + (nights === 1 ? ' Nacht in ' : ' Nächte in ') + L.length + (L.length === 1 ? ' Hotel' : ' Hotels') + '</div>';
+      if (!L.length) return h + '<div class="stt-note">Keine Hotels eingetragen.</div>';
+      L.forEach(function (g) {
+        var zs = Object.keys(g.sub).map(function (k) { return g.sub[k]; }).sort(function (a, b) { return b.days.length - a.days.length; });
+        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + (zs.length ? ' · ' + zs.slice(0, 3).map(function (z) { return 'Zimmer ' + e(z.n) + ' ×' + z.days.length; }).join(' · ') : '') + '</small></div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
+          (zs.length ? zs.map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') : '') +
+          '<div><b>Alle Nächte</b>' + dates(g.days) + '</div></div></details>';
+      });
+      return h;
+    }
+    function dabei(D) {
+      var L = group(yfilter(D), function (f) { var x = f.fields || {}; return [{ n: x.md1 }, { n: x.md3 }]; });
+      var tage = {}; yfilter(D).forEach(function (r) { var x = r[1].fields || {}; if (String(x.md1 || '').trim() || String(x.md3 || '').trim()) tage[r[0].slice(0, 10)] = 1; });
+      var h = yearChips(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
+      if (!L.length) return h + '<div class="stt-note">Nichts eingetragen.</div>';
+      L.forEach(function (g) {
+        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + '</small></div><div class="c">' + g.days.length + '<small>Tage</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
+      });
+      return h;
+    }
+    function zwang(D) {
+      var out = [];
+      yfilter(D).forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { out.push({ d: r[0], z: z, t: t }); }); }); });
+      out.reverse();
+      var h = yearChips(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
+      if (!out.length) return h + '<div class="stt-note">Keine Zwangsbremsungen eingetragen.</div>';
+      out.forEach(function (o) {
+        var z = o.z; h += '<div class="stt-zb"><b>' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + (z.zeit ? ' · ' + e(z.zeit) : '') + '</b><div>' + [z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-note">' + e(z.erl) + '</div>' : '') + '</div>';
+      });
+      return h;
+    }
+    function kmTab(D) {
+      var K = ST.km, M = {}, ys = {};
+      D.forEach(function (r) {
+        var y = r[0].slice(0, 4), m = +r[0].slice(5, 7) - 1;
+        (r[1].trips || []).forEach(function (t) {
+          var km = num(t.km); if (!km) return;
+          var g = gf(t.zug), s = !!String(t.lok || '').trim(), k = !g && ((t.kette && t.kette.length) || t.vorlage);
+          if (!((K.s && s) || (K.k && k) || (K.g && g))) return;
+          ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km;
+        });
+      });
+      ys[String(new Date().getFullYear())] = 1;
+      var Y = Object.keys(ys).sort();
+      function f(x) { x = Math.round(x * 10) / 10; if (!x) return '–'; return (x % 1 ? String(x).replace('.', ',') : x + ',0').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+      var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      var h = '<div class="stt-fl" role="group" aria-label="Fahrten auswählen">' + [['s', 'Selbst gefahren'], ['k', 'Streckenkunde'], ['g', 'Gastfahrten (Gf)']].map(function (c) { return '<button type="button" class="k-chip" data-sk="' + c[0] + '" aria-pressed="' + !!K[c[0]] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+      h += '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
+      NM.forEach(function (n, m) { h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (M[y] && M[y][m] > 0 && M[y][m] === Math.max.apply(null, M[y]) ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>'; });
+      var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
+      h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + YS.map(function (t) { return '<td' + (t > 0 && t === YM ? ' class="cur"' : '') + '>' + f(t) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
+      h += '<div class="stt-note">Gezählt werden die Kilometer der einzelnen Fahrten. Selbst gefahren: Fahrten mit Loknummer. Streckenkunde: Fahrten mit gewählter Strecke ohne „Gf“. Wer mehrere Chips wählt, sieht jede Fahrt nur einmal. Fahrten ohne Loknummer und ohne Strecke zählen nicht.</div>';
+      return h;
+    }
+    function paint() {
+      var D = rows(), T = [['hotel', 'Hotels'], ['dabei', 'Mit dabei'], ['zwang', 'Zwangsbr.'], ['km', 'Kilometer']];
+      var h = '<div class="stt-tabs" role="tablist">' + T.map(function (t) { return '<button type="button" role="tab" data-st="' + t[0] + '" aria-selected="' + (ST.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      h += ST.tab === 'hotel' ? hotels(D) : ST.tab === 'dabei' ? dabei(D) : ST.tab === 'zwang' ? zwang(D) : kmTab(D);
+      $('#stt-body').innerHTML = h;
+    }
+    $('#stt-body').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.st) { ST.tab = b.dataset.st; save(); paint(); }
+      else if (b.dataset.sy) { ST.year = b.dataset.sy; paint(); }
+      else if (b.dataset.sk) { ST.km[b.dataset.sk] = !ST.km[b.dataset.sk]; save(); paint(); }
+    });
+    return { show: function () { ST.year = 'all'; paint(); } };
+  })();
+
   /* ---- Ansichten ---- */
   function route(focus) {
     combos.forEach(function (c) { c.close(false); });
@@ -6585,14 +6726,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (isb) { isb.removeAttribute('hidden'); isb.classList.add('open'); ia.setAttribute('aria-expanded', 'true'); }
       history.replaceState(null, '', '#start'); h = '#start';
     }
-    var v = h === '#datenpruefung' ? 'pruefung' : h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h.indexOf('#info') === 0 ? 'info' : 'start';
-    ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
+    var v = h === '#datenpruefung' ? 'pruefung' : h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h === '#statistik' ? 'statistik' : h.indexOf('#info') === 0 ? 'info' : 'start';
+    ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info', 'statistik'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
     document.body.setAttribute('data-v', v); if (v !== 'strecke' && v !== 'baureihen') document.body.classList.remove('split');
     [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === (v === 'pruefung' ? 'verwaltung' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'fahrt') growBem();
     if (v === 'suche') KEN.showQ();
     if (v === 'verwaltung') SYNC.show();
     if (v === 'pruefung') PRF.show();
+    if (v === 'statistik') STT.show();
     if (v === 'start') KEN.badge();
     if (v === 'strecke') KEN.showS();
     if (v === 'baureihen') KEN.showB();
