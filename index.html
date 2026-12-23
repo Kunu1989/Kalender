@@ -5524,26 +5524,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (k.slice(0, 4) === yr && ms[k] && ms[k].ag) { ag.kfpY += ms[k].ag.kfp || 0; ag.mfpY += ms[k].ag.mfp || 0; }
       });
       var cur = (ms[S.m] || {}).ag || {};
-      return { R: R, v: v, ag: cur, agY: ag, base: ms._vl || 0 };
-    }
-    function kmMonthsHtml() {
-      var all = loadAll(), cy = String(new Date().getFullYear()), M = {}, ys = {};
-      ys[cy] = 1;
-      Object.keys(all).forEach(function (day) {
-        var km = parseN((all[day].fields || {}).sumkm) || 0, y = day.slice(0, 4), m = +day.slice(5, 7) - 1;
-        if (!/^\d{4}$/.test(y) || !(m >= 0 && m < 12)) return;
-        if (km) { ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km; }
-      });
-      var Y = Object.keys(ys).sort();
-      function f(x) { x = r2(x); if (!x) return '–'; var t = x % 1 ? fN(x, 1) : String(x) + ',0'; return t.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-      var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-      var h = '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
-      NM.forEach(function (n, m) {
-        h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (M[y] && M[y][m] > 0 && M[y][m] === Math.max.apply(null, M[y]) ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>';
-      });
-      var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
-      h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + YS.map(function (t) { return '<td' + (t > 0 && t === YM ? ' class="cur"' : '') + '>' + f(t) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
-      return h;
+      return { R: R, v: v, ag: cur, agY: ag, base: 0 };
     }
     function infoHtml() {
       var I = infoC(), yr = S.m.slice(0, 4);
@@ -5554,30 +5535,20 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       function dlbox(k, inner) { return '<div class="in-dl" data-dlbox="' + k + '" hidden></div>'; }
       function agIn(k, l) { return '<div class="in-t"><small>' + l + '</small><input class="mo-i" data-ig="' + k + '" type="text" inputmode="numeric" autocomplete="off" value="' + (I.ag[k] || 0) + '" aria-label="' + l + '"></div>'; }
-      var h = '<div class="k-card"><div class="in-g">' + tile('Kilometer Monat', 'km0') + tile('Kilometer Jahr', 'km1') + tile('Kilometer Leben', 'km2', 1) + '</div></div>';
-      h += '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
+      var h = '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
-      var kmH = kmMonthsHtml();
-      h += '<div class="k-card in-sw"><h3>Startwert</h3><p class="k-empty" style="margin:0 0 6px">Stand vor der App; wird zu den Einträgen addiert.</p><div class="in-v"><span>Kilometer Leben</span><input class="mo-i" data-iv="leben" type="text" inputmode="decimal" autocomplete="off" aria-label="Kilometer Leben"></div>';
-      return '<div class="in-wrap"><div class="in-l">' + h + '</div></div><div class="in-r">' + kmH + '</div></div>';
+      return '<div class="in-wrap"><div class="in-l">' + h + '</div></div>';
     }
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
       function vn(k) { return 0; }
-      T.km0 = fN(r2(R.km[0]), 1); T.km1 = fN(r2(R.km[1] + vn('km')), 1); T.km2 = fN(r2(R.km[2] + I.base), 1);
-      T.n0 = fT(R.nacht[0]) || '0:00'; T.n1 = fT(R.nacht[1] + vn('nacht')) || '0:00';
+            T.n0 = fT(R.nacht[0]) || '0:00'; T.n1 = fT(R.nacht[1] + vn('nacht')) || '0:00';
       T.kr0 = R.krank[0]; T.kr1 = R.krank[1] + vn('krank'); T.bu0 = R.buero[0]; T.bu1 = R.buero[1] + vn('buero');
       T.kf0 = R.kfp[0]; T.kf1 = R.kfp[1] + vn('kfp'); T.kfa0 = R.kfa[0]; T.kfa1 = R.kfa[1] + vn('kfpa');
       T.mf0 = R.mfp[0]; T.mf1 = R.mfp[1] + vn('mfp'); T.mfa0 = R.mfa[0]; T.mfa1 = R.mfa[1] + vn('mfpa');
-      var mw = $('.in-mw'); if (mw && !mw.dataset.sc) { mw.dataset.sc = '1'; mw.scrollLeft = mw.scrollWidth; }
       $$('[data-it]').forEach(function (el) { var x = String(T[el.dataset.it]); if (/^km/.test(el.dataset.it)) x = x.replace(/\B(?=(\d{3})+(?!\d)(?=.*,|$))/g, '.'); el.textContent = x; });
-      $$('[data-iv]').forEach(function (el) {
-        if (document.activeElement === el) return;
-        var k = el.dataset.iv, x = k === 'leben' ? I.base : v[k];
-        el.value = !x ? '' : k === 'nacht' ? fT(x) : fN(x);
-      });
     }
     var DLN = { nacht: 'Nachtzeit', krank: 'Krank', buero: 'Büro', kfp: 'KFP', mfp: 'MFP' };
     function dlHtml(k) {
@@ -5602,12 +5573,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function infoCommit(el) {
       var t = el.value.trim();
       if (el.dataset.ig) { var rc = rec(); rc.ag = rc.ag || {}; var n = parseN(t); rc.ag[el.dataset.ig] = n === null || n < 0 ? 0 : Math.round(n); el.value = rc.ag[el.dataset.ig]; }
-      else {
-        var k = el.dataset.iv, yr = S.m.slice(0, 4), n2 = k === 'nacht' ? parseT(t) : parseN(t);
-        if (t !== '' && n2 === null) { infoPaint(); return; }
-        if (k === 'leben') { if (t === '') delete ms._vl; else ms._vl = n2; }
-        else { var V = ms._v = ms._v || {}; V[yr] = V[yr] || {}; if (t === '') delete V[yr][k]; else V[yr][k] = n2; }
-      }
       save(KM, ms); infoPaint();
     }
 
@@ -6785,7 +6750,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var Y = Object.keys(ys).sort();
       function f(x) { x = Math.round(x * 10) / 10; if (!x) return '–'; return (x % 1 ? String(x).replace('.', ',') : x + ',0').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
       var NM = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-      var h = '<div class="stt-fl" role="group" aria-label="Fahrten auswählen">' + [['s', 'Selbst gefahren'], ['k', 'Streckenkunde'], ['g', 'Gastfahrten (Gf)']].map(function (c) { return '<button type="button" class="k-chip" data-sk="' + c[0] + '" aria-pressed="' + !!K[c[0]] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+      var tn = new Date(), tcy = String(tn.getFullYear()), tcm = tn.getMonth(), tsum = function (a) { return (a || []).reduce(function (x, y) { return x + y; }, 0); }, tl = 0;
+      Object.keys(M).forEach(function (y) { tl += tsum(M[y]); });
+      function ft(x) { return f(x).replace(/^–$/, '0,0'); }
+      var h = '<div class="k-card"><div class="in-g"><div class="in-t"><small>Kilometer Monat</small><b>' + ft(M[tcy] ? M[tcy][tcm] : 0) + '</b></div><div class="in-t"><small>Kilometer Jahr</small><b>' + ft(tsum(M[tcy])) + '</b></div><div class="in-t w2"><small>Kilometer Leben</small><b>' + ft(tl) + '</b></div></div></div>';
+      h += '<div class="stt-fl" role="group" aria-label="Fahrten auswählen">' + [['s', 'Selbst gefahren'], ['k', 'Streckenkunde'], ['g', 'Gastfahrten (Gf)']].map(function (c) { return '<button type="button" class="k-chip" data-sk="' + c[0] + '" aria-pressed="' + !!K[c[0]] + '">' + c[1] + '</button>'; }).join('') + '</div>';
       h += '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
       NM.forEach(function (n, m) { h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (M[y] && M[y][m] > 0 && M[y][m] === Math.max.apply(null, M[y]) ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>'; });
       var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
