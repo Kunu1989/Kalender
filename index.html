@@ -6724,6 +6724,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.days.length - a.days.length || (a.n < b.n ? -1 : 1); });
     }
     function dates(ds) { return ds.slice().reverse().map(function (d) { return '<span>' + dd(d) + '</span>'; }).join(''); }
+    function yearSel(D) {
+      return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>';
+    }
     function hotelCtl(D) {
       return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' +
         '<label>Sortierung<select data-szs aria-label="Zimmer sortieren nach"><option value="zimmer"' + (ST.zs === 'zimmer' ? ' selected' : '') + '>Zimmernummer</option><option value="datum"' + (ST.zs === 'datum' ? ' selected' : '') + '>Datum</option></select></label></div>';
@@ -6737,8 +6740,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var zs = Object.keys(g.sub).map(function (k) { return g.sub[k]; });
         if (ST.zs === 'datum') zs.sort(function (a, b) { return a.days[a.days.length - 1] < b.days[b.days.length - 1] ? 1 : -1; });
         else zs.sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'de', { numeric: true }); });
-        var top = Object.keys(g.sub).map(function (k) { return g.sub[k]; }).sort(function (a, b) { return b.days.length - a.days.length; });
-        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + (top.length ? ' · ' + top.slice(0, 3).map(function (z) { return 'Zimmer ' + e(z.n) + ' ×' + z.days.length; }).join(' · ') : '') + '</small></div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
+        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '</div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
           zs.map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') + '</div></details>';
       });
       return h;
@@ -6746,7 +6748,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function dabei(D) {
       var L = group(yfilter(D), function (f) { var x = f.fields || {}; return [{ n: x.md1 }, { n: x.md3 }]; });
       var tage = {}; yfilter(D).forEach(function (r) { var x = r[1].fields || {}; if (String(x.md1 || '').trim() || String(x.md3 || '').trim()) tage[r[0].slice(0, 10)] = 1; });
-      var h = yearChips(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
+      var h = yearSel(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
       if (!L.length) return h + '<div class="stt-note">Nichts eingetragen.</div>';
       L.forEach(function (g) {
         h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + '</small></div><div class="c">' + g.days.length + '<small>Tage</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
@@ -6757,7 +6759,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var out = [];
       yfilter(D).forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { out.push({ d: r[0], z: z, t: t }); }); }); });
       out.reverse();
-      var h = yearChips(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
+      var h = yearSel(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
       if (!out.length) return h + '<div class="stt-note">Keine Zwangsbremsungen eingetragen.</div>';
       out.forEach(function (o) {
         var z = o.z; h += '<div class="stt-zb"><b>' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + (z.zeit ? ' · ' + e(z.zeit) : '') + '</b><div>' + [z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-note">' + e(z.erl) + '</div>' : '') + '</div>';
