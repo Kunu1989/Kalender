@@ -5535,7 +5535,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       }
       function dlbox(k, inner) { return '<div class="in-dl" data-dlbox="' + k + '" hidden></div>'; }
       function agIn(k, l) { return '<div class="in-t"><small>' + l + '</small><input class="mo-i" data-ig="' + k + '" type="text" inputmode="numeric" autocomplete="off" value="' + (I.ag[k] || 0) + '" aria-label="' + l + '"></div>'; }
-      var h = '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
+      var h = '<div class="k-card"><div class="in-g">' + tile('Kilometer Monat', 'km0') + tile('Kilometer Jahr', 'km1') + '</div></div>';
+      h += '<div class="k-card"><div class="in-g">' + tile('Krank Monat', 'kr0') + tile('Krank Jahr', 'kr1') + '</div>' + dlbox('krank') + '</div>';
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
@@ -5544,7 +5545,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
       function vn(k) { return 0; }
-            T.n0 = fT(R.nacht[0]) || '0:00'; T.n1 = fT(R.nacht[1] + vn('nacht')) || '0:00';
+            T.km0 = fN(r2(R.km[0]), 1); T.km1 = fN(r2(R.km[1]), 1);
+      T.n0 = fT(R.nacht[0]) || '0:00'; T.n1 = fT(R.nacht[1] + vn('nacht')) || '0:00';
       T.kr0 = R.krank[0]; T.kr1 = R.krank[1] + vn('krank'); T.bu0 = R.buero[0]; T.bu1 = R.buero[1] + vn('buero');
       T.kf0 = R.kfp[0]; T.kf1 = R.kfp[1] + vn('kfp'); T.kfa0 = R.kfa[0]; T.kfa1 = R.kfa[1] + vn('kfpa');
       T.mf0 = R.mfp[0]; T.mf1 = R.mfp[1] + vn('mfp'); T.mfa0 = R.mfa[0]; T.mfa1 = R.mfa[1] + vn('mfpa');
@@ -6753,12 +6755,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var tn = new Date(), tcy = String(tn.getFullYear()), tcm = tn.getMonth(), tsum = function (a) { return (a || []).reduce(function (x, y) { return x + y; }, 0); }, tl = 0;
       Object.keys(M).forEach(function (y) { tl += tsum(M[y]); });
       function ft(x) { return f(x).replace(/^–$/, '0,0'); }
-      var h = '<div class="k-card"><div class="in-g"><div class="in-t"><small>Kilometer Monat</small><b>' + ft(M[tcy] ? M[tcy][tcm] : 0) + '</b></div><div class="in-t"><small>Kilometer Jahr</small><b>' + ft(tsum(M[tcy])) + '</b></div><div class="in-t w2"><small>Kilometer Leben</small><b>' + ft(tl) + '</b></div></div></div>';
+      var h = '';
       h += '<div class="stt-fl" role="group" aria-label="Fahrten auswählen">' + [['s', 'Selbst gefahren'], ['k', 'Streckenkunde'], ['g', 'Gastfahrten (Gf)']].map(function (c) { return '<button type="button" class="k-chip" data-sk="' + c[0] + '" aria-pressed="' + !!K[c[0]] + '">' + c[1] + '</button>'; }).join('') + '</div>';
       h += '<div class="k-card"><h3>Kilometer je Monat</h3><div class="in-mw"><table class="in-m"><thead><tr><th scope="col">Monat</th>' + Y.map(function (y) { return '<th scope="col">' + y + '</th>'; }).join('') + '</tr></thead><tbody>';
       NM.forEach(function (n, m) { h += '<tr><th scope="row">' + n + '</th>' + Y.map(function (y) { return '<td' + (M[y] && M[y][m] > 0 && M[y][m] === Math.max.apply(null, M[y]) ? ' class="cur"' : '') + '>' + f(M[y] ? M[y][m] : 0) + '</td>'; }).join('') + '</tr>'; });
       var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
       h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + YS.map(function (t) { return '<td' + (t > 0 && t === YM ? ' class="cur"' : '') + '>' + f(t) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
+      h += '<div class="k-card"><div class="in-g"><div class="in-t w2"><small>Kilometer Leben</small><b>' + ft(tl) + '</b></div></div></div>';
       h += '<div class="stt-note">Gezählt werden die Kilometer der einzelnen Fahrten. Selbst gefahren: Fahrten mit Loknummer. Streckenkunde: Fahrten mit gewählter Strecke ohne „Gf“. Wer mehrere Chips wählt, sieht jede Fahrt nur einmal. Fahrten ohne Loknummer und ohne Strecke zählen nicht.</div>';
       return h;
     }
