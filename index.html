@@ -65,6 +65,10 @@
 .stt-li .dt span { padding: 2px 8px; border-radius: 8px; background: var(--bg, #eef1f4); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .stt-zb { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
 .stt-zb b { font-size: 15px; }
+.stt-li[open] .n small { display: none; }
+.stt-sel { display: flex; gap: 10px; }
+.stt-sel label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.stt-sel select { min-height: 44px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--card); border: 1.5px solid var(--fb); border-radius: 12px; padding: 0 10px; }
 .stt-note { font-size: 12.5px; color: var(--muted); }
 </style>
 </head><body>
@@ -6692,9 +6696,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Statistik: Hotels, Mit dabei, Zwangsbremsungen, Kilometer ---- */
   var STT = (function () {
-    var ST = { tab: 'km', year: 'all', km: { s: true, k: true, g: true } };
-    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; if (sv.km) ST.km = sv.km; } } catch (e) {}
-    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, km: ST.km })); } catch (e) {} }
+    var ST = { tab: 'km', year: 'all', zs: 'zimmer', km: { s: true, k: true, g: true } };
+    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; } } catch (e) {}
+    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km })); } catch (e) {} }
     function e(x) { return esc(String(x == null ? '' : x)); }
     function num(x) { x = parseFloat(String(x || '').replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; }
     function gf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
@@ -6720,16 +6724,22 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.days.length - a.days.length || (a.n < b.n ? -1 : 1); });
     }
     function dates(ds) { return ds.slice().reverse().map(function (d) { return '<span>' + dd(d) + '</span>'; }).join(''); }
+    function hotelCtl(D) {
+      return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' +
+        '<label>Sortierung<select data-szs aria-label="Zimmer sortieren nach"><option value="zimmer"' + (ST.zs === 'zimmer' ? ' selected' : '') + '>Zimmernummer</option><option value="datum"' + (ST.zs === 'datum' ? ' selected' : '') + '>Datum</option></select></label></div>';
+    }
     function hotels(D) {
       var L = group(yfilter(D), function (f) { return [{ n: f.fields && f.fields.hotel, sub: f.fields && f.fields.zimmer }]; });
       var nights = L.reduce(function (a, g) { return a + g.days.length; }, 0);
-      var h = yearChips(D) + '<div class="stt-sum">' + nights + (nights === 1 ? ' Nacht in ' : ' Nächte in ') + L.length + (L.length === 1 ? ' Hotel' : ' Hotels') + '</div>';
+      var h = hotelCtl(D) + '<div class="stt-sum">' + nights + (nights === 1 ? ' Nacht in ' : ' Nächte in ') + L.length + (L.length === 1 ? ' Hotel' : ' Hotels') + '</div>';
       if (!L.length) return h + '<div class="stt-note">Keine Hotels eingetragen.</div>';
       L.forEach(function (g) {
-        var zs = Object.keys(g.sub).map(function (k) { return g.sub[k]; }).sort(function (a, b) { return b.days.length - a.days.length; });
-        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + (zs.length ? ' · ' + zs.slice(0, 3).map(function (z) { return 'Zimmer ' + e(z.n) + ' ×' + z.days.length; }).join(' · ') : '') + '</small></div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
-          (zs.length ? zs.map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') : '') +
-          '<div><b>Alle Nächte</b>' + dates(g.days) + '</div></div></details>';
+        var zs = Object.keys(g.sub).map(function (k) { return g.sub[k]; });
+        if (ST.zs === 'datum') zs.sort(function (a, b) { return a.days[a.days.length - 1] < b.days[b.days.length - 1] ? 1 : -1; });
+        else zs.sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'de', { numeric: true }); });
+        var top = Object.keys(g.sub).map(function (k) { return g.sub[k]; }).sort(function (a, b) { return b.days.length - a.days.length; });
+        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + (top.length ? ' · ' + top.slice(0, 3).map(function (z) { return 'Zimmer ' + e(z.n) + ' ×' + z.days.length; }).join(' · ') : '') + '</small></div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
+          zs.map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') + '</div></details>';
       });
       return h;
     }
@@ -6788,6 +6798,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (b.dataset.st) { ST.tab = b.dataset.st; save(); paint(); }
       else if (b.dataset.sy) { ST.year = b.dataset.sy; paint(); }
       else if (b.dataset.sk) { ST.km[b.dataset.sk] = !ST.km[b.dataset.sk]; save(); paint(); }
+    });
+    $('#stt-body').addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.dataset.syd !== undefined) { ST.year = t.value; paint(); }
+      else if (t.dataset.szs !== undefined) { ST.zs = t.value; save(); paint(); }
     });
     return { show: function () { ST.year = 'all'; paint(); } };
   })();
