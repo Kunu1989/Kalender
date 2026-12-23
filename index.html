@@ -6747,12 +6747,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     function dabei(D) {
-      var L = group(yfilter(D), function (f) { var x = f.fields || {}; return [{ n: x.md1 }, { n: x.md3 }]; });
+      var L = group(yfilter(D), function (f) { var x = f.fields || {}; return String(x.md1 || '').split(',').concat(String(x.md3 || '').split(',')).map(function (n) { return { n: n }; }); });
       var tage = {}; yfilter(D).forEach(function (r) { var x = r[1].fields || {}; if (String(x.md1 || '').trim() || String(x.md3 || '').trim()) tage[r[0].slice(0, 10)] = 1; });
       var h = yearSel(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
       if (!L.length) return h + '<div class="stt-note">Nichts eingetragen.</div>';
       L.forEach(function (g) {
-        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + '</small></div><div class="c">' + g.days.length + '<small>Tage</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
+        h += '<details class="stt-li"><summary><div class="n">' + e(g.n) + '<small>zuletzt ' + dd(g.days[g.days.length - 1]) + '</small></div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
       });
       return h;
     }
