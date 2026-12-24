@@ -77,6 +77,17 @@
 .stt-d:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .stt-ho > summary { min-height: 39px; padding-top: 4px; padding-bottom: 4px; }
 .stt-note { font-size: 12.5px; color: var(--muted); }
+@media (min-width: 700px) {
+  body.sstart .wrap { max-width: 1240px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 28px; align-items: start; }
+  body.sstart #view-start { grid-column: 1; grid-row: 1; }
+  body.sstart .wrap > section:not(#view-start) { grid-column: 2; grid-row: 1; min-width: 0; }
+  body.sstart #view-start .grid { max-width: none; }
+  body.sstart .bar .back, body.sstart .vw-back { display: none; }
+  body.sstart #vw-body { column-count: 1 !important; max-width: none; }
+  #view-start .st-sub a[aria-current="page"] { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
+  .ssin { animation: ssin .42s cubic-bezier(.2,.7,.2,1); }
+  @keyframes ssin { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+}
 </style>
 </head><body>
 <style>
@@ -6797,8 +6808,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (isb) { isb.removeAttribute('hidden'); isb.classList.add('open'); ia.setAttribute('aria-expanded', 'true'); }
       history.replaceState(null, '', '#start'); h = '#start';
     }
+    var g0 = document.querySelector('#view-start .grid'), l0 = g0 && !$('#view-start').hidden ? g0.getBoundingClientRect().left : null;
     var v = h === '#datenpruefung' ? 'pruefung' : h === '#verwaltung' ? 'verwaltung' : h === '#suche' ? 'suche' : h === '#fahrt-eintragen' ? 'fahrt' : h === '#strecke' ? 'strecke' : h === '#baureihen' ? 'baureihen' : h === '#monat' ? 'monat' : h === '#statistik' ? 'statistik' : h.indexOf('#info') === 0 ? 'info' : 'start';
-    ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info', 'statistik'].forEach(function (n) { $('#view-' + n).hidden = n !== v; });
+    var SPL = !!window.FKSPLIT && window.matchMedia('(min-width: 700px)').matches && ((v === 'info' && /^#info-(schleppen|ne5|azubis|ausbilder)/.test(h)) || v === 'verwaltung' || v === 'pruefung');
+    if (!SPL && v !== 'start') window.FKSPLIT = false;
+    document.body.classList.toggle('sstart', SPL);
+    ['start', 'fahrt', 'suche', 'verwaltung', 'pruefung', 'strecke', 'baureihen', 'monat', 'info', 'statistik'].forEach(function (n) { $('#view-' + n).hidden = n !== v && !(SPL && n === 'start'); });
     document.body.setAttribute('data-v', v); if (v !== 'strecke' && v !== 'baureihen') document.body.classList.remove('split');
     [].forEach.call(document.querySelectorAll('.rail a'), function (a) { if (a.dataset.rv === (v === 'pruefung' ? 'verwaltung' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'fahrt') growBem();
@@ -6813,6 +6828,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     if (v !== 'info') document.body.removeAttribute('data-iv');
     if (v === 'info' && window.FKINFO) window.FKINFO.show();
     window.scrollTo(0, 0);
+    [].forEach.call(document.querySelectorAll('#view-start .st-sub a'), function (a) { var on = SPL && a.getAttribute('href') === h && (!a.dataset.vws || (a.dataset.vws === (window.FKVWCUR || ''))); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var g1 = document.querySelector('#view-start .grid');
+    if (l0 !== null && g1 && !$('#view-start').hidden && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var dx = l0 - g1.getBoundingClientRect().left;
+      if (Math.abs(dx) > 2) { g1.style.transition = 'none'; g1.style.transform = 'translateX(' + dx + 'px)'; void g1.offsetWidth; g1.style.transition = 'transform .42s cubic-bezier(.2,.7,.2,1)'; g1.style.transform = 'none'; setTimeout(function () { g1.style.transition = ''; g1.style.transform = ''; }, 460); }
+    }
+    if (SPL) { var pn = $('#view-' + v); pn.classList.remove('ssin'); void pn.offsetWidth; pn.classList.add('ssin'); }
     if (focus && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var vw = $('#view-' + v); vw.classList.remove('vin'); void vw.offsetWidth; vw.classList.add('vin');
       vw.addEventListener('animationend', function f() { vw.classList.remove('vin'); vw.removeEventListener('animationend', f); });
@@ -6820,6 +6842,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     if (focus) { var el = $('#h-' + v); if (el) el.focus({ preventScroll: true }); }
   }
 
+  document.addEventListener('click', function (e) { if (!e.target.closest('.st-sub a')) { window.FKSPLIT = false; window.FKVWCUR = ''; } }, true);
   /* Startseite Handy: Info und Verwaltung klappen die Unterpunkte auf */
   (function () {
     var st = document.getElementById('view-start'); if (!st) return;
@@ -6832,6 +6855,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         return;
       }
       var s2 = e.target.closest('a[data-vws]'); if (s2) window.FKVWSUB = s2.getAttribute('data-vws');
+      var s3 = e.target.closest('.st-sub a');
+      if (s3 && window.matchMedia('(min-width: 700px)').matches && s3.getAttribute('href') !== '#info-urlaub') {
+        window.FKSPLIT = true; window.FKVWCUR = s3.dataset.vws || '';
+        if (s3.getAttribute('href') === location.hash) { e.preventDefault(); route(false); }
+      }
     });
   })();
   window.addEventListener('hashchange', function () { route(true); });
