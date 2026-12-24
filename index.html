@@ -8,7 +8,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}  .rl { cursor: help; }
   .sq-fw { position: relative; height: 0; }
   #sq-fb { position: relative; }
-  #sq-fb .sq-n { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #f08c00; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+  #sq-fb .sq-n { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #B35900; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
   .sq-fm { position: absolute; right: 0; top: -4px; z-index: 20; width: min(260px, 100%); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
   .sq-fm[hidden] { display: none; } .sq-fm h4 { margin: 0 0 6px; font-size: 14px; }
   .sq-fr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; }
@@ -132,7 +132,7 @@
   --warn-bg: #FDE8D2;
   --warn-fg: #7A3300;
   --ok-bg: #E5F4EC;
-  --ok-fg: #1F6B43;
+  --ok-fg: #1F7A4D;
   --err: #B3261E;
   --err-bg: #FBE4E4;
   --m-bg: #F3F5F6;
@@ -143,7 +143,7 @@
   --m-node: #FFFFFF;
   --m-nodeline: #6B7B88;
   --m-start: #1F7A4D;
-  --m-end: #A12727;
+  --m-end: #B3261E;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -163,8 +163,8 @@
     --warn-bg: #3D2814;
     --warn-fg: #FFC48A;
     --ok-bg: #17331F;
-    --ok-fg: #8BD3A6;
-    --err: #FFB4AB;
+    --ok-fg: #5FCB93;
+    --err: #FF8A80;
     --err-bg: #4A1F1C;
     --m-bg: #10171D;
     --m-edge: #4E5E6B;
@@ -174,7 +174,7 @@
     --m-node: #151C23;
     --m-nodeline: #8EA0AE;
     --m-start: #3DB27A;
-    --m-end: #F0807A;
+    --m-end: #FF8A80;
     color-scheme: dark;
   }
 }
@@ -194,8 +194,8 @@
   --warn-bg: #3D2814;
   --warn-fg: #FFC48A;
   --ok-bg: #17331F;
-  --ok-fg: #8BD3A6;
-  --err: #FFB4AB;
+  --ok-fg: #5FCB93;
+  --err: #FF8A80;
   --err-bg: #4A1F1C;
   --m-bg: #10171D;
   --m-edge: #4E5E6B;
@@ -205,7 +205,7 @@
   --m-node: #151C23;
   --m-nodeline: #8EA0AE;
   --m-start: #3DB27A;
-  --m-end: #F0807A;
+  --m-end: #FF8A80;
   color-scheme: dark;
 }
 
@@ -658,7 +658,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .vw-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
 .vw-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .vw-ic.i0 { background: var(--calc); color: var(--muted); } .vw-ic.i1 { background: #DCEAF2; color: #0F6FB0; } .vw-ic.i2 { background: var(--ok-bg); color: var(--ok-fg); }
-.vw-ic.i5 { background: #FBE3E3; color: #B3261E; }
+.vw-ic.i5 { background: #FBE4E4; color: #B3261E; }
 .vw-ic.i3 { background: var(--warn-bg); color: var(--k-y); } .vw-ic.i4 { background: #EBE5F7; color: #5B3FA8; }
 .vw-tx { min-width: 0; flex: 1; } .vw-tx b { display: block; font-size: 16px; } .vw-tx small { display: block; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
 .vw-chip { flex: none; border-radius: 99px; padding: 4px 10px; font-size: 12.5px; font-weight: 800; }
@@ -672,7 +672,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pf-k { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--k-n); }
 .pf-big { font-size: 24px; font-weight: 800; } .pf-big span { font-size: 15px; font-weight: 600; color: var(--k-n); }
 .pf-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 4px 0; }
-.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); } .pf-s5 { background: #f08c00; } .pf-s6 { background: #7048e8; }
+.pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); } .pf-s5 { background: #B35900; } .pf-s6 { background: #7048e8; }
 .pf-run { align-self: flex-start; }
 .pf-ch { margin: 2px 0 12px; flex-wrap: wrap; }
 .pf-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; }
@@ -3069,7 +3069,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       ks.forEach(function (k) {
         var pts = dec(st.V[k]), sel = st.sel === k;
         if (sel) L1.vr.addLayer(Lf.polyline(pts, { color: '#fff', weight: 10, opacity: .9, interactive: false }));
-        var pl = Lf.polyline(pts, { color: sel ? '#e03131' : KC[cat(k)], weight: sel ? 6 : 5, opacity: 1, interactive: st.mode === '' });
+        var pl = Lf.polyline(pts, { color: sel ? '#B3261E' : KC[cat(k)], weight: sel ? 6 : 5, opacity: 1, interactive: st.mode === '' });
         pl.on('click', function (ev) { Lf.DomEvent.stopPropagation(ev); st.sel = st.sel === k ? '' : k; st.rdel = false; drawV(); panel(); });
         L1.vr.addLayer(pl);
       });
@@ -3086,15 +3086,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function drawL() {
       if (!L1.lk) return; L1.lk.clearLayers(); if (st.mode !== 'link') return;
       LKS.forEach(function (l) {
-        var on = lk.sel === l[0], pts = linkPts(l), pl = Lf.polyline(pts, { color: on ? '#e03131' : '#2f9e44', weight: 7, opacity: .9, dashArray: '2 8', lineCap: 'round', interactive: true });
+        var on = lk.sel === l[0], pts = linkPts(l), pl = Lf.polyline(pts, { color: on ? '#B3261E' : '#1F7A4D', weight: 7, opacity: .9, dashArray: '2 8', lineCap: 'round', interactive: true });
         pl.on('click', function (ev) { Lf.DomEvent.stopPropagation(ev); lk.sel = on ? '' : l[0]; lk.del = false; lk.a = null; lk.pts = []; lk.kind = 'link'; lk.step = 0; drawL(); panel(); });
         L1.lk.addLayer(pl);
-        [pts[0], pts[pts.length - 1]].forEach(function (q) { L1.lk.addLayer(Lf.circleMarker(q, { radius: 5, color: on ? '#e03131' : '#2f9e44', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
+        [pts[0], pts[pts.length - 1]].forEach(function (q) { L1.lk.addLayer(Lf.circleMarker(q, { radius: 5, color: on ? '#B3261E' : '#1F7A4D', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
       });
-      if (lk.a) L1.lk.addLayer(Lf.circleMarker(lk.a.p, { radius: 8, color: '#f08c00', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false }));
+      if (lk.a) L1.lk.addLayer(Lf.circleMarker(lk.a.p, { radius: 8, color: '#B35900', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false }));
       if (lk.pts.length) {
-        L1.lk.addLayer(Lf.polyline(lk.pts.map(function (q) { return q.p; }), { color: '#f08c00', weight: 5, opacity: .95, interactive: false }));
-        lk.pts.forEach(function (q, i) { L1.lk.addLayer(Lf.circleMarker(q.p, { radius: i === 0 ? 8 : 5, color: '#f08c00', weight: 3, fillColor: q.sn ? '#fff' : '#f08c00', fillOpacity: 1, interactive: false })); });
+        L1.lk.addLayer(Lf.polyline(lk.pts.map(function (q) { return q.p; }), { color: '#B35900', weight: 5, opacity: .95, interactive: false }));
+        lk.pts.forEach(function (q, i) { L1.lk.addLayer(Lf.circleMarker(q.p, { radius: i === 0 ? 8 : 5, color: '#B35900', weight: 3, fillColor: q.sn ? '#fff' : '#B35900', fillOpacity: 1, interactive: false })); });
       }
     }
     function linkTap(ev) {
@@ -3134,13 +3134,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function drawD() {
       if (!L1.draft) return; L1.draft.clearLayers();
       var all = []; st.sg.forEach(function (s) { all = all.concat(s); });
-      if (all.length) L1.draft.addLayer(Lf.polyline(all, { color: '#f08c00', weight: 5, opacity: .95, interactive: false }));
+      if (all.length) L1.draft.addLayer(Lf.polyline(all, { color: '#B35900', weight: 5, opacity: .95, interactive: false }));
       var E = st.ed;
       if (E && E.a) {
         if (E.sec) L1.draft.addLayer(Lf.polyline(E.sec, { color: '#212529', weight: 9, opacity: .6, dashArray: '1 11', lineCap: 'round', interactive: false }));
         [E.a, E.b].forEach(function (q) { if (q) L1.draft.addLayer(Lf.circleMarker(q.q, { radius: 7, color: '#212529', weight: 3, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
       }
-      st.wp.forEach(function (w) { L1.draft.addLayer(Lf.circleMarker(w.p, { radius: 5, color: '#f08c00', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
+      st.wp.forEach(function (w) { L1.draft.addLayer(Lf.circleMarker(w.p, { radius: 5, color: '#B35900', weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false })); });
     }
     function sty(sh) { return 'width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)'; }
     function lmPaint() {
