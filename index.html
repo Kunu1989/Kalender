@@ -50,6 +50,12 @@
 .stt-fl { display: flex; flex-wrap: wrap; gap: 8px; }
 .stt-fl .k-chip { min-height: 38px; }
 .stt-fl .k-chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: var(--card); }
+/* Reiter und Chips wie in Statistik (Monat, Strecke) */
+#view-strecke .k-tabs, #view-monat .mo-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; margin-bottom: 12px; padding-bottom: 0; }
+#view-strecke .k-tabs .k-chip, #view-monat .mo-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; cursor: pointer; white-space: nowrap; }
+#view-strecke .k-tabs .k-chip[aria-pressed="true"], #view-monat .mo-tabs button[aria-pressed="true"] { color: var(--ink); background: none; border-bottom-color: var(--focus); }
+#view-strecke .k-chips[aria-label="Filter"] .k-chip { min-height: 38px; }
+#view-strecke .k-chips[aria-label="Filter"] .k-chip[aria-pressed="true"]:not(.tx):not(.ty):not(.tg) { background: var(--focus); border-color: var(--focus); color: var(--card); }
 .stt-sum { font-size: 14px; color: var(--muted); }
 .stt-li { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .stt-li > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 52px; }
