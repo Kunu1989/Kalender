@@ -674,6 +674,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pf-big { font-size: 24px; font-weight: 800; } .pf-big span { font-size: 15px; font-weight: 600; color: var(--k-n); }
 .pf-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 4px 0; }
 .pf-bar i { display: block; } .pf-s0 { background: var(--k-y); } .pf-s1 { background: var(--k-r); } .pf-s2 { background: var(--focus); } .pf-s3 { background: var(--k-n); } .pf-s4 { background: var(--muted); } .pf-s5 { background: #B35900; } .pf-s6 { background: #7048e8; }
+.pf-s7 { background: var(--k-g); }
 .pf-run { align-self: flex-start; }
 .pf-ch { margin: 2px 0 12px; flex-wrap: wrap; }
 .pf-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 17px; }
@@ -3781,6 +3782,31 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         return n;
       } catch (x) { return 0; }
     }
+    /* Ändert sich Name oder „über“ einer Kette, werden Tage mit dieser Vorlage mitgezogen. Wurde von/nach oder über auf dem Tag von Hand geändert, bleibt es stehen und die Datenprüfung meldet es. */
+    function syncText(id, o, nw) {
+      try {
+        var all = loadAll(), n = 0;
+        function T(x) { return String(x == null ? '' : x).trim(); }
+        var pairs = [['vn', T(o.n), T(revName(o.p)), T(nw.n), T(revName(nw.p))], ['ueber', T(o.u), T(revUeber(o.u)), T(nw.u), T(revUeber(nw.u))]];
+        Object.keys(all).forEach(function (day) {
+          var e = all[day]; if (!e || !e.trips) return;
+          e.trips.forEach(function (t) {
+            if (t.vorlage !== id) return;
+            pairs.forEach(function (q) {
+              var key = q[0], cur = T(t[key]);
+              if (q[1] === q[3] && q[2] === q[4]) return;
+              var val = null;
+              if (cur === q[1]) val = q[3]; else if (cur === q[2]) val = q[4];
+              else if (cur === q[3] || cur === q[4]) return;
+              if (val !== null) { if (t[key] !== val) { t[key] = val; if (key === 'vn') t.autoVn = val; n++; } if (t.konf) { delete t.konf[key]; if (t.konf.vn === undefined && t.konf.ueber === undefined) delete t.konf; } }
+              else if (cur !== '' ) { t.konf = t.konf || {}; t.konf[key] = q[3]; t.konf.n = nw.n; n++; }
+            });
+          });
+        });
+        if (n) { localStorage.setItem(STORE, JSON.stringify(all)); window.dispatchEvent(new Event('fk-days-changed')); }
+        return n;
+      } catch (x) { return 0; }
+    }
     function setPK(id, arr) {
       var op = getP(id), oldK = op ? op.k.slice() : null;
       syncDays(id, oldK, arr);
@@ -4048,9 +4074,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       title: function (id) { var p = getP(id); return p ? dn(id, p.n) : ''; },
       set: function (id, f) {
         var p = getP(id); if (!p) return;
+        var o0 = { p: p, n: p.n, u: ueb[id] || '' };
         if (f.n !== undefined && f.n.trim()) { var nm = f.n.trim(); if (id.charAt(0) === 'b') { names[id] = nm; save(LS3, names); } else { mine.forEach(function (x) { if (x.id === id) x.n = nm; }); save(LS1, mine); } }
         if (f.ue !== undefined) { if (f.ue.trim()) ueb[id] = f.ue.trim(); else delete ueb[id]; save(LS8, ueb); }
         if (f.km !== undefined) { var okm = kms[id] || ''; if (f.km.trim()) kms[id] = f.km.trim(); else delete kms[id]; save(LS5, kms); if (okm !== (kms[id] || '')) syncKm(id, kms[id] || ''); }
+        var p1 = getP(id); if (p1) syncText(id, o0, { p: p1, n: p1.n, u: ueb[id] || '' });
       },
       del: function (id) {
         if (id.charAt(0) === 'b') { gone[id] = 1; save(LS7, gone); } else { mine = mine.filter(function (x) { return x.id !== id; }); save(LS1, mine); }
@@ -6515,7 +6543,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
   var PRF = (function () {
-    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km'], ['hotel', 'Hotel / Zimmer'], ['bem', 'Bemerkung']];
+    var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km'], ['hotel', 'Hotel / Zimmer'], ['bem', 'Bemerkung'], ['kette', 'Kette']];
     var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
     function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
     function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
@@ -6564,6 +6592,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           if (day < '2010-09-01') return;
           if (!String(t.vn || '').trim() || String(t.km == null ? '' : t.km).trim() !== '') return;
           out.push({ cat: 'leer', id: 'vk~' + day + '~' + i, day: day, title: dl(day), txt: 'Fahrt ' + (i + 1) + ': „' + String(t.vn).trim() + '“ ohne Kilometer' + (t.zug ? ' (Zug ' + t.zug + ')' : ''), lab: dl(day) + ': Fahrt ' + (i + 1) + ' ohne km' });
+        });
+        /* Kette umbenannt oder „über“ geändert, Fahrt weicht von Hand ab */
+        T.forEach(function (t, i) {
+          if (!t.konf) return;
+          [['vn', 'von/nach'], ['ueber', 'über']].forEach(function (kk) {
+            var nv = t.konf[kk[0]]; if (nv === undefined) return;
+            var cur = String(t[kk[0]] || '').trim();
+            if (cur === nv) return;
+            out.push({ cat: 'kette', id: 'kf~' + day + '~' + i + '~' + kk[0] + '~' + nv, day: day, title: dl(day), txt: 'Kette „' + (t.konf.n || '') + '“ wurde geändert. Fahrt ' + (i + 1) + ': „' + kk[1] + '“ steht auf „' + cur + '“, in der Kette jetzt „' + nv + '“', act: { t: 'Auf „' + nv + '“ setzen', k: 'kfset', day: day, i: i, key: kk[0], val: nv }, lab: dl(day) + ': Fahrt ' + (i + 1) + ' ' + kk[1] + ' weicht von Kette ab' });
+          });
         });
         /* Hotel ohne Zimmernummer */
         if (String(f.hotel || '').trim() && !String(f.zimmer || '').trim()) out.push({ cat: 'hotel', id: 'ho~' + day + '~' + String(f.hotel).trim(), day: day, title: dl(day), txt: 'Hotel „' + String(f.hotel).trim() + '“ eingetragen, aber keine Zimmernummer', lab: dl(day) + ': Hotel ohne Zimmernr.' });
@@ -6643,6 +6681,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         });
       } else if (a.k === 'sumset' || a.k === 'lenset') {
         var e = A[a.day]; if (e) { (e.fields = e.fields || {})[a.k === 'sumset' ? 'sumkm' : 'laenge'] = a.val; n = 1; }
+      } else if (a.k === 'kfset') {
+        var e2 = A[a.day], t2 = e2 && e2.trips && e2.trips[a.i];
+        if (t2) { t2[a.key] = a.val; if (a.key === 'vn') t2.autoVn = a.val; if (t2.konf) { delete t2.konf[a.key]; if (t2.konf.vn === undefined && t2.konf.ueber === undefined) delete t2.konf; } n = 1; }
       } else if (a.k === 'lokset') {
         a.list.forEach(function (y) {
           var e = A[y.day], t = e && e.trips && e.trips[y.i]; if (!t) return;
