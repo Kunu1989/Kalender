@@ -5344,6 +5344,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var f = $('#abp-l .ab-r'); if (f) f.focus({ preventScroll: true });
     }
     api.maybeOpen = maybeOpen;
+    api.zuDone = function () { return !!get(prevMonth()).zu; };
     document.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-abk]') : null;
       if (!b) return;
@@ -5951,7 +5952,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     bind();
     ABS.goMonth = function (m) { S.m = m; S.keep = location.hash !== '#monat'; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
     ABS.onChange = function () { if (!$('#view-monat').hidden && S.tab === 'a') render(); };
-    return { show: function () { if (S.keep) S.keep = false; else { var nw = new Date(); S.m = mkey(new Date(nw.getFullYear(), nw.getMonth() - 1, 1)); } S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
+    return { show: function () { if (S.keep) S.keep = false; else { var nw = new Date(); S.m = mkey(new Date(nw.getFullYear(), nw.getMonth() - (ABS.zuDone() ? 0 : 1), 1)); } S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; render(); } };
   })();
 
 
