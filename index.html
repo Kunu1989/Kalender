@@ -6544,7 +6544,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   /* ---- Datenprüfung: findet Auffälligkeiten in den eingetragenen Tagen; „Passt so“ blendet sie dauerhaft aus (fk-pruefung-v1, wird mit abgeglichen) ---- */
   var PRF = (function () {
     var KI = 'fk-pruefung-v1', CATS = [['km', 'Kilometer'], ['sum', 'Summe'], ['zeit', 'Zeiten'], ['lok', 'Lok'], ['leer', 'Leere Fahrt / km'], ['hotel', 'Hotel / Zimmer'], ['bem', 'Bemerkung'], ['kette', 'Kette']];
-    var V = { cat: 'alle', hid: false, all: [], note: '', days: 0, trips: 0 };
+    var V = { cat: 'alle', hid: false, conf: '', all: [], note: '', days: 0, trips: 0 };
     function ign() { try { return JSON.parse(localStorage.getItem(KI) || '{}') || {}; } catch (e) { return {}; } }
     function ignPut(o) { localStorage.setItem(KI, JSON.stringify(o)); }
     function num(s) { s = String(s == null ? '' : s).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
@@ -6665,7 +6665,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       V.days = D.length; V.trips = nt; return out;
     }
     function run() {
-      var I = ign(), a = scan();
+      var I = ign(), a = scan().filter(function (x) { return !(I[x.id] && I[x.id].del); });
       a.forEach(function (x, i) { x.n = i; x.hidden = !!I[x.id]; });
       V.all = a;
     }
@@ -6711,7 +6711,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           (x.sub ? '<div class="pf-sub">' + esc(x.sub) + '</div>' : '') +
           '<div class="pf-t">' + (/<b>/.test(x.txt) ? x.txt.replace(/<(?!\/?b>)[^>]*>/g, '') : esc(x.txt)) + '</div>' +
           (x.days && x.days.length > 1 ? '<div class="pf-d">' + x.days.slice(0, 8).map(function (d) { return '<button type="button" class="pf-dl" data-goday="' + d + '">' + esc(dl(d)) + '</button>'; }).join('') + (x.days.length > 8 ? '<span>+' + (x.days.length - 8) + ' weitere</span>' : '') + '</div>' : '') +
-          '<div class="pf-a">' + (V.hid ? '<button type="button" class="btn2 pf-b" data-pa="un" data-pi="' + x.n + '">Wieder anzeigen</button>' :
+          '<div class="pf-a">' + (V.hid ? '<button type="button" class="btn2 pf-b" data-pa="un" data-pi="' + x.n + '">Wieder anzeigen</button><button type="button" class="btn2 pf-b' + (V.conf === x.id ? ' k-danger' : '') + '" data-pa="del" data-pi="' + x.n + '">' + (V.conf === x.id ? 'Wirklich entfernen?' : 'Ganz entfernen') + '</button>' :
             (x.act ? '<button type="button" class="btn2 pf-b pf-g" data-pa="act" data-pi="' + x.n + '">' + esc(x.act.t) + '</button>' : '') + '<button type="button" class="btn2 pf-b" data-pa="ok" data-pi="' + x.n + '">Passt so</button>') +
           (x.day ? '<button type="button" class="btn2 pf-b" data-goday="' + x.day + '">Zum Tag</button>' : '') + '</div></div>';
       });
@@ -6725,9 +6725,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var b = e.target.closest('[data-pa]'); if (!b) return;
       var a = b.dataset.pa, x = V.all[+b.dataset.pi]; V.note = '';
       if (a === 'run') { run(); V.note = 'Geprüft.'; return paint(); }
-      if (a === 'hid') { V.hid = !V.hid; return paint(); }
+      if (a === 'hid') { V.hid = !V.hid; V.conf = ''; return paint(); }
       if (!x) return;
       if (a === 'ok') { var I = ign(); I[x.id] = { t: Date.now(), x: x.lab || x.title }; ignPut(I); x.hidden = true; return paint(); }
+      if (a === 'del') { if (V.conf !== x.id) { V.conf = x.id; return paint(); } var K = ign(); K[x.id] = K[x.id] || { t: Date.now(), x: x.lab || x.title }; K[x.id].del = 1; ignPut(K); V.conf = ''; V.all = V.all.filter(function (y) { return y !== x; }); V.all.forEach(function (y, i) { y.n = i; }); return paint(); }
       if (a === 'un') { var J = ign(); delete J[x.id]; ignPut(J); x.hidden = false; return paint(); }
       if (a === 'act' && x.act) { flushSave(); var n = apply(x); run(); V.note = n ? (n === 1 ? 'Geändert: 1 Eintrag.' : 'Geändert: ' + n + ' Einträge.') : 'Nichts geändert.'; return paint(); }
     });
