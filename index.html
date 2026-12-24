@@ -95,7 +95,8 @@
   .stt-dh span { color: var(--muted); font-size: 14px; font-weight: 600; }
   .stt-dcard .dt { padding: 0; }
 }
-.stt-zb .stt-note { font-size: 14px; color: var(--ink); }
+.stt-zb .stt-note { font-size: 12.5px; color: var(--muted); }
+.stt-zb .stt-erl { font-size: 14px; color: var(--ink); }
 .stt-d:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .stt-ho > summary { min-height: 39px; padding-top: 4px; padding-bottom: 4px; }
 .stt-note { font-size: 12.5px; color: var(--muted); }
@@ -6775,7 +6776,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var h = yearSel(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
       if (!out.length) return h + '<div class="stt-note">Keine Zwangsbremsungen eingetragen.</div>';
       out.forEach(function (o) {
-        var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + (z.zeit ? '<div>' + e(z.zeit) + '</div>' : '') + '<div>' + [z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-note">' + e(z.erl) + '</div>' : '') + '</div>';
+        var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + '<div class="stt-note">' + [z.zeit, z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-erl">' + e(z.erl) + '</div>' : '') + '</div>';
       });
       return h;
     }
