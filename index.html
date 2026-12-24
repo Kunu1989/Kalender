@@ -85,7 +85,7 @@
   body.sstart .bar .back, body.sstart .vw-back { display: none; }
   body.sstart #vw-body { column-count: 1 !important; max-width: none; }
   #view-start .st-sub a[aria-current="page"] { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
-  .ssin { animation: ssin .42s cubic-bezier(.2,.7,.2,1); }
+  .ssin { animation: ssin .75s cubic-bezier(.25,.6,.25,1); }
   @keyframes ssin { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 }
 </style>
@@ -6832,10 +6832,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var g1 = document.querySelector('#view-start .grid');
     if (l0 !== null && g1 && !$('#view-start').hidden && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var dx = l0 - g1.getBoundingClientRect().left;
-      if (Math.abs(dx) > 2) { g1.style.transition = 'none'; g1.style.transform = 'translateX(' + dx + 'px)'; void g1.offsetWidth; g1.style.transition = 'transform .42s cubic-bezier(.2,.7,.2,1)'; g1.style.transform = 'none'; setTimeout(function () { g1.style.transition = ''; g1.style.transform = ''; }, 460); }
+      if (Math.abs(dx) > 2) { g1.style.transition = 'none'; g1.style.transform = 'translateX(' + dx + 'px)'; void g1.offsetWidth; g1.style.transition = 'transform .75s cubic-bezier(.25,.6,.25,1)'; g1.style.transform = 'none'; setTimeout(function () { g1.style.transition = ''; g1.style.transform = ''; }, 800); }
     }
-    if (SPL) { var pn = $('#view-' + v); pn.classList.remove('ssin'); void pn.offsetWidth; pn.classList.add('ssin'); }
-    if (focus && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    var spk = SPL ? h + '|' + (window.FKVWCUR || '') : '', spNew = SPL && spk !== window.FKSPK;
+    window.FKSPK = spk;
+    if (spNew) { var pn = $('#view-' + v); pn.classList.remove('ssin'); void pn.offsetWidth; pn.classList.add('ssin'); }
+    if (focus && !SPL && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var vw = $('#view-' + v); vw.classList.remove('vin'); void vw.offsetWidth; vw.classList.add('vin');
       vw.addEventListener('animationend', function f() { vw.classList.remove('vin'); vw.removeEventListener('animationend', f); });
     }
