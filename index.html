@@ -320,7 +320,10 @@ body {
   #view-fahrt > .panel[aria-label="Weitere Angaben"] { grid-area: weitere; }
   #view-fahrt > .panel[aria-labelledby="h-zul"] { grid-area: zul; }
   #view-fahrt > .savebar { grid-area: save; }
-  #view-fahrt.cmp { grid-template-areas: "head head" "datum ." "kp kp" "save save"; grid-template-rows: none; }
+  #view-fahrt.cmp { grid-template-areas: "head head" "datum kcr" "kcl kcr" "save save"; grid-template-rows: auto auto 1fr auto; }
+  #view-fahrt.cmp > .kp:not([hidden]) { display: contents; }
+  #view-fahrt.cmp .kcl { grid-area: kcl; }
+  #view-fahrt.cmp .kcr { grid-area: kcr; }
   #view-fahrt > .kp { grid-area: kp; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
   #view-fahrt .kcl, #view-fahrt .kcr { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
