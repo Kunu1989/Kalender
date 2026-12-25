@@ -6856,9 +6856,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var h = '<div class="stt-tabs" role="tablist">' + T.map(function (t) { return '<button type="button" role="tab" data-st="' + t[0] + '" aria-selected="' + (ST.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
       h += ST.tab === 'hotel' ? hotels(D) : ST.tab === 'dabei' ? dabei(D) : ST.tab === 'zwang' ? zwang(D) : kmTab(D);
       $('#stt-body').innerHTML = h;
-      document.body.classList.toggle('sttw', wide() && (ST.tab === 'hotel' || ST.tab === 'dabei'));
+      document.body.classList.toggle('sttw', wide());
     }
-    window.addEventListener('resize', function () { if (!$('#view-statistik').hidden && (ST.tab === 'hotel' || ST.tab === 'dabei') && document.body.classList.contains('sttw') !== wide()) paint(); });
+    window.addEventListener('resize', function () { if (!$('#view-statistik').hidden && document.body.classList.contains('sttw') !== wide()) paint(); });
     $('#stt-body').addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.pick !== undefined) { ST.sel[ST.tab] = b.dataset.pick; paint(); return; }
