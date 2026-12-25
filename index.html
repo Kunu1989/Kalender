@@ -6747,9 +6747,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Statistik: Hotels, Mit dabei, Zwangsbremsungen, Kilometer ---- */
   var STT = (function () {
-    var ST = { tab: 'km', year: 'all', zs: 'zimmer', cat: 'all', q: '', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
-    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; if (sv.cat) ST.cat = sv.cat; } } catch (e) {}
-    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km, cat: ST.cat })); } catch (e) {} }
+    var ST = { tab: 'km', year: 'all', zs: 'zimmer', cat: 'all', zbf: 'all', q: '', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
+    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; if (sv.cat) ST.cat = sv.cat; if (sv.zbf) ST.zbf = sv.zbf; } } catch (e) {}
+    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km, cat: ST.cat, zbf: ST.zbf })); } catch (e) {} }
     function e(x) { return esc(String(x == null ? '' : x)); }
     function num(x) { x = parseFloat(String(x || '').replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; }
     function gf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
@@ -6841,8 +6841,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var out = [];
       yfilter(D).forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { out.push({ d: r[0], z: z, t: t }); }); }); });
       out.reverse();
-      var h = yearSel(D) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div>';
-      if (!out.length) return h + '<div class="stt-note">Keine Zwangsbremsungen eingetragen.</div>';
+      var eig = out.filter(function (o) { return !!String(o.t.lok || '').trim(); }), nE = eig.length, nF = out.length - nE;
+      var fsel = '<label>Fahrer<select data-szbf aria-label="Eigene oder fremde">' + [['all', 'Alle'], ['eigen', 'Eigene'], ['fremd', 'Fremde']].map(function (c) { return '<option value="' + c[0] + '"' + (ST.zbf === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>';
+      var tot = out.length;
+      if (ST.zbf === 'eigen') out = eig; else if (ST.zbf === 'fremd') out = out.filter(function (o) { return !String(o.t.lok || '').trim(); });
+      var h = yearSel(D, fsel) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div><div class="stt-note">Eigene (mit Loknummer): ' + nE + ' · Fremde (ohne): ' + nF + '</div>';
+      if (!out.length) return h + '<div class="stt-note">' + (tot ? 'Keine Treffer.' : 'Keine Zwangsbremsungen eingetragen.') + '</div>';
       out.forEach(function (o) {
         var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + '<div class="stt-note">' + [z.zeit, z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-erl">' + e(z.erl) + '</div>' : '') + '</div>';
       });
@@ -6897,6 +6901,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (t.dataset.syd !== undefined) { ST.year = t.value; paint(); }
       else if (t.dataset.szs !== undefined) { ST.zs = t.value; save(); paint(); }
       else if (t.dataset.scat !== undefined) { ST.cat = t.value; save(); paint(); }
+      else if (t.dataset.szbf !== undefined) { ST.zbf = t.value; save(); paint(); }
     });
     $('#stt-body').addEventListener('input', function (ev) {
       var t = ev.target; if (t.dataset.sq === undefined) return;
