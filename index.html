@@ -96,6 +96,7 @@
   .stt-dcard .dt { padding: 0; }
 }
 .stt-zb .stt-note { font-size: 12.5px; color: var(--muted); }
+.stt-ty { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 8px; white-space: nowrap; }
 .stt-zb .stt-erl { font-size: 14px; color: var(--ink); }
 .stt-d:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .stt-ho > summary { min-height: 39px; padding-top: 4px; padding-bottom: 4px; }
@@ -6760,13 +6761,15 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var bd = r[0].slice(0, 10);
         getNames(r[1]).forEach(function (o) {
           var nm = String(o.n || '').trim(); if (!nm) return;
-          var key = nm.toLowerCase(), g = G[key] = G[key] || { n: nm, days: [], sub: {} };
+          var key = nm.toLowerCase(), g = G[key] = G[key] || { n: nm, days: [], sub: {}, ty: [] };
+          if (o.t && g.ty.indexOf(o.t) < 0) g.ty.push(o.t);
           if (g.days[g.days.length - 1] !== bd) g.days.push(bd);
           if (o.sub) { var sk = String(o.sub).trim(); if (sk) { var s2 = g.sub[sk.toLowerCase()] = g.sub[sk.toLowerCase()] || { n: sk, days: [] }; if (s2.days[s2.days.length - 1] !== bd) s2.days.push(bd); } }
         });
       });
       return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.days.length - a.days.length || (a.n < b.n ? -1 : 1); });
     }
+    function tyh(g) { return g.ty && g.ty.length ? '<span class="stt-ty">' + g.ty.map(e).join(' · ') + '</span>' : ''; }
     function dates(ds) { return ds.slice().reverse().map(function (d) { return '<button type="button" class="stt-d" data-goday="' + d + '">' + dd(d) + '</button>'; }).join(''); }
     function yearSel(D) {
       return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>';
@@ -6785,9 +6788,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function md(tab, L, unit, detail) {
       var cur = ST.sel[tab], g0 = L.filter(function (g) { return g.n.toLowerCase() === cur; })[0] || L[0];
       var left = L.map(function (g) {
-        return '<button type="button" class="stt-li stt-ho stt-pick" data-pick="' + e(g.n.toLowerCase()) + '"' + (g === g0 ? ' aria-current="true"' : '') + '><span class="n">' + e(g.n) + '</span><span class="c">' + g.days.length + '<small>' + unit(g) + '</small></span></button>';
+        return '<button type="button" class="stt-li stt-ho stt-pick" data-pick="' + e(g.n.toLowerCase()) + '"' + (g === g0 ? ' aria-current="true"' : '') + '><span class="n">' + e(g.n) + tyh(g) + '</span><span class="c">' + g.days.length + '<small>' + unit(g) + '</small></span></button>';
       }).join('');
-      return '<div class="stt-ms"><div class="stt-ml">' + left + '</div><div class="stt-md"><div class="stt-dcard"><div class="stt-dh"><b>' + e(g0.n) + '</b><span>' + g0.days.length + ' ' + unit(g0) + '</span></div>' + detail(g0) + '</div></div></div>';
+      return '<div class="stt-ms"><div class="stt-ml">' + left + '</div><div class="stt-md"><div class="stt-dcard"><div class="stt-dh"><b>' + e(g0.n) + tyh(g0) + '</b><span>' + g0.days.length + ' ' + unit(g0) + '</span></div>' + detail(g0) + '</div></div></div>';
     }
     function hotels(D) {
       var L = group(yfilter(D), function (f) { return [{ n: f.fields && f.fields.hotel, sub: f.fields && f.fields.zimmer }]; });
@@ -6803,13 +6806,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     function dabei(D) {
-      var L = group(yfilter(D), function (f) { var x = f.fields || {}; return String(x.md1 || '').split(',').concat(String(x.md3 || '').split(',')).map(function (n) { return { n: n }; }); });
+      var L = group(yfilter(D), function (f) { var x = f.fields || {}; var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(); return String(x.md1 || '').split(',').map(function (n) { return { n: n, t: t1 }; }).concat(String(x.md3 || '').split(',').map(function (n) { return { n: n, t: t3 }; })); });
       var tage = {}; yfilter(D).forEach(function (r) { var x = r[1].fields || {}; if (String(x.md1 || '').trim() || String(x.md3 || '').trim()) tage[r[0].slice(0, 10)] = 1; });
       var h = yearSel(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
       if (!L.length) return h + '<div class="stt-note">Nichts eingetragen.</div>';
       if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
       L.forEach(function (g) {
-        h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
+        h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + tyh(g) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
       });
       return h;
     }
