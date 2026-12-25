@@ -6826,10 +6826,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function kmTab(D) {
       var K = ST.km, M = {}, ys = {};
       D.forEach(function (r) {
-        var y = r[0].slice(0, 4), m = +r[0].slice(5, 7) - 1;
+        var y = r[0].slice(0, 4), m = +r[0].slice(5, 7) - 1, sku = /strku/i.test(String((r[1].fields || {}).schichtnr || '').replace(/[\s.\-_\/]/g, ''));
         (r[1].trips || []).forEach(function (t) {
           var km = num(t.km); if (!km) return;
-          var g = gf(t.zug), s = !!String(t.lok || '').trim(), k = !g && ((t.kette && t.kette.length) || t.vorlage);
+          var g = gf(t.zug), s = !!String(t.lok || '').trim(), k = sku;
           if (!((K.s && s) || (K.k && k) || (K.g && g))) return;
           ys[y] = 1; (M[y] = M[y] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])[m] += km;
         });
@@ -6848,7 +6848,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var YS = Y.map(function (y) { return (M[y] || []).reduce(function (a, b) { return a + b; }, 0); }), YM = Math.max.apply(null, YS);
       h += '</tbody><tfoot><tr><th scope="row">Jahr</th>' + YS.map(function (t) { return '<td' + (t > 0 && t === YM ? ' class="cur"' : '') + '>' + f(t) + '</td>'; }).join('') + '</tr></tfoot></table></div></div>';
       h += '<div class="k-card"><div class="in-g"><div class="in-t w2"><small>Kilometer Leben</small><b>' + ft(tl) + '</b></div></div></div>';
-      h += '<div class="stt-note">Gezählt werden die Kilometer der einzelnen Fahrten. Selbst gefahren: Fahrten mit Loknummer. Streckenkunde: Fahrten mit gewählter Strecke ohne „Gf“. Wer mehrere Chips wählt, sieht jede Fahrt nur einmal. Fahrten ohne Loknummer und ohne Strecke zählen nicht.</div>';
+      h += '<div class="stt-note">Gezählt werden die Kilometer der einzelnen Fahrten. Selbst gefahren: Fahrten mit Loknummer. Streckenkunde: alle Fahrten an Tagen, an denen bei Schicht „StrKu“ steht. Gastfahrten: Fahrten mit „Gf“ in der Zugnummer. Wer mehrere Chips wählt, sieht jede Fahrt nur einmal. Fahrten ohne Loknummer und ohne Strecke zählen nicht.</div>';
       return h;
     }
     function paint() {
