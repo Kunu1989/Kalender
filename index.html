@@ -71,8 +71,10 @@
 .stt-zb { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
 .stt-zb b { font-size: 14px; }
 .stt-li[open] .n small { display: none; }
-.stt-sel { display: flex; gap: 10px; }
+.stt-sel { display: flex; flex-wrap: wrap; gap: 10px; }
+.stt-sel label.stt-q { flex: 1 1 100%; }
 .stt-sel label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.stt-sel input { box-sizing: border-box; width: 100%; min-height: 48px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--card); border: 1.5px solid var(--fb); border-radius: 12px; padding: 0 12px; }
 .stt-sel select { min-height: 48px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--card); border: 1.5px solid var(--fb); border-radius: 12px; padding: 0 10px; }
 .mdrow { display: flex; gap: 8px; margin-bottom: 8px; }
 .mdrow .in:first-child { flex: 1; min-width: 0; }
@@ -83,6 +85,7 @@
   body.sttw .wrap { max-width: 1240px; }
   .stt-sel { justify-content: flex-start; }
   .stt-sel label { flex: 0 0 220px; }
+  .stt-sel label.stt-q { flex: 0 0 280px; }
   .stt-ms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   .stt-ml { display: flex; flex-direction: column; gap: 8px; }
   .stt-pick { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; padding: 4px 14px; min-height: 39px; }
@@ -6741,9 +6744,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Statistik: Hotels, Mit dabei, Zwangsbremsungen, Kilometer ---- */
   var STT = (function () {
-    var ST = { tab: 'km', year: 'all', zs: 'zimmer', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
-    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; } } catch (e) {}
-    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km })); } catch (e) {} }
+    var ST = { tab: 'km', year: 'all', zs: 'zimmer', cat: 'all', q: '', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
+    try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; if (sv.cat) ST.cat = sv.cat; } } catch (e) {}
+    function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km, cat: ST.cat })); } catch (e) {} }
     function e(x) { return esc(String(x == null ? '' : x)); }
     function num(x) { x = parseFloat(String(x || '').replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; }
     function gf(z) { return /(^|[^a-z])gf([^a-z]|$)/i.test(String(z || '')); }
@@ -6771,8 +6774,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function tyh(g) { return g.ty && g.ty.length ? '<span class="stt-ty">' + g.ty.map(e).join(' · ') + '</span>' : ''; }
     function dates(ds) { return ds.slice().reverse().map(function (d) { return '<button type="button" class="stt-d" data-goday="' + d + '">' + dd(d) + '</button>'; }).join(''); }
-    function yearSel(D) {
-      return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label></div>';
+    function yearSel(D, extra) {
+      return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' + (extra || '') + '</div>';
     }
     function hotelCtl(D) {
       return '<div class="stt-sel"><label>Jahr<select data-syd aria-label="Jahr">' + [['all', 'Alle Jahre']].concat(years(D).map(function (y) { return [y, y]; })).map(function (c) { return '<option value="' + c[0] + '"' + (ST.year === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' +
@@ -6805,11 +6808,26 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       return h;
     }
+    var DCATS = [['all', 'Alle'], ['EiB', 'EiB'], ['Quereinsteiger', 'Quereinsteiger'], ['Sonstiges', 'Sonstiges'], ['none', 'Ohne Angabe']];
+    function dnames(x) {
+      var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(), q = String(ST.q || '').trim().toLowerCase();
+      return String(x.md1 || '').split(',').map(function (n) { return { n: n, t: t1 }; }).concat(String(x.md3 || '').split(',').map(function (n) { return { n: n, t: t3 }; })).filter(function (o) {
+        var n = o.n.trim(); if (!n) return false;
+        if (q && n.toLowerCase().indexOf(q) < 0) return false;
+        if (ST.cat === 'none') return !o.t;
+        return ST.cat === 'all' || o.t === ST.cat;
+      });
+    }
     function dabei(D) {
-      var L = group(yfilter(D), function (f) { var x = f.fields || {}; var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(); return String(x.md1 || '').split(',').map(function (n) { return { n: n, t: t1 }; }).concat(String(x.md3 || '').split(',').map(function (n) { return { n: n, t: t3 }; })); });
-      var tage = {}; yfilter(D).forEach(function (r) { var x = r[1].fields || {}; if (String(x.md1 || '').trim() || String(x.md3 || '').trim()) tage[r[0].slice(0, 10)] = 1; });
-      var h = yearSel(D) + '<div class="stt-sum">' + Object.keys(tage).length + ' Tage mit jemandem dabei · ' + L.length + ' Personen</div>';
-      if (!L.length) return h + '<div class="stt-note">Nichts eingetragen.</div>';
+      var ctl = '<label>Art<select data-scat aria-label="Art">' + DCATS.map(function (c) { return '<option value="' + c[0] + '"' + (ST.cat === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>' +
+        '<label class="stt-q">Suche<input type="search" data-sq value="' + e(ST.q) + '" placeholder="Name suchen" aria-label="Name suchen" autocomplete="off"></label>';
+      return yearSel(D, ctl) + '<div id="stt-dres">' + dres(D) + '</div>';
+    }
+    function dres(D) {
+      var Dy = yfilter(D), L = group(Dy, function (f) { return dnames(f.fields || {}); });
+      var tage = {}; Dy.forEach(function (r) { if (dnames(r[1].fields || {}).length) tage[r[0].slice(0, 10)] = 1; });
+      var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>';
+      if (!L.length) return h + '<div class="stt-note">' + (ST.q || ST.cat !== 'all' ? 'Keine Treffer.' : 'Nichts eingetragen.') + '</div>';
       if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
       L.forEach(function (g) {
         h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + tyh(g) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
@@ -6875,8 +6893,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var t = ev.target;
       if (t.dataset.syd !== undefined) { ST.year = t.value; paint(); }
       else if (t.dataset.szs !== undefined) { ST.zs = t.value; save(); paint(); }
+      else if (t.dataset.scat !== undefined) { ST.cat = t.value; save(); paint(); }
     });
-    return { show: function () { ST.year = 'all'; paint(); } };
+    $('#stt-body').addEventListener('input', function (ev) {
+      var t = ev.target; if (t.dataset.sq === undefined) return;
+      ST.q = t.value; var r = $('#stt-dres'); if (r) r.innerHTML = dres(rows());
+    });
+    return { show: function () { ST.year = 'all'; ST.q = ''; paint(); } };
   })();
 
   /* ---- Ansichten ---- */
