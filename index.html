@@ -64,6 +64,8 @@
 .stt-li .n small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
 .stt-li .c { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .stt-li .c small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.stt-mg { margin: 6px 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 10px 14px 12px; }
+.stt-mg h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .stt-li .dt { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .stt-li .dt div { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
 .stt-li .dt b { font-weight: 700; margin-right: 4px; }
@@ -97,8 +99,6 @@
   .stt-dh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; font-size: 16px; }
   .stt-dh span { color: var(--muted); font-size: 14px; font-weight: 600; }
   .stt-dcard .dt { padding: 0; }
-  .stt-mg { margin: 2px 0 12px; }
-  .stt-mg h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 }
 .stt-zb .stt-note { font-size: 12.5px; color: var(--muted); }
 .stt-ty { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 8px; white-space: nowrap; }
@@ -6846,9 +6846,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function dres(D) {
       var Dy = yfilter(D), L = group(Dy, function (f) { return dnames(f.fields || {}); });
       var tage = {}; Dy.forEach(function (r) { if (dnames(r[1].fields || {}).length) tage[r[0].slice(0, 10)] = 1; });
-      var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>';
+      var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>' + mgrid(Object.keys(tage));
       if (!L.length) return h + '<div class="stt-note">' + (ST.q || ST.cat !== 'all' ? 'Keine Treffer.' : 'Nichts eingetragen.') + '</div>';
-      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return mgrid(g.days) + '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
+      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
       L.forEach(function (g) {
         h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + tyh(g) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
       });
