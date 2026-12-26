@@ -324,6 +324,9 @@ body {
   #view-fahrt.cmp > .kp:not([hidden]) { display: contents; }
   #view-fahrt.cmp .kcl { grid-area: kcl; }
   #view-fahrt.cmp .kcr { grid-area: kcr; }
+  #view-fahrt.cmp:has(.kcl > .k-s:first-child) > .panel[aria-label="Datum"] { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 8px; }
+  #view-fahrt.cmp .kcl > .k-s:first-child { margin-top: -12px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 4px; }
+  #view-fahrt.cmp .kcl > .k-s .ktl { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; }
   #view-fahrt > .kp { grid-area: kp; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
   #view-fahrt .kcl, #view-fahrt .kcr { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
@@ -2336,7 +2339,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function g(k) { var el = $('[data-k="' + k + '"]'); return el ? val(el) : ''; }
     function tl(l, v) { return '<div class="kt"><div class="cl">' + esc(l) + '</div><div class="kv">' + esc(v) + '</div></div>'; }
     var sh = '';
-    [['schichtnr', 'Schicht'], ['az1', 'Arbeitszeit (Tarif)'], ['dbeg', 'Beginn'], ['dend', 'Ende']].forEach(function (x) { var v = g(x[0]); if (v) sh += tl(x[1], v); });
+    [['schichtnr', 'Schicht'], ['dbeg', 'Beginn'], ['dend', 'Ende'], ['az1', 'Arbeitszeit (Tarif)']].forEach(function (x) { var v = g(x[0]); if (v) sh += tl(x[1], v); });
     sh = sh ? '<div class="ktl">' + sh + '</div>' : '';
     var pz = [];
     [['p1a', 'p1e', 'Pause'], ['p2a', 'p2e', 'Pause 2']].forEach(function (x) { var a = g(x[0]), e = g(x[1]); if (a || e) pz.push(x[2] + ' ' + (a || '–') + '–' + (e || '–')); });
