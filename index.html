@@ -6821,7 +6821,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     var DCATS = [['all', 'Alle'], ['EiB', 'EiB'], ['Quereinsteiger', 'Quereinsteiger'], ['Sonstiges', 'Sonstiges'], ['none', 'Ohne Angabe']];
     function mgrid(days) {
       var MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], map = {}, out = '', yr = ST.my;
-      days.forEach(function (d) { map[d.slice(0, 7)] = +d.slice(8, 10); });
+      days.forEach(function (d) { map[d.slice(0, 7)] = (map[d.slice(0, 7)] || 0) + 1; });
       for (var m = 0; m < 12; m++) {
         var v = map[yr + '-' + ('0' + (m + 1)).slice(-2)];
         out += '<div class="k-m"><b>' + (v || '·') + '</b>' + MN[m] + ' ' + String(yr).slice(2) + '</div>';
