@@ -6820,14 +6820,14 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     var DCATS = [['all', 'Alle'], ['EiB', 'EiB'], ['Quereinsteiger', 'Quereinsteiger'], ['Sonstiges', 'Sonstiges'], ['none', 'Ohne Angabe']];
-    function mgrid(days) {
+    function mgrid(days, withSum) {
       var MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], map = {}, out = '', yr = ST.my;
       days.forEach(function (d) { map[d.slice(0, 7)] = (map[d.slice(0, 7)] || 0) + 1; });
       for (var m = 0; m < 12; m++) {
         var v = map[yr + '-' + ('0' + (m + 1)).slice(-2)];
         out += '<div class="k-m"><b>' + (v || '·') + '</b>' + MN[m] + ' ' + String(yr).slice(2) + '</div>';
       }
-      return '<div class="stt-mg"><div class="mo-nav" style="margin-bottom:8px"><button type="button" class="k-ib" data-smy="-1" aria-label="Vorheriges Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + yr + '</b><button type="button" class="k-ib" data-smy="1" aria-label="Nächstes Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="k-grid">' + out + '</div></div>';
+      return '<div class="stt-mg"><div class="mo-nav" style="margin-bottom:8px"><button type="button" class="k-ib" data-smy="-1" aria-label="Vorheriges Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + yr + (withSum ? ' – ' + days.filter(function (d) { return d.slice(0, 4) === String(yr); }).length : '') + '</b><button type="button" class="k-ib" data-smy="1" aria-label="Nächstes Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="k-grid">' + out + '</div></div>';
     }
     function dnames(x) {
       var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(), q = String(ST.q || '').trim().toLowerCase();
@@ -6861,7 +6861,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var out = [], all = [], own = function (o) { return !!String(o.t.lok || '').trim(); };
       D.forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { var o = { d: r[0], z: z, t: t }; all.push(o); if (ST.year === 'all' || r[0].slice(0, 4) === ST.year) out.push(o); }); }); });
       out.reverse();
-      var mg = mgrid(all.filter(function (o) { return ST.zbf === 'eigen' ? own(o) : ST.zbf === 'fremd' ? !own(o) : true; }).map(function (o) { return o.d; }));
+      var mg = mgrid(all.filter(function (o) { return ST.zbf === 'eigen' ? own(o) : ST.zbf === 'fremd' ? !own(o) : true; }).map(function (o) { return o.d; }), true);
       var eig = out.filter(function (o) { return !!String(o.t.lok || '').trim(); }), nE = eig.length, nF = out.length - nE;
       var fsel = '<label>Fahrer<select data-szbf aria-label="Eigene oder fremde">' + [['all', 'Alle'], ['eigen', 'Eigene'], ['fremd', 'Fremde']].map(function (c) { return '<option value="' + c[0] + '"' + (ST.zbf === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>';
       var tot = out.length;
