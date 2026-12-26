@@ -99,6 +99,7 @@
   .stt-dh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; font-size: 16px; }
   .stt-dh span { color: var(--muted); font-size: 14px; font-weight: 600; }
   .stt-dcard .dt { padding: 0; }
+  .stt-md > .stt-mg { position: sticky; top: 12px; margin-top: 0; }
 }
 .stt-zb .stt-note { font-size: 12.5px; color: var(--muted); }
 .stt-ty { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 8px; white-space: nowrap; }
@@ -6857,19 +6858,22 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     function zwang(D) {
-      var out = [];
-      yfilter(D).forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { out.push({ d: r[0], z: z, t: t }); }); }); });
+      var out = [], all = [], own = function (o) { return !!String(o.t.lok || '').trim(); };
+      D.forEach(function (r) { ((r[1].trips || [])).forEach(function (t, i) { (t.zb || []).forEach(function (z) { var o = { d: r[0], z: z, t: t }; all.push(o); if (ST.year === 'all' || r[0].slice(0, 4) === ST.year) out.push(o); }); }); });
       out.reverse();
+      var mg = mgrid(all.filter(function (o) { return ST.zbf === 'eigen' ? own(o) : ST.zbf === 'fremd' ? !own(o) : true; }).map(function (o) { return o.d; }));
       var eig = out.filter(function (o) { return !!String(o.t.lok || '').trim(); }), nE = eig.length, nF = out.length - nE;
       var fsel = '<label>Fahrer<select data-szbf aria-label="Eigene oder fremde">' + [['all', 'Alle'], ['eigen', 'Eigene'], ['fremd', 'Fremde']].map(function (c) { return '<option value="' + c[0] + '"' + (ST.zbf === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></label>';
       var tot = out.length;
       if (ST.zbf === 'eigen') out = eig; else if (ST.zbf === 'fremd') out = out.filter(function (o) { return !String(o.t.lok || '').trim(); });
       var h = yearSel(D, fsel) + '<div class="stt-sum">' + out.length + ' Zwangsbremsung' + (out.length === 1 ? '' : 'en') + '</div><div class="stt-note">Eigene (mit Loknummer): ' + nE + ' · Fremde (ohne): ' + nF + '</div>';
-      if (!out.length) return h + '<div class="stt-note">' + (tot ? 'Keine Treffer.' : 'Keine Zwangsbremsungen eingetragen.') + '</div>';
+      if (!out.length) return h + mg + '<div class="stt-note">' + (tot ? 'Keine Treffer.' : 'Keine Zwangsbremsungen eingetragen.') + '</div>';
+      var lst = '';
       out.forEach(function (o) {
-        var z = o.z; h += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + '<div class="stt-note">' + [z.zeit, z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-erl">' + e(z.erl) + '</div>' : '') + '</div>';
+        var z = o.z; lst += '<div class="stt-zb"><b><button type="button" class="stt-d" data-goday="' + o.d + '">' + dd(o.d) + (/~2$/.test(o.d) ? ' (2. Schicht)' : '') + '</button></b>' + '<div class="stt-note">' + [z.zeit, z.ort, z.zug ? 'Zug ' + z.zug : (o.t.zug ? 'Zug ' + o.t.zug : ''), o.t.lok ? 'Lok ' + o.t.lok : ''].filter(Boolean).map(e).join(' · ') + '</div>' + (z.erl ? '<div class="stt-erl">' + e(z.erl) + '</div>' : '') + '</div>';
       });
-      return h;
+      if (wide()) return h + '<div class="stt-ms"><div class="stt-ml">' + lst + '</div><div class="stt-md">' + mg + '</div></div>';
+      return h + mg + lst;
     }
     function kmTab(D) {
       var K = ST.km, M = {}, ys = {};
