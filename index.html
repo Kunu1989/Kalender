@@ -97,6 +97,8 @@
   .stt-dh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; font-size: 16px; }
   .stt-dh span { color: var(--muted); font-size: 14px; font-weight: 600; }
   .stt-dcard .dt { padding: 0; }
+  .stt-mg { margin: 2px 0 12px; }
+  .stt-mg h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 }
 .stt-zb .stt-note { font-size: 12.5px; color: var(--muted); }
 .stt-ty { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 8px; white-space: nowrap; }
@@ -6817,6 +6819,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       return h;
     }
     var DCATS = [['all', 'Alle'], ['EiB', 'EiB'], ['Quereinsteiger', 'Quereinsteiger'], ['Sonstiges', 'Sonstiges'], ['none', 'Ohne Angabe']];
+    function mgrid(days) {
+      var MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], map = {}, out = '', n = new Date(), yr = ST.year !== 'all' ? +ST.year : 0;
+      days.forEach(function (d) { map[d.slice(0, 7)] = +d.slice(8, 10); });
+      for (var i = 0; i < 12; i++) {
+        var y = yr || new Date(n.getFullYear(), n.getMonth() - 11 + i, 1).getFullYear(), m = yr ? i : new Date(n.getFullYear(), n.getMonth() - 11 + i, 1).getMonth();
+        var v = map[y + '-' + ('0' + (m + 1)).slice(-2)];
+        out += '<div class="k-m"><b>' + (v || '·') + '</b>' + MN[m] + ' ' + String(y).slice(2) + '</div>';
+      }
+      return '<div class="stt-mg"><h4>' + (yr ? 'Monate ' + yr : 'Letzte 12 Monate') + '</h4><div class="k-grid">' + out + '</div></div>';
+    }
     function dnames(x) {
       var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(), q = String(ST.q || '').trim().toLowerCase();
       return String(x.md1 || '').split(',').map(function (n) { return { n: n, t: t1 }; }).concat(String(x.md3 || '').split(',').map(function (n) { return { n: n, t: t3 }; })).filter(function (o) {
@@ -6836,7 +6848,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var tage = {}; Dy.forEach(function (r) { if (dnames(r[1].fields || {}).length) tage[r[0].slice(0, 10)] = 1; });
       var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>';
       if (!L.length) return h + '<div class="stt-note">' + (ST.q || ST.cat !== 'all' ? 'Keine Treffer.' : 'Nichts eingetragen.') + '</div>';
-      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
+      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return mgrid(g.days) + '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
       L.forEach(function (g) {
         h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + tyh(g) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
       });
