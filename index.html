@@ -324,6 +324,7 @@ body {
   #view-fahrt.cmp > .kp:not([hidden]) { display: contents; }
   #view-fahrt.cmp .kcl { grid-area: kcl; }
   #view-fahrt.cmp .kcr { grid-area: kcr; }
+  #view-fahrt.cmp { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   #view-fahrt.cmp:has(.kcl > .k-s:first-child) > .panel[aria-label="Datum"] { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 8px; }
   #view-fahrt.cmp .kcl > .k-s:first-child { margin-top: -12px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 4px; }
   #view-fahrt.cmp .kcl > .k-s .ktl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
