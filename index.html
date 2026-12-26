@@ -326,7 +326,10 @@ body {
   #view-fahrt.cmp .kcr { grid-area: kcr; }
   #view-fahrt.cmp:has(.kcl > .k-s:first-child) > .panel[aria-label="Datum"] { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 8px; }
   #view-fahrt.cmp .kcl > .k-s:first-child { margin-top: -12px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 4px; }
-  #view-fahrt.cmp .kcl > .k-s .ktl { grid-template-columns: 1.5fr 1fr 1fr 1.2fr; }
+  #view-fahrt.cmp .kcl > .k-s .ktl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #view-fahrt.cmp .kcl > .k-s .kt { padding: 8px 10px; }
+  #view-fahrt.cmp .kcl > .k-s .kt .cl { font-size: 11px; white-space: nowrap; }
+  #view-fahrt.cmp .kcl > .k-s .kv { font-size: 18px; }
   #view-fahrt > .kp { grid-area: kp; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
   #view-fahrt .kcl, #view-fahrt .kcr { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
