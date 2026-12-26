@@ -6754,7 +6754,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   /* ---- Statistik: Hotels, Mit dabei, Zwangsbremsungen, Kilometer ---- */
   var STT = (function () {
-    var ST = { tab: 'km', year: 'all', zs: 'zimmer', cat: 'all', zbf: 'all', q: '', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
+    var ST = { tab: 'km', year: 'all', zs: 'zimmer', cat: 'all', zbf: 'all', my: new Date().getFullYear(), q: '', sel: { hotel: '', dabei: '' }, km: { s: true, k: true, g: true } };
     try { var sv = JSON.parse(localStorage.getItem('stt-v1') || 'null'); if (sv) { ST.tab = sv.tab || ST.tab; ST.zs = sv.zs || ST.zs; if (sv.km) ST.km = sv.km; if (sv.cat) ST.cat = sv.cat; if (sv.zbf) ST.zbf = sv.zbf; } } catch (e) {}
     function save() { try { localStorage.setItem('stt-v1', JSON.stringify({ tab: ST.tab, zs: ST.zs, km: ST.km, cat: ST.cat, zbf: ST.zbf })); } catch (e) {} }
     function e(x) { return esc(String(x == null ? '' : x)); }
@@ -6798,12 +6798,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       else zs.sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'de', { numeric: true }); });
       return zs;
     }
-    function md(tab, L, unit, detail) {
+    function md(tab, L, unit, detail, top) {
       var cur = ST.sel[tab], g0 = L.filter(function (g) { return g.n.toLowerCase() === cur; })[0] || L[0];
       var left = L.map(function (g) {
         return '<button type="button" class="stt-li stt-ho stt-pick" data-pick="' + e(g.n.toLowerCase()) + '"' + (g === g0 ? ' aria-current="true"' : '') + '><span class="n">' + e(g.n) + tyh(g) + '</span><span class="c">' + g.days.length + '<small>' + unit(g) + '</small></span></button>';
       }).join('');
-      return '<div class="stt-ms"><div class="stt-ml">' + left + '</div><div class="stt-md"><div class="stt-dcard"><div class="stt-dh"><b>' + e(g0.n) + tyh(g0) + '</b><span>' + g0.days.length + ' ' + unit(g0) + '</span></div>' + detail(g0) + '</div></div></div>';
+      return '<div class="stt-ms"><div class="stt-ml">' + left + '</div><div class="stt-md">' + (top || '') + '<div class="stt-dcard"><div class="stt-dh"><b>' + e(g0.n) + tyh(g0) + '</b><span>' + g0.days.length + ' ' + unit(g0) + '</span></div>' + detail(g0) + '</div></div></div>';
     }
     function hotels(D) {
       var L = group(yfilter(D), function (f) { return [{ n: f.fields && f.fields.hotel, sub: f.fields && f.fields.zimmer }]; });
@@ -6820,14 +6820,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     var DCATS = [['all', 'Alle'], ['EiB', 'EiB'], ['Quereinsteiger', 'Quereinsteiger'], ['Sonstiges', 'Sonstiges'], ['none', 'Ohne Angabe']];
     function mgrid(days) {
-      var MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], map = {}, out = '', n = new Date(), yr = ST.year !== 'all' ? +ST.year : 0;
+      var MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], map = {}, out = '', yr = ST.my;
       days.forEach(function (d) { map[d.slice(0, 7)] = +d.slice(8, 10); });
-      for (var i = 0; i < 12; i++) {
-        var y = yr || new Date(n.getFullYear(), n.getMonth() - 11 + i, 1).getFullYear(), m = yr ? i : new Date(n.getFullYear(), n.getMonth() - 11 + i, 1).getMonth();
-        var v = map[y + '-' + ('0' + (m + 1)).slice(-2)];
-        out += '<div class="k-m"><b>' + (v || '·') + '</b>' + MN[m] + ' ' + String(y).slice(2) + '</div>';
+      for (var m = 0; m < 12; m++) {
+        var v = map[yr + '-' + ('0' + (m + 1)).slice(-2)];
+        out += '<div class="k-m"><b>' + (v || '·') + '</b>' + MN[m] + ' ' + String(yr).slice(2) + '</div>';
       }
-      return '<div class="stt-mg"><h4>' + (yr ? 'Monate ' + yr : 'Letzte 12 Monate') + '</h4><div class="k-grid">' + out + '</div></div>';
+      return '<div class="stt-mg"><div class="mo-nav" style="margin-bottom:8px"><button type="button" class="k-ib" data-smy="-1" aria-label="Vorheriges Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><b>' + yr + '</b><button type="button" class="k-ib" data-smy="1" aria-label="Nächstes Jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="k-grid">' + out + '</div></div>';
     }
     function dnames(x) {
       var t1 = String(x.mt1 || '').trim(), t3 = String(x.mt3 || '').trim(), q = String(ST.q || '').trim().toLowerCase();
@@ -6846,9 +6845,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     function dres(D) {
       var Dy = yfilter(D), L = group(Dy, function (f) { return dnames(f.fields || {}); });
       var tage = {}; Dy.forEach(function (r) { if (dnames(r[1].fields || {}).length) tage[r[0].slice(0, 10)] = 1; });
-      var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>' + mgrid(Object.keys(tage));
-      if (!L.length) return h + '<div class="stt-note">' + (ST.q || ST.cat !== 'all' ? 'Keine Treffer.' : 'Nichts eingetragen.') + '</div>';
-      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; });
+      var h = '<div class="stt-sum">' + Object.keys(tage).length + (Object.keys(tage).length === 1 ? ' Tag' : ' Tage') + ' mit jemandem dabei · ' + L.length + (L.length === 1 ? ' Person' : ' Personen') + '</div>';
+      var tAll = {}; D.forEach(function (r) { if (dnames(r[1].fields || {}).length) tAll[r[0].slice(0, 10)] = 1; });
+      var mg = mgrid(Object.keys(tAll));
+      if (!L.length) return h + mg + '<div class="stt-note">' + (ST.q || ST.cat !== 'all' ? 'Keine Treffer.' : 'Nichts eingetragen.') + '</div>';
+      if (wide()) return h + md('dabei', L, function (g) { return g.days.length === 1 ? 'Tag' : 'Tage'; }, function (g) { return '<div class="dt"><div>' + dates(g.days) + '</div></div>'; }, mg);
+      h += mg;
       L.forEach(function (g) {
         h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + tyh(g) + '</div><div class="c">' + g.days.length + '<small>' + (g.days.length === 1 ? 'Tag' : 'Tage') + '</small></div></summary><div class="dt"><div>' + dates(g.days) + '</div></div></details>';
       });
@@ -6907,6 +6909,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     window.addEventListener('resize', function () { if (!$('#view-statistik').hidden && document.body.classList.contains('sttw') !== wide()) paint(); });
     $('#stt-body').addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.smy !== undefined) { ST.my += +b.dataset.smy; paint(); return; }
       if (b.dataset.pick !== undefined) { ST.sel[ST.tab] = b.dataset.pick; paint(); return; }
       if (b.dataset.goday) { setDate(parseIso(b.dataset.goday)); location.hash = '#fahrt-eintragen'; return; }
       if (b.dataset.st) { ST.tab = b.dataset.st; save(); paint(); }
