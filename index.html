@@ -1285,7 +1285,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-w.off svg *{stroke:var(--danger)}
 #view-info .zcfg .zwg-w{cursor:default}
 #view-info .zcv{font-weight:600;font-size:13px;word-break:break-all}
-#view-info .zcfg input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+#view-info .zcfg input[type=checkbox]{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--line);border-radius:8px;background:var(--surface);display:inline-grid;place-content:center;font:700 18px/1 system-ui,sans-serif}
+#view-info .zcfg input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+#view-info .zcfg input[type=checkbox]:checked::after{content:'✓';color:#fff}
+#view-info .zcfg input[type=checkbox]:not(:checked)::after{content:'✕';color:var(--danger)}
+#view-info .zcfg input[type=checkbox]:not(:checked):not(:disabled){border-color:var(--danger)}
+#view-info .zcfg input[type=checkbox]:disabled{opacity:.4}
+#view-info .zcfg input[type=checkbox]:disabled:not(:checked)::after{content:''}
 #view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;text-align:center;color:var(--fg);box-sizing:border-box}
 #view-info .zwg-in td.on,#view-info .zwg-in th.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #view-info .zwg-in .sum{font-weight:700;border-left:2px solid var(--line)}
@@ -7564,10 +7570,10 @@ function zRenderCfg(ice,cfg){
   function chk(label,key,dis){
     row(label,function(w,i){
       var c=el('input',{type:'checkbox','aria-label':label+' Wagen '+(i+1),disabled:dis(i)});
-      c.checked=key==='abs'?!cfg.abs[i]:!!cfg.off[i];
+      c.checked=key==='abs'?!cfg.abs[i]:!cfg.off[i];
       c.addEventListener('change',function(){
         if(key==='abs'){if(c.checked)delete cfg.abs[i];else{cfg.abs[i]=true;delete cfg.off[i];}}
-        else{if(c.checked)cfg.off[i]=true;else delete cfg.off[i];}
+        else{if(c.checked)delete cfg.off[i];else cfg.off[i]=true;}
         var sl=sc.scrollLeft,sy=window.scrollY;zRenderRechner();
         var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);
       });
@@ -7575,7 +7581,7 @@ function zRenderCfg(ice,cfg){
     });
   }
   chk('Vorhanden?','abs',function(){return false;});
-  chk('Bremse aus?','off',function(i){return !!cfg.abs[i];});
+  chk('Bremsen','off',function(i){return !!cfg.abs[i];});
   inner.append(el('table',{style:'width:'+(LW+CW*n)+'px'},col,tb));
   sc.append(inner);card.append(sc);return card;
 }
