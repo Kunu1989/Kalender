@@ -384,7 +384,7 @@ body {
 .bar > a.k-ib { text-decoration: none; }
 a.k-ib { box-sizing: border-box; }
 
-#br-sort { width: 46px; padding: 0; } #br-sort[aria-pressed="false"] #br-sort-t { display: none; } #br-sort[aria-pressed="true"] { width: auto; padding: 0 12px; } #br-sort[aria-pressed="true"] svg { display: none; }
+#br-sort, #mo-sort { width: 46px; padding: 0; } #br-sort[aria-pressed="false"] #br-sort-t, #mo-sort[aria-pressed="false"] #mo-sort-t { display: none; } #br-sort[aria-pressed="true"], #mo-sort[aria-pressed="true"] { width: auto; padding: 0 12px; } #br-sort[aria-pressed="true"] svg, #mo-sort[aria-pressed="true"] svg { display: none; }
 .back {
   display: inline-flex; align-items: center; gap: 2px;
   min-height: 44px; padding: 0 12px 0 6px; border-radius: 12px;
@@ -483,7 +483,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
   .datefield { gap: 8px; padding: 0 8px; }
   .wd { padding-right: 8px; }
   .dinput { font-size: 15px; letter-spacing: 0; }
-  #br-sort { font-size: 14px; }
+  #br-sort, #mo-sort { font-size: 14px; }
   .bar { gap: 4px; }
   .ftitle { font-size: 23px; }
 }
@@ -1614,6 +1614,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       <a class="back" id="mo-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Start</span></a>
       <h1 class="ftitle" id="h-monat" tabindex="-1">Monat</h1>
       <button type="button" class="k-ib" id="mo-info" aria-label="Infos zur Arbeitszeit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+      <button type="button" class="k-ib" id="mo-sort" aria-pressed="false" aria-label="Sortieren" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="mo-sort-t">Fertig</span></button>
+      <button type="button" class="k-ib" id="mo-add" aria-label="Zulage hinzufügen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
     <div id="mo-body"></div>
@@ -5755,6 +5757,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var body = $('#mo-body'), p = S.m.split('-'), rc = rec(), C = compute();
       document.body.dataset.mt = S.d ? '' : S.tab;
       $('#mo-info').hidden = !(S.tab === 'a' && !S.info && !S.d);
+      var zl = S.tab === 'z' && !S.info && !S.d; $('#mo-sort').hidden = $('#mo-add').hidden = !zl;
+      $('#mo-sort').setAttribute('aria-pressed', String(!!S.sort));
       if (S.info) {
         $('#mo-back-t').textContent = 'Monat'; $('#h-monat').textContent = 'Infos zur Arbeitszeit';
         var eh = ''; ERL.filter(function (e) { return !erUsed(e); }).forEach(function (e) { eh += erCard(e); });
@@ -5791,7 +5795,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += sumHtml('mo-ueber', 'Übertrag auf lfd Abr') + '</div>';
       h += '<div class="k-card"><label class="lbl" for="mo-kom">Kommentar</label><textarea class="in mo-kom" id="mo-kom" rows="3"></textarea></div>';
       if (S.add) h += '<div class="k-card mo-f"><label class="lbl" for="mo-an">Name der Zulage</label><input class="in" id="mo-an" type="text" autocomplete="off"><label class="lbl" for="mo-at">Art</label><select class="in" id="mo-at"><option value="cnt">Anzahl</option><option value="time">Zeit (h:mm)</option></select><label class="lbl" for="mo-af">Faktor</label><input class="in" id="mo-af" type="text" inputmode="decimal" autocomplete="off"><label class="chk"><input type="checkbox" id="mo-as">SV-pflichtig</label><p class="msg err" id="mo-ae" hidden></p><div class="krow"><button type="button" class="btn2 main" data-mto="addok">Hinzufügen</button><button type="button" class="btn2" data-mto="add">Abbrechen</button></div></div>';
-      h += '<div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="btn2" data-mto="add" style="flex:1;min-height:44px;font-size:15px">+ Zulage</button><button type="button" class="btn2" data-mto="sort" style="flex:1;min-height:44px;font-size:15px">Sortieren</button></div>';
       body.innerHTML = h;
       $('#mo-kom').value = rc.c;
       paint(C);
@@ -5982,6 +5985,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       $('#mo-back').addEventListener('click', function (e) { if (S.info) { e.preventDefault(); S.info = false; render(); return; } if (S.d) { e.preventDefault(); S.d = ''; render(); } });
     }
+    $('#mo-sort').addEventListener('click', function () { S.sort = !S.sort; S.add = false; render(); window.scrollTo(0, 0); });
+    $('#mo-add').addEventListener('click', function () { S.sort = false; S.add = !S.add; render(); var an = $('#mo-an'); if (an) an.focus(); });
     $('#mo-info').addEventListener('click', function () { S.info = true; render(); window.scrollTo(0, 0); });
     bind();
     ABS.goMonth = function (m) { S.m = m; S.keep = location.hash !== '#monat'; S.tab = 'a'; S.info = false; S.d = ''; S.sort = false; S.add = false; S.del = ''; if (location.hash === '#monat') render(); else location.hash = '#monat'; setTimeout(function () { var t = document.getElementById('ab-tab'); if (t) t.scrollIntoView({ block: 'start' }); }, 60); };
