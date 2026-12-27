@@ -1264,20 +1264,21 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zmx th,#view-info .zmx td{padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;vertical-align:middle;background:var(--surface)}
 #view-info .zmx .fc{position:sticky;left:0;z-index:1;text-align:left;background:var(--surface2);font-weight:600;min-width:128px;max-width:128px;white-space:normal;border-right:2px solid var(--line);font-size:13px}
 #view-info .zmx input[type=text],#view-info .zmx select{width:80px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;text-align:right;color:var(--fg)}
-#view-info .zwg-top{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-#view-info .zwg-card{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
-#view-info .zwg-h{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-#view-info .zwg-h input{flex:1;min-width:0;font-weight:700}
-#view-info .zwg-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:700px){#view-info .zwg-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#view-info .zwg-g label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-#view-info .zwg-card input[type=text]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px;font-size:16px;color:var(--fg);width:100%;box-sizing:border-box}
-#view-info .zwg-x{flex:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--danger);font-size:22px;line-height:1}
+#view-info{--wg-fill:var(--surface)}
+#view-info .zwg-gfx{display:flex;gap:4px;overflow-x:auto;padding:10px 4px 12px;margin:0 0 4px;background:var(--surface2);border-radius:14px;-webkit-overflow-scrolling:touch}
+#view-info .zwg-w{flex:none;border:0;background:none;padding:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#view-info .zwg-w.on{--wg-fill:color-mix(in srgb,var(--accent) 16%,var(--surface));outline:2.5px solid var(--accent);outline-offset:1px}
+#view-info .zwg-bt{display:flex;gap:8px;margin:8px 0 12px}
+#view-info .zwg-btn2{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px}
+#view-info .zwg-btn2.rm{color:var(--danger)}
+#view-info .zwg-btn2:disabled{opacity:.45}
+#view-info .zwg-t tr.on td,#view-info .zwg-t tr.on th{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#view-info .zwg-t td.sum{font-weight:700;padding-right:12px}
+#view-info .zwg-t tfoot th,#view-info .zwg-t tfoot td{border-top:2px solid var(--line)}
+#view-info .zwg-warn{font-size:13px;color:var(--danger);font-weight:600;margin:8px 2px}
+#view-info .zwg-warn:empty{display:none}
 #view-info .zwg-add{width:100%;min-height:48px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--accent);font-weight:700;font-size:15px;margin-bottom:12px}
-#view-info .zwg-sum{background:var(--surface2);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
-#view-info .zwg-sum small{display:block;font-size:12px;color:var(--muted)}
-#view-info .zwg-sum b{font-size:19px}
-#view-info .zwg-warn{grid-column:1/-1;font-size:13px;color:var(--danger);font-weight:600}
+#view-info .zwg-del{width:100%;min-height:44px;margin-top:14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--danger);font-weight:600;font-size:14px}
 #view-info .zwg-btn{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--accent);font-weight:700;padding:0 8px;font-size:13px;width:80px}
 #view-info .zmx input.nm{font-weight:700;text-align:center}
 #view-info .zmx input.tx{width:120px;text-align:left}
@@ -7584,54 +7585,116 @@ function zSave(){
     return Promise.all(ps).then(function(){zSetStatus('Gespeichert');},function(){zSetStatus('Speichern fehlgeschlagen, bitte erneut versuchen');});
   });
 }
-var ZWF=[['g','gewicht','Gewicht [t]'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['dl','dl','Druckluftbremsen'],['l','laenge','Länge [m]']];
+var ZWF=[['g','gewicht','Gewicht [t]'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['l','laenge','Länge [m]']];
 function zHasW(ice){return !!(ice.wagen&&ice.wagen.length);}
-/* Summen der Wagenliste in die Werte des ICE schreiben (nur Felder, die mindestens ein Wagentyp hat) */
+/* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
+function zWMig(ice){
+  if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
+  var out=[];
+  ice.wagen.forEach(function(w){var n=w.a==null?1:w.a;for(var i=0;i<n;i++)out.push({nr:'',br:w.n||'',g:w.g,brR:w.brR,brP:w.brP,ach:w.ach,l:w.l});});
+  while(out.length<2)out.push({nr:'',br:''});
+  ice.wagen=out;
+}
+/* Summen der Wagenliste (nur Felder, die mindestens ein Wagen hat) */
 function zWSum(ice){
+  zWMig(ice);
   var o={},warn=[];
   ZWF.forEach(function(f){
     var any=false,miss=false,sum=0;
-    ice.wagen.forEach(function(w){var n=w.a==null?0:w.a;if(!n)return;if(w[f[0]]==null)miss=true;else{any=true;sum+=n*w[f[0]];}});
+    ice.wagen.forEach(function(w){if(w[f[0]]==null)miss=true;else{any=true;sum+=w[f[0]];}});
     if(any){o[f[1]]=Math.round(sum*100)/100;if(miss)warn.push(f[2]);}
   });
   return {v:o,warn:warn};
 }
 function zWSync(ice){if(!zHasW(ice))return;var r=zWSum(ice);for(var k in r.v)ice[k]=r.v[k];}
+var ZNS='http://www.w3.org/2000/svg';
+function zWagonSvg(i,n,w){
+  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','120');sv.setAttribute('height','64');sv.setAttribute('aria-hidden','true');
+  var st='stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill)';
+  var sh;
+  if(i===0||i===n-1){
+    sh=document.createElementNS(ZNS,'path');
+    sh.setAttribute('d','M3 3H66C90 3 106 14 115 42Q118 54 108 61H3Z');
+    if(i===0)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
+  }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','58');}
+  sh.setAttribute('style',st);sv.append(sh);
+  var t=document.createElementNS(ZNS,'text');t.setAttribute('x','60');t.setAttribute('y',w.nr?'36':'40');t.setAttribute('text-anchor','middle');
+  t.setAttribute('style','font:700 26px system-ui,sans-serif;fill:var(--muted)');t.textContent=(i+1)+'.';sv.append(t);
+  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','54');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:600 11px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
+  return sv;
+}
 function zRenderWagen(){
   var ice=zById(Z.ice,Z.wg),dis=!Z.canWrite;
-  if(!ice.wagen)ice.wagen=[];
+  zWMig(ice);
   document.getElementById('z-title').textContent='Wagen '+ice.name;
   $ze.textContent='';
-  $ze.append(el('div',{class:'hint',text:'Pro Wagentyp: Anzahl und Werte je Wagen. Die Summen für den ICE rechnet die App und trägt sie bei „'+ice.name+'“ ein. Felder, die kein Wagentyp ausfüllt, bleiben von Hand.'}));
   $ze.append(el('div',{class:'zstat',id:'z-stat'}));
-  var sum=el('div',{class:'zwg-sum',id:'z-wsum'});
+  if(!ice.wagen||!ice.wagen.length){
+    $ze.append(el('div',{class:'hint',text:'Noch keine Wagenliste. Beim Anlegen entstehen zwei Endwagen, dazwischen fügst du Wagen hinzu. Die Summen trägt die App dann bei „'+ice.name+'“ ein.'}));
+    $ze.append(el('button',{type:'button',class:'zwg-add',disabled:dis,text:'Wagenliste anlegen',onclick:function(){ice.wagen=[{nr:'',br:''},{nr:'',br:''}];Z.wsel=0;zMark('ice');zRenderWagen();}}));
+    return;
+  }
+  var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
+  $ze.append(el('div',{class:'hint',text:'Wagen antippen, dann seine Zeile in der Tabelle ausfüllen. Die Summen rechnet die App und trägt sie bei „'+ice.name+'“ ein.'}));
+  var gfx=el('div',{class:'zwg-gfx',role:'list'}),tb=el('tbody'),tf=el('tfoot'),warn=el('div',{class:'zwg-warn'});
+  var rows=[];
+  function sel(i,scroll){
+    Z.wsel=i;
+    gfx.querySelectorAll('.zwg-w').forEach(function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false');});
+    rows.forEach(function(r,k){r.classList.toggle('on',k===i);});
+    if(scroll&&rows[i])rows[i].scrollIntoView({block:'nearest',inline:'nearest'});
+    rmv.disabled=dis||i===0||i===W.length-1;
+  }
   function paintSum(){
-    sum.textContent='';
-    if(!ice.wagen.length){sum.append(el('div',{class:'zwg-warn',style:'color:var(--muted)',text:'Noch kein Wagentyp. Die Werte des ICE bleiben wie von Hand eingetragen.'}));return;}
-    var r=zWSum(ice),n=0;ice.wagen.forEach(function(w){n+=w.a||0;});
-    sum.append(el('div',null,el('small',{text:'Wagen gesamt'}),el('b',{text:String(n)})));
-    ZWF.forEach(function(f){if(r.v[f[1]]!=null)sum.append(el('div',null,el('small',{text:f[2]}),el('b',{text:fmt(r.v[f[1]])})));});
-    if(r.warn.length)sum.append(el('div',{class:'zwg-warn',text:'Nicht bei jedem Wagentyp ausgefüllt: '+r.warn.join(', ')}));
+    var r=zWSum(ice);tf.textContent='';
+    var tr=el('tr',null,el('th',{class:'fc',text:'Summe'}),el('td'),el('td'));
+    [['g','gewicht'],['brR','brR'],['brP','brP'],['ach','achsen'],['l','laenge']].forEach(function(f){tr.append(el('td',{class:'sum',text:r.v[f[1]]==null?'–':fmt(r.v[f[1]])}));});
+    tf.append(tr);
+    warn.textContent=r.warn.length?'Nicht bei jedem Wagen ausgefüllt: '+r.warn.join(', '):'';
   }
   function changed(){zWSync(ice);paintSum();zMark('ice');}
-  var FL=[['a','Anzahl'],['g','Gewicht [t]'],['brR','Bremsgewicht R'],['brP','Bremsgewicht P'],['ach','Achsen'],['dl','Druckluftbremsen'],['l','Länge [m]']];
-  var list=el('div',{id:'z-wlist'});
-  function card(w,i){
-    var c=el('div',{class:'zwg-card'});
-    c.append(el('div',{class:'zwg-h'},
-      el('input',{type:'text',value:w.n||'',placeholder:'Wagentyp',disabled:dis,'aria-label':'Name des Wagentyps',oninput:function(e){w.n=e.target.value;zMark('ice');}}),
-      el('button',{type:'button',class:'zwg-x',disabled:dis,'aria-label':'Wagentyp '+(w.n||'')+' entfernen',text:'×',onclick:function(){ice.wagen.splice(i,1);changed();draw();}})));
-    var g=el('div',{class:'zwg-g'});
-    FL.forEach(function(f){
-      g.append(el('label',null,el('span',{text:f[1]}),el('input',{type:'text',inputmode:'decimal',value:w[f[0]]==null?'':fmt(w[f[0]]),disabled:dis,oninput:function(e){w[f[0]]=zNum(e.target.value);changed();}})));
+  function paintGfx(){
+    gfx.textContent='';
+    W.forEach(function(w,i){
+      var b=el('button',{type:'button',class:'zwg-w',role:'listitem','aria-label':'Wagen '+(i+1)+(i===0||i===W.length-1?' (Endwagen)':'')+(w.nr?' '+w.nr:''),onclick:function(){sel(i,true);}});
+      b.append(zWagonSvg(i,W.length,w));gfx.append(b);
     });
-    c.append(g);return c;
   }
-  function draw(){list.textContent='';ice.wagen.forEach(function(w,i){list.append(card(w,i));});paintSum();}
-  $ze.append(list);
-  $ze.append(el('button',{type:'button',class:'zwg-add',disabled:dis,text:'+ Wagentyp hinzufügen',onclick:function(){ice.wagen.push({n:'',a:1});zMark('ice');draw();var ins=list.querySelectorAll('.zwg-h input');if(ins.length)ins[ins.length-1].focus();}}));
-  $ze.append(sum);
-  draw();
+  var FL=[['nr','txt','Wagennummer',130],['br','txt','Baureihe',90],['g','num','Gewicht [t]',84],['brR','num','Bremsgew. R',84],['brP','num','Bremsgew. P',84],['ach','num','Achsen',70],['l','num','Länge [m]',80]];
+  function paintTable(){
+    tb.textContent='';rows=[];
+    W.forEach(function(w,i){
+      var tr=el('tr',null,el('td',{class:'fc',text:(i+1)+'.'+(i===0||i===W.length-1?' End':'')}));
+      FL.forEach(function(f){
+        var inp=el('input',{type:'text',inputmode:f[1]==='num'?'decimal':'text',value:f[1]==='num'?(w[f[0]]==null?'':fmt(w[f[0]])):(w[f[0]]||''),disabled:dis,style:'width:'+f[3]+'px','aria-label':f[2]+' Wagen '+(i+1),
+          onfocus:function(){sel(i,false);},
+          oninput:function(e){
+            if(f[1]==='num')w[f[0]]=zNum(e.target.value);else w[f[0]]=e.target.value;
+            if(f[0]==='nr')paintGfx(),sel(i,false);
+            changed();
+          }});
+        tr.append(el('td',null,inp));
+      });
+      rows.push(tr);tb.append(tr);
+    });
+  }
+  var add=el('button',{type:'button',class:'zwg-btn2',disabled:dis,text:'+ Wagen',onclick:function(){
+    var at=Math.min(Z.wsel,W.length-2);if(at<0)at=0;
+    W.splice(at+1,0,{nr:'',br:''});Z.wsel=at+1;paintGfx();paintTable();paintSum();sel(Z.wsel,true);zMark('ice');
+  }});
+  var rmv=el('button',{type:'button',class:'zwg-btn2 rm',disabled:dis,text:'Wagen entfernen',onclick:function(){
+    var i=Z.wsel;if(i===0||i===W.length-1)return;
+    W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paintGfx();paintTable();sel(Z.wsel,true);
+  }});
+  $ze.append(gfx);
+  $ze.append(el('div',{class:'zwg-bt'},add,rmv));
+  var tw=el('div',{class:'zmx zwg-t'},el('table',null,el('thead',null,el('tr',null,el('th',{class:'fc',text:'Wagen'}),FL.map(function(f){return el('th',{text:f[2]});}))),tb,tf));
+  $ze.append(tw);$ze.append(warn);
+  $ze.append(el('button',{type:'button',class:'zwg-del',disabled:dis,text:'Wagenliste löschen',onclick:function(){
+    if(!confirm('Wagenliste von '+ice.name+' löschen? Die berechneten Werte bleiben als normale Werte stehen.'))return;
+    ice.wagen=[];Z.wsel=0;zMark('ice');Z.wg=null;zRenderEdit();
+  }}));
+  paintGfx();paintTable();paintSum();sel(Z.wsel,false);
 }
 function zMatrix(items,rows,w,selId){
   var dis=!Z.canWrite;
@@ -7642,7 +7705,7 @@ function zMatrix(items,rows,w,selId){
   var tb=el('tbody');
   if(w==='ice'){
     var wr=el('tr',null,el('td',{class:'fc',text:'Wagenliste'}));
-    items.forEach(function(it){wr.append(el('td',{class:it.id===selId?'sel':''},el('button',{type:'button',class:'zwg-btn','aria-label':'Wagenliste '+it.name,text:zHasW(it)?'Liste ('+it.wagen.length+')':'anlegen',onclick:function(){Z.wg=it.id;zRenderEdit();window.scrollTo(0,0);}})));});
+    items.forEach(function(it){wr.append(el('td',{class:it.id===selId?'sel':''},el('button',{type:'button',class:'zwg-btn','aria-label':'Wagenliste '+it.name,text:zHasW(it)?it.wagen.length+' Wagen':'anlegen',onclick:function(){Z.wg=it.id;zRenderEdit();window.scrollTo(0,0);}})));});
     tb.append(wr);
   }
   rows.forEach(function(row){
