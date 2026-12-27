@@ -7507,6 +7507,16 @@ function zRenderRechner(){
     $zbar.textContent='';$zbar.hidden=true;
     return;
   }
+  if(ice.nicht){
+    $zr.textContent='';
+    $zr.append(el('div',{class:'izrow'},
+      zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
+      zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+    var m=/^(.*?)\s*\((.*)\)\s*$/.exec(ice.hinweis||'');
+    $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
+    $zbar.textContent='';$zbar.hidden=true;
+    return;
+  }
   if(Z.dl>(ice.dl||0))Z.dl=ice.dl||0;
   var r=zCalc(ice,lok,{dl:Z.dl,mg:Z.mg});
   $zr.textContent='';
