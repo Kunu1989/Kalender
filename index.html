@@ -1229,6 +1229,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info #iv-schl{padding-bottom:120px}
 #view-info .zverw{margin-top:14px;padding:22px 16px;border-radius:14px;background:var(--surface);text-align:center}
 #view-info .zvt{font-size:26px;font-weight:800;margin-top:6px;word-break:break-all}
+#view-info .zverw.nicht{background:var(--danger-soft);color:var(--danger)}
 #view-info .izrow{display:flex;gap:8px;margin-bottom:8px}
 #view-info .zfld{flex:1;min-width:0;position:relative;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);display:block}
 #view-info .zfld small{position:absolute;top:7px;left:12px;font-size:11px;color:var(--muted);pointer-events:none}
@@ -7513,7 +7514,7 @@ function zRenderRechner(){
       zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     var m=/^(.*?)\s*\((.*)\)\s*$/.exec(ice.hinweis||'');
-    $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
+    $zr.append(el('div',{class:'zverw nicht'},el('div',{class:'zvt',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
     $zbar.textContent='';$zbar.hidden=true;
     return;
   }
