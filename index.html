@@ -7487,6 +7487,9 @@ var ZR_LOK=[
   {k:'dl',l:'Druckluftbremsen',t:'num'},{k:'laenge',l:'Länge [m]',t:'num'}
 ];
 var Z={ice:clone(Z_ICE),lok:clone(Z_LOK),lokId:'l248',iceId:'i401b',dl:0,mg:0,sub:'rechner',etab:'lok',canWrite:false,db:null,dirty:{ice:false,lok:false},t:null,p:Promise.resolve()};
+var Z_KEINE={id:'keine',name:'Keine',gewicht:0,brG:0,keine:true};
+function zLokOpts(){return Z.lok.map(function(x){return {v:x.id,t:x.name};}).concat([{v:'keine',t:'Keine'}]);}
+function zLokOf(){return Z.lokId==='keine'?Z_KEINE:zById(Z.lok,Z.lokId);}
 function fmt(n){return String(n).replace('.',',');}
 function zById(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0];}
 function zMerge(def,items){
@@ -7502,7 +7505,9 @@ function zCalc(ice,lok,off){
   var nb;
   if(off.offB>0){nb=Math.max(0,b-off.offB);r.steps.push({n:'0',t:'Bremsen aus: Bremsgewicht der abgeschalteten Wagen in '+bl+' abziehen',v:b+' − '+fmt(off.offB)+' = '+fmt(nb)});b=nb;}
   var s1=Math.floor(lok.brG*75/100);
-  r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %',v:lok.brG+' × 0,75 = '+s1});r.v.s1=s1;
+  if(lok.keine)r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %',v:'entfällt',mute:true});
+  else r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %',v:lok.brG+' × 0,75 = '+s1});
+  r.v.s1=s1;
   if(ice.half){nb=Math.floor(b/2);r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:b+' / 2 = '+nb});b=nb;r.v.s2=b;}
   else r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:'entfällt',mute:true});
   var L=ice.laenge||0,n=L>400?Math.ceil((L-400)/10):0;
@@ -7586,11 +7591,11 @@ function zRenderCfg(ice,cfg){
   sc.append(inner);card.append(sc);return card;
 }
 function zRenderRechner(){
-  var ice=zById(Z.ice,Z.iceId),lok=zById(Z.lok,Z.lokId);
+  var ice=zById(Z.ice,Z.iceId),lok=zLokOf();
   if(Z_VERW[ice.id]){
     $zr.textContent='';
     $zr.append(el('div',{class:'izrow'},
-      zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
+      zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:'Siehe'}),el('div',{class:'zvt',text:Z_VERW[ice.id]})));
     $zbar.textContent='';$zbar.hidden=true;
@@ -7599,7 +7604,7 @@ function zRenderRechner(){
   if(ice.nicht){
     $zr.textContent='';
     $zr.append(el('div',{class:'izrow'},
-      zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
+      zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     var m=/^(.*?)\s*\((.*)\)\s*$/.exec(ice.hinweis||'');
     $zr.append(el('div',{class:'zverw nicht'},el('div',{class:'zvt',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
@@ -7610,7 +7615,7 @@ function zRenderRechner(){
   var r=zCalc(eff.ice,lok,{dl:0,mg:Z.mg,offB:eff.offB});
   $zr.textContent='';
   $zr.append(el('div',{class:'izrow'},
-    zSelect('Schlepplok',Z.lok.map(function(x){return {v:x.id,t:x.name};}),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
+    zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
     zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
   if(ice.hinweis&&!ice.nicht)$zr.append(el('div',{class:'zhint',text:'Hinweis: '+ice.hinweis}));
   $zr.append(el('div',{class:'zsec',text:'Konfiguration'}));
@@ -7625,7 +7630,7 @@ function zRenderRechner(){
   var big=r.nicht?el('div',{class:'zbn sm',text:'Nicht erlaubt'}):el('div',{class:'zbn',text:r.res==null?'–':r.res});
   $zbar.textContent='';$zbar.hidden=$zr.hidden;
   $zbar.append(el('div',null,el('div',{class:'zbs',text:'Bremshundertstel'}),big),
-    el('div',{class:'zbr'},el('b',{text:lok.name+' + '+ice.name}),el('br'),[eff.nAbs?eff.nAbs+(eff.nAbs===1?' Wagen fehlt':' Wagen fehlen'):'',eff.nOff?eff.nOff+(eff.nOff===1?' Bremse aus':' Bremsen aus'):''].filter(Boolean).join(' · ')));
+    el('div',{class:'zbr'},el('b',{text:lok.keine?'ohne Schlepplok · '+ice.name:lok.name+' + '+ice.name}),el('br'),[eff.nAbs?eff.nAbs+(eff.nAbs===1?' Wagen fehlt':' Wagen fehlen'):'',eff.nOff?eff.nOff+(eff.nOff===1?' Bremse aus':' Bremsen aus'):''].filter(Boolean).join(' · ')));
 }
 /* Info */
 function zRenderInfo(){
@@ -7804,7 +7809,7 @@ function zMatrix(items,rows,w,selId){
 }
 function zRenderCalc(){
   var box=document.getElementById('z-calc');if(!box)return;
-  var lok=zById(Z.lok,Z.lokId);
+  var lok=zLokOf();
   var defs=[['1  Lok in G −25 %','s1'],['2  Nur 412: Hälfte','s2'],['3  Länge über 400 m','s3'],['4  Brh','s4'],['5  Brh nach Abzug','s5']];
   var res=Z.ice.map(function(i){return Z_VERW[i.id]?{nicht:true,v:{},verw:true}:zCalc(i,lok,{dl:0,mg:0});});
   var tb=el('tbody');
@@ -7857,7 +7862,7 @@ function zInit(){
           var d=snap.data()||{};if(!Array.isArray(d.items)||!d.items.length)return;
           Z[w]=zMerge(w==='ice'?Z_ICE:Z_LOK,d.items);
           if(!zById(Z.ice,Z.iceId)||zById(Z.ice,Z.iceId).id!==Z.iceId)Z.iceId=Z.ice[0].id;
-          if(zById(Z.lok,Z.lokId).id!==Z.lokId)Z.lokId=Z.lok[0].id;
+          if(Z.lokId!=='keine'&&zById(Z.lok,Z.lokId).id!==Z.lokId)Z.lokId=Z.lok[0].id;
           if(Z.sub==='rechner')zRenderRechner();
         },function(){});
       });
