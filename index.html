@@ -1265,16 +1265,25 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zmx .fc{position:sticky;left:0;z-index:1;text-align:left;background:var(--surface2);font-weight:600;min-width:128px;max-width:128px;white-space:normal;border-right:2px solid var(--line);font-size:13px}
 #view-info .zmx input[type=text],#view-info .zmx select{width:80px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;text-align:right;color:var(--fg)}
 #view-info{--wg-fill:var(--surface)}
-#view-info .zwg-gfx{display:flex;gap:4px;overflow-x:auto;padding:10px 4px 12px;margin:0 0 4px;background:var(--surface2);border-radius:14px;-webkit-overflow-scrolling:touch}
-#view-info .zwg-w{flex:none;border:0;background:none;padding:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#view-info .zwg-w.on{--wg-fill:color-mix(in srgb,var(--accent) 16%,var(--surface));outline:2.5px solid var(--accent);outline-offset:1px}
+#view-info .zwg-sc{overflow-x:auto;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+#view-info .zwg-in{display:inline-block;min-width:100%}
+#view-info .zwg-gfx{display:flex;padding:10px 0 12px;background:var(--surface2)}
+#view-info .zwg-sp{flex:none;position:sticky;left:0;z-index:2;background:var(--surface2)}
+#view-info .zwg-w{flex:none;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
+#view-info .zwg-w svg{border-radius:12px}
+#view-info .zwg-w.on{--wg-fill:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+#view-info .zwg-w.on svg{outline:2.5px solid var(--accent);outline-offset:1px}
 #view-info .zwg-bt{display:flex;gap:8px;margin:8px 0 12px}
 #view-info .zwg-btn2{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);font-weight:700;font-size:15px}
 #view-info .zwg-btn2.rm{color:var(--danger)}
 #view-info .zwg-btn2:disabled{opacity:.45}
-#view-info .zwg-t tr.on td,#view-info .zwg-t tr.on th{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
-#view-info .zwg-t td.sum{font-weight:700;padding-right:12px}
-#view-info .zwg-t tfoot th,#view-info .zwg-t tfoot td{border-top:2px solid var(--line)}
+#view-info .zwg-in table{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13.5px}
+#view-info .zwg-in th,#view-info .zwg-in td{padding:5px 8px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center;vertical-align:middle}
+#view-info .zwg-in th.fc{position:sticky;left:0;z-index:2;text-align:left;background:var(--surface2);font-weight:600;font-size:13px;border-right:2px solid var(--line);white-space:normal}
+#view-info .zwg-in thead th{font-size:12px;color:var(--muted);font-weight:600}
+#view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;text-align:center;color:var(--fg);box-sizing:border-box}
+#view-info .zwg-in td.on,#view-info .zwg-in th.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#view-info .zwg-in .sum{font-weight:700;border-left:2px solid var(--line)}
 #view-info .zwg-warn{font-size:13px;color:var(--danger);font-weight:600;margin:8px 2px}
 #view-info .zwg-warn:empty{display:none}
 #view-info .zwg-add{width:100%;min-height:48px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--accent);font-weight:700;font-size:15px;margin-bottom:12px}
@@ -7635,66 +7644,76 @@ function zRenderWagen(){
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
-  $ze.append(el('div',{class:'hint',text:'Wagen antippen, dann seine Zeile in der Tabelle ausfüllen. Die Summen rechnet die App und trägt sie bei „'+ice.name+'“ ein.'}));
-  var gfx=el('div',{class:'zwg-gfx',role:'list'}),tb=el('tbody'),tf=el('tfoot'),warn=el('div',{class:'zwg-warn'});
-  var rows=[];
+  $ze.append(el('div',{class:'hint',text:'Wagen antippen, dann seine Spalte ausfüllen. Grafik und Tabelle scrollen zusammen. Die Summen rechnet die App und trägt sie bei „'+ice.name+'“ ein.'}));
+  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
+  var SUMK={g:'gewicht',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
+  var CW=124,LW=116,SW=92;
+  var inner=el('div',{class:'zwg-in'}),warn=el('div',{class:'zwg-warn'});
+  var cells=[],btns=[],sumTd={};
   function sel(i,scroll){
     Z.wsel=i;
-    gfx.querySelectorAll('.zwg-w').forEach(function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false');});
-    rows.forEach(function(r,k){r.classList.toggle('on',k===i);});
-    if(scroll&&rows[i])rows[i].scrollIntoView({block:'nearest',inline:'nearest'});
+    btns.forEach(function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false');});
+    cells.forEach(function(col,k){col.forEach(function(c){c.classList.toggle('on',k===i);});});
     rmv.disabled=dis||i===0||i===W.length-1;
+    if(scroll&&btns[i])btns[i].scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function paintSum(){
-    var r=zWSum(ice);tf.textContent='';
-    var tr=el('tr',null,el('th',{class:'fc',text:'Summe'}),el('td'),el('td'));
-    [['g','gewicht'],['brR','brR'],['brP','brP'],['ach','achsen'],['l','laenge']].forEach(function(f){tr.append(el('td',{class:'sum',text:r.v[f[1]]==null?'–':fmt(r.v[f[1]])}));});
-    tf.append(tr);
+    var r=zWSum(ice);
+    for(var k in sumTd)sumTd[k].textContent=r.v[SUMK[k]]==null?'–':fmt(r.v[SUMK[k]]);
     warn.textContent=r.warn.length?'Nicht bei jedem Wagen ausgefüllt: '+r.warn.join(', '):'';
   }
   function changed(){zWSync(ice);paintSum();zMark('ice');}
-  function paintGfx(){
-    gfx.textContent='';
+  function paint(){
+    inner.textContent='';cells=[];btns=[];sumTd={};
+    var n=W.length;
+    var gfx=el('div',{class:'zwg-gfx',role:'list'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
     W.forEach(function(w,i){
-      var b=el('button',{type:'button',class:'zwg-w',role:'listitem','aria-label':'Wagen '+(i+1)+(i===0||i===W.length-1?' (Endwagen)':'')+(w.nr?' '+w.nr:''),onclick:function(){sel(i,true);}});
-      b.append(zWagonSvg(i,W.length,w));gfx.append(b);
+      var b=el('button',{type:'button',class:'zwg-w',role:'listitem',style:'width:'+CW+'px','aria-label':'Wagen '+(i+1)+(i===0||i===n-1?' (Endwagen)':'')+(w.nr?' '+w.nr:''),onclick:function(){sel(i,true);}});
+      b.append(zWagonSvg(i,n,w));gfx.append(b);btns.push(b);cells.push([]);
     });
-  }
-  var FL=[['nr','txt','Wagennummer',130],['br','txt','Baureihe',90],['g','num','Gewicht [t]',84],['brR','num','Bremsgew. R',84],['brP','num','Bremsgew. P',84],['ach','num','Achsen',70],['l','num','Länge [m]',80]];
-  function paintTable(){
-    tb.textContent='';rows=[];
-    W.forEach(function(w,i){
-      var tr=el('tr',null,el('td',{class:'fc',text:(i+1)+'.'+(i===0||i===W.length-1?' End':'')}));
-      FL.forEach(function(f){
-        var inp=el('input',{type:'text',inputmode:f[1]==='num'?'decimal':'text',value:f[1]==='num'?(w[f[0]]==null?'':fmt(w[f[0]])):(w[f[0]]||''),disabled:dis,style:'width:'+f[3]+'px','aria-label':f[2]+' Wagen '+(i+1),
+    inner.append(gfx);
+    var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));
+    for(var i=0;i<n;i++)col.append(el('col',{style:'width:'+CW+'px'}));
+    col.append(el('col',{style:'width:'+SW+'px'}));
+    var head=el('tr',null,el('th',{class:'fc',text:'Wagen'}));
+    W.forEach(function(w,i){var th=el('th',{text:i===0||i===n-1?'Endwagen':'Wagen'});head.append(th);cells[i].push(th);});
+    head.append(el('th',{class:'sum',text:'Summe'}));
+    var tb=el('tbody');
+    FL.forEach(function(f){
+      var tr=el('tr',null,el('th',{class:'fc',text:f[2]}));
+      W.forEach(function(w,i){
+        var td=el('td');
+        var inp=el('input',{type:'text',inputmode:f[1]==='num'?'decimal':'text',value:f[1]==='num'?(w[f[0]]==null?'':fmt(w[f[0]])):(w[f[0]]||''),disabled:dis,'aria-label':f[2]+' Wagen '+(i+1),
           onfocus:function(){sel(i,false);},
           oninput:function(e){
             if(f[1]==='num')w[f[0]]=zNum(e.target.value);else w[f[0]]=e.target.value;
-            if(f[0]==='nr')paintGfx(),sel(i,false);
+            if(f[0]==='nr'){var nb=btns[i],ns=zWagonSvg(i,n,w);nb.replaceChild(ns,nb.firstChild);nb.setAttribute('aria-label','Wagen '+(i+1)+(w.nr?' '+w.nr:''));}
             changed();
           }});
-        tr.append(el('td',null,inp));
+        td.append(inp);tr.append(td);cells[i].push(td);
       });
-      rows.push(tr);tb.append(tr);
+      var st=el('td',{class:'sum'});if(f[1]==='num'&&SUMK[f[0]]){sumTd[f[0]]=st;}
+      tr.append(st);tb.append(tr);
     });
+    inner.append(el('table',{style:'width:'+(LW+CW*n+SW)+'px'},col,el('thead',null,head),tb));
+    paintSum();sel(Z.wsel,false);
   }
   var add=el('button',{type:'button',class:'zwg-btn2',disabled:dis,text:'+ Wagen',onclick:function(){
     var at=Math.min(Z.wsel,W.length-2);if(at<0)at=0;
-    W.splice(at+1,0,{nr:'',br:''});Z.wsel=at+1;paintGfx();paintTable();paintSum();sel(Z.wsel,true);zMark('ice');
+    W.splice(at+1,0,{nr:'',br:''});Z.wsel=at+1;paint();sel(Z.wsel,true);zMark('ice');
   }});
   var rmv=el('button',{type:'button',class:'zwg-btn2 rm',disabled:dis,text:'Wagen entfernen',onclick:function(){
     var i=Z.wsel;if(i===0||i===W.length-1)return;
-    W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paintGfx();paintTable();sel(Z.wsel,true);
+    W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paint();sel(Z.wsel,true);
   }});
-  $ze.append(gfx);
   $ze.append(el('div',{class:'zwg-bt'},add,rmv));
-  var tw=el('div',{class:'zmx zwg-t'},el('table',null,el('thead',null,el('tr',null,el('th',{class:'fc',text:'Wagen'}),FL.map(function(f){return el('th',{text:f[2]});}))),tb,tf));
-  $ze.append(tw);$ze.append(warn);
+  $ze.append(el('div',{class:'zwg-sc'},inner));
+  $ze.append(warn);
   $ze.append(el('button',{type:'button',class:'zwg-del',disabled:dis,text:'Wagenliste löschen',onclick:function(){
     if(!confirm('Wagenliste von '+ice.name+' löschen? Die berechneten Werte bleiben als normale Werte stehen.'))return;
     ice.wagen=[];Z.wsel=0;zMark('ice');Z.wg=null;zRenderEdit();
   }}));
-  paintGfx();paintTable();paintSum();sel(Z.wsel,false);
+  paint();
 }
 function zMatrix(items,rows,w,selId){
   var dis=!Z.canWrite;
