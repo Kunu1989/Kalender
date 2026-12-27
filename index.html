@@ -7474,7 +7474,7 @@ function zCalc(ice,lok,off){
   else r.steps.push({n:'3',t:'Zug länger als 400 m: −1 % je angefangene 10 m',v:L+' m → kein Abzug',mute:true});
   r.v.s3=b;
   var brh=Math.floor((b+s1)*100/(ice.gewicht+lok.gewicht));r.v.s4=brh;
-  r.steps.push({n:'4',t:'Brh = (Bremsgewicht ICE + Lok) × 100 / (Gewicht ICE + Lok)',v:'('+b+' + '+s1+') × 100 / ('+ice.gewicht+' + '+lok.gewicht+') = '+brh});
+  r.steps.push({n:'4',t:'(Bremsgewicht ICE + Lok) × 100 / (Gewicht ICE + Lok) = Brh',v:'('+b+' + '+s1+') × 100 / ('+ice.gewicht+' + '+lok.gewicht+') = '+brh});
   var pc=ice.pct||0;
   if(pc>0){r.res=Math.floor(brh*(100-pc)/100);r.steps.push({n:'5',t:'Brh −'+pc+' %',v:brh+' × '+fmt((100-pc)/100)+' = '+r.res});}
   else{r.res=brh;r.steps.push({n:'5',t:'Brh-Abzug (nicht bei 412)',v:'kein Abzug',mute:true});}
