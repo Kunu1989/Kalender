@@ -7662,7 +7662,7 @@ function zSave(){
     return Promise.all(ps).then(function(){zSetStatus('Gespeichert');},function(){zSetStatus('Speichern fehlgeschlagen, bitte erneut versuchen');});
   });
 }
-var ZWF=[['g','gewicht','Gewicht [t]'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['l','laenge','Länge [m]']];
+var ZWF=[['g','gewicht','Gewicht [t]'],['brMg','brMg','Bremsgewicht Mg'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['l','laenge','Länge [m]']];
 function zHasW(ice){return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
@@ -7710,8 +7710,8 @@ function zRenderWagen(){
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
-  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
-  var SUMK={g:'gewicht',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
+  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht Mg'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
+  var SUMK={g:'gewicht',brMg:'brMg',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
   var CW=124,LW=116,SW=92;
   var inner=el('div',{class:'zwg-in'}),warn=el('div',{class:'zwg-warn'});
   var cells=[],btns=[],sumTd={};
