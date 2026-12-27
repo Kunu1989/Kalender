@@ -1171,6 +1171,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .search{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:0 14px;min-height:46px;margin-bottom:12px;box-shadow:var(--shadow);color:var(--muted)}
 #view-info .search input{flex:1;min-width:0;border:0;background:transparent;outline:0;color:var(--fg);min-height:44px}
 #view-info .search:focus-within{outline:2px solid var(--accent)}
+#view-info #i-list{overflow-anchor:none}
 #view-info .ist{background:var(--surface);border-radius:16px;margin-bottom:9px;box-shadow:var(--shadow);overflow:hidden}
 #view-info .ist.open{outline:2px solid var(--accent)}
 #view-info .shw{display:flex;align-items:center;gap:6px;padding-right:8px}
@@ -7241,7 +7242,13 @@ function deleteStation(){
 function changed(){scheduleSave();render();}
 
 function toggle(id){
-  var go=function(){S.openId=S.openId===id?null:id;render();};
+  /* angetippte Kachel bleibt an derselben Stelle auf dem Bildschirm, auch wenn eine andere darüber zugeklappt wird */
+  var go=function(){
+    var a=document.getElementById('st-'+id),t0=a?a.getBoundingClientRect().top:null;
+    S.openId=S.openId===id?null:id;render();
+    var b=document.getElementById('st-'+id);
+    if(t0!==null&&b){var d=b.getBoundingClientRect().top-t0;if(d)window.scrollBy(0,d);}
+  };
   if(S.editId){if(S.editId===id)return;finishEdit().then(function(){S.openId=id;render();});}else go();
 }
 
@@ -7318,7 +7325,7 @@ function editBody(){
 
 function stationEl(s,editing){
   var open=S.openId===s.id||editing;
-  var wrap=el('section',{class:'ist'+(open?' open':'')});
+  var wrap=el('section',{class:'ist'+(open?' open':''),id:'st-'+s.id});
   var tg=function(){toggle(s.id);};
   wrap.append(el('div',{class:'shw'},
     el('button',{class:'sh',type:'button','aria-expanded':String(open),'aria-controls':'p-'+s.id,onclick:tg},el('span',{class:'sn',text:s.name||'Neuer Bahnhof'})),
@@ -7334,6 +7341,11 @@ function matches(s,q){
 function stateBox(title,text,btn){return el('div',{class:'state'},el('strong',{text:title}),text,btn||null);}
 
 function render(){
+  var y=window.scrollY;
+  renderIn();
+  if(window.scrollY!==y)window.scrollTo(0,y);
+}
+function renderIn(){
   $list.replaceChildren();
   $add.hidden=!S.canWrite;
   if(S.canWrite&&!$add.firstChild){$add.append(icon('plus'),'Bahnhof');}
