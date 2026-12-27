@@ -1251,6 +1251,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwarn{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;font-weight:600}
 #view-info .zbar{position:fixed;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 32px));background:var(--accent);color:var(--accent-fg);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(20,40,70,.28);z-index:5}
 #view-info .zbar[hidden]{display:none}
+@media (min-width:700px){#view-info .zbar{position:sticky;left:auto;transform:none;margin:16px auto 0;width:min(640px,100%);bottom:12px}#view-info #iv-schl:not([hidden]){display:flex;flex-direction:column;min-height:100vh;padding-bottom:12px}#view-info #iv-schl .zbar{margin-top:auto}#view-info #iv-schl>#z-rechner{margin-bottom:16px}}
 #view-info .zbs{font-size:12px;opacity:.85}
 #view-info .zbn{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #view-info .zbn.sm{font-size:24px;line-height:1.2}
