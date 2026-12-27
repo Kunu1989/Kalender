@@ -7627,9 +7627,7 @@ function zWagonSvg(i,n,w){
     if(i===0)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
   }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','58');}
   sh.setAttribute('style',st);sv.append(sh);
-  var t=document.createElementNS(ZNS,'text');t.setAttribute('x','60');t.setAttribute('y',w.nr?'36':'40');t.setAttribute('text-anchor','middle');
-  t.setAttribute('style','font:700 26px system-ui,sans-serif;fill:var(--muted)');t.textContent=(i+1)+'.';sv.append(t);
-  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','54');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:600 11px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
+  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 13px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
   return sv;
 }
 function zRenderWagen(){
@@ -7644,7 +7642,6 @@ function zRenderWagen(){
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
-  $ze.append(el('div',{class:'hint',text:'Wagen antippen, dann seine Spalte ausfüllen. Grafik und Tabelle scrollen zusammen. Die Summen rechnet die App und trägt sie bei „'+ice.name+'“ ein.'}));
   var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
   var SUMK={g:'gewicht',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
   var CW=124,LW=116,SW=92;
