@@ -1159,7 +1159,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .icon svg path.f{fill:currentColor;stroke:none}
 #view-info .icon svg.signic{stroke-width:2.2}
 #view-info .imsg{margin:0 0 12px}
-@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}body[data-iv="urlaub"]{padding-left:24px}body[data-iv="urlaub"] .rail{display:none}#view-info .zbar{left:calc(50% + 62px)}}
+@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}body[data-iv="urlaub"]{padding-left:24px}body[data-iv="urlaub"] .rail{display:none}}
 #view-info .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #view-info button,#view-info input{font:inherit;color:inherit}
 #view-info .ibtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
@@ -1226,7 +1226,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 @media (prefers-reduced-motion:reduce){#view-info .chv .ico{transition:none}}
 #view-info .zcol{display:flex;flex-direction:column}
 #view-info .zcol .zstp{flex:none}
-#view-info #iv-schl{padding-bottom:120px}
+#view-info #iv-schl{padding-bottom:24px}
 #view-info .zverw{margin-top:14px;padding:22px 16px;border-radius:14px;background:var(--surface);text-align:center}
 #view-info .zvt{font-size:26px;font-weight:800;margin-top:6px;word-break:break-all}
 #view-info .zverw.nicht{background:var(--danger-soft);color:var(--danger)}
@@ -1250,11 +1250,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zv{font-size:14.5px;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #view-info .zs.mute .zv{font-weight:500;color:var(--muted)}
 #view-info .zwarn{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;font-weight:600}
-#view-info .zbar{position:fixed;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 32px));background:var(--accent);color:var(--accent-fg);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(20,40,70,.28);z-index:5}
+#view-info .zbar{position:static;margin:12px 0 0;width:auto;background:var(--accent);color:var(--accent-fg);border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(20,40,70,.28)}
 #view-info .zbar[hidden]{display:none}
 #view-info .zt{white-space:pre-line}
-@media not all and (min-width:700px) and (min-device-height:480px){#view-info .zbar{bottom:calc(80px + env(safe-area-inset-bottom,0px))}#view-info #iv-schl{padding-bottom:190px}}
-@media (min-width:700px){#view-info .zbar{position:sticky;left:auto;transform:none;margin:16px auto 0;width:min(640px,100%);bottom:12px}#view-info #iv-schl:not([hidden]){display:flex;flex-direction:column;min-height:100vh;padding-bottom:12px}#view-info #iv-schl .zbar{margin-top:auto}#view-info #iv-schl>#z-rechner{margin-bottom:16px}}
 #view-info .zbs{font-size:12px;opacity:.85}
 #view-info .zbn{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #view-info .zbn.sm{font-size:24px;line-height:1.2}
@@ -7472,8 +7470,8 @@ function zCalc(ice,lok,off){
   if(ice.half){nb=Math.floor(b/2);r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:b+' / 2 = '+nb});b=nb;r.v.s2=b;}
   else r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:'entfällt',mute:true});
   var L=ice.laenge||0,n=L>400?Math.ceil((L-400)/10):0;
-  if(n>0){nb=Math.floor(b*(100-n)/100);r.steps.push({n:'3',t:'Zug länger als 400 m: −1 % je angefangene 10 m',v:L+' m → '+n+' × −1 %: '+b+' × '+fmt((100-n)/100)+' = '+nb});b=nb;}
-  else r.steps.push({n:'3',t:'Zug länger als 400 m: −1 % je angefangene 10 m',v:L+' m → kein Abzug',mute:true});
+  if(n>0){nb=Math.floor(b*(100-n)/100);r.steps.push({n:'3',t:'Zug länger als 400 m:\n−1 % je angefangene 10 m',v:L+' m → '+n+' × −1 %: '+b+' × '+fmt((100-n)/100)+' = '+nb});b=nb;}
+  else r.steps.push({n:'3',t:'Zug länger als 400 m:\n−1 % je angefangene 10 m',v:L+' m → kein Abzug',mute:true});
   r.v.s3=b;
   var brh=Math.floor((b+s1)*100/(ice.gewicht+lok.gewicht));r.v.s4=brh;
   r.steps.push({n:'4',t:'(Bremsgewicht ICE + Lok)\n× 100 / (Gewicht ICE + Lok) = Brh',v:'('+b+' + '+s1+') × 100 / ('+ice.gewicht+' + '+lok.gewicht+') = '+brh});
