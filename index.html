@@ -1293,6 +1293,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zcfg input[type=checkbox]:disabled{opacity:.4}
 #view-info .zcfg input[type=checkbox]:disabled:not(:checked)::after{content:''}
 #view-info .zcfg input[type=checkbox].rx:disabled:not(:checked)::after{content:'✕';color:var(--danger)}
+#view-info .zc2{display:inline-flex;gap:4px}
+#view-info .zc2 input[type=checkbox]{width:24px!important;height:24px!important;border-radius:6px!important;font-size:15px!important}
 #view-info .zcfg input[type=checkbox].rx{border-color:var(--danger);opacity:.85}
 #view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 2px;font-size:13px;text-align:center;color:var(--fg);box-sizing:border-box}
 #view-info .zwg-in td.on,#view-info .zwg-in th.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
@@ -7550,7 +7552,9 @@ function zStep(label,of,val,on){
 var Z_VERW={i403:'493.0403Z02V01',i403d:'493.0403Z02V01'};
 /* Konfiguration je ICE: welche Wagen fehlen (abs) und bei welchen die Bremse aus ist (off), nach Wagenindex */
 Z.cfg={};
-function zCfg(id){var c=Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});if(!c.dyn)c.dyn={};if(!c.mg)c.mg={};return c;}
+function zCfg(id){var c=Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});if(!c.dyn)c.dyn={};if(!c.mg)c.mg={};if(!c.offK)c.offK={};if(!c.dynK)c.dynK={};return c;}
+function zK(o,i){return o&&o[i]||[false,false];}
+function zKn(o,i){var k=zK(o,i);return (k[0]?1:0)+(k[1]?1:0);}
 /* 401 und 402: Konfiguration mit dynamischer Bremse (nur Endwagen), Druckluftbremse und Mg-Bremse (nicht Endwagen) */
 function zIs4012(ice){return /^40[12]/.test(ice.name||'');}
 function zEff(ice,cfg,keine){
@@ -7566,9 +7570,14 @@ function zEff(ice,cfg,keine){
   });
   ice.wagen.forEach(function(w,i){
     if(cfg.abs[i]){nAbs++;return;}
+    if(x4&&w.e){
+      var kd=zKn(cfg.offK,i),ky=zKn(cfg.dynK,i);
+      if(kd){nOff+=kd;offB+=kd/2*(keine?(w.brRE||0)+(w.brMg||0):(w[P?'brP':'brR']||0));}
+      if(ky&&kd<2){nDyn+=ky;if(keine)offB+=ky/2*(w.brRE||0);}
+      return;
+    }
     if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
     if(x4){
-      if(w.e&&cfg.dyn&&cfg.dyn[i]){nDyn++;if(keine)offB+=w.brRE||0;}
       if(!w.e&&cfg.mg&&cfg.mg[i]){nMg++;if(keine)offB+=w.brMg||0;}
     }
   });
@@ -7581,7 +7590,7 @@ function zRenderCfg(ice,cfg){
   var sc=el('div',{class:'zwg-sc'}),inner=el('div',{class:'zwg-in'});
   var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
   W.forEach(function(w,i){
-    var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+(cfg.off[i]?' off':''),style:'width:'+CW+'px'});
+    var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+((cfg.off[i]||zKn(cfg.offK,i)||zKn(cfg.dynK,i))?' off':''),style:'width:'+CW+'px'});
     b.append(zWagonSvg(W,i,{nr:''}));gfx.append(b);
   });
   inner.append(gfx);
@@ -7606,16 +7615,24 @@ function zRenderCfg(ice,cfg){
   function redraw(sc0){var sl=sc0.scrollLeft,sy=window.scrollY;zRenderRechner();var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);}
   if(zIs4012(ice)){
     /* Zustand je Wagen: vorhanden -> Druckluft -> Mg; rotes Kreuz, wenn aus oder durch eine Vorstufe aus */
-    function st(i){var v=!cfg.abs[i],d=v&&!cfg.off[i];return {v:v,d:d,dyn:v&&!cfg.dyn[i],mg:d&&!cfg.mg[i]};}
+    function st(i){var v=!cfg.abs[i],d=v&&!cfg.off[i];return {v:v,d:d,mg:d&&!cfg.mg[i]};}
     function box(label,i,on,forced,fn){
       var c=el('input',{type:'checkbox','aria-label':label+' Wagen '+(i+1),disabled:forced});
       c.checked=on;if(forced&&!on)c.className='rx';
       c.addEventListener('change',function(){fn(c.checked);redraw(sc);});
       return c;
     }
+    /* Endwagen (Tk): zwei Haken, je einer pro Hälfte */
+    function two(label,i,store,v){
+      var wrap=el('span',{class:'zc2'});
+      [0,1].forEach(function(k){
+        wrap.append(box(label+' '+(k+1),i,!zK(store,i)[k],!v,function(on){var a=zK(store,i).slice();a[k]=!on;store[i]=a;}));
+      });
+      return wrap;
+    }
     chk('Vorhanden?','abs',function(){return false;});
-    row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Dynamische Bremse',i,s.dyn,!s.v,function(on){if(on)delete cfg.dyn[i];else cfg.dyn[i]=true;});});
-    row('Druckluftbremse',function(w,i){var s=st(i);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
+    row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v);});
+    row('Druckluftbremse',function(w,i){var s=st(i);if(w.e)return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
     row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
   }else{
   chk('Vorhanden?','abs',function(){return false;});
