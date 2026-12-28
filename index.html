@@ -7572,13 +7572,13 @@ function zEff(ice,cfg,keine){
     if(cfg.abs[i]){nAbs++;return;}
     if(x4&&w.e){
       var kd=zKn(cfg.offK,i),ky=zKn(cfg.dynK,i);
-      if(kd){nOff+=kd;offB+=kd/2*(keine?(w.brRE||0)+(w.brMg||0):(w[P?'brP':'brR']||0));}
+      if(kd){nOff+=kd;offB+=kd/2*(keine?(w.brMg||0):(w[P?'brP':'brR']||0));}
       if(ky&&kd<2&&keine){nDyn+=ky;offB+=ky/2*(w.brRE||0);}
       return;
     }
-    if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
+    if(cfg.off[i]){nOff++;if(keine)offB+=x4?(w.brMg||0):(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
     if(x4){
-      if(!w.e&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=w.brMg||0;}
+      if(!w.e&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=Math.max(0,(w.brMg||0)-(w.brR||0));}
     }
   });
   sumRE();
