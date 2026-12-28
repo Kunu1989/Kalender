@@ -355,7 +355,16 @@ body {
   body.dr-open #dr-bg { opacity: 1; pointer-events: auto; }
   body.dr-open #dr { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
   body.dr-open { overflow: hidden; }
-  #dr h2 { margin: 4px 10px 12px; font-size: 18px; }
+  #dr h2 { margin: 4px 12px 12px; font-size: 18px; }
+  #dr .dr-acc { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #dr .dr-acc svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #dr .dr-acc .chev { margin-left: auto; stroke: var(--muted); transition: transform .2s; }
+  #dr .dr-acc[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #dr .dr-acc:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+  #dr .dr-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  #dr .dr-sub.open { grid-template-rows: 1fr; }
+  #dr .dr-sub > div { overflow: hidden; min-height: 0; padding-left: 14px; }
+  #dr .dr-sub:not(.open) a { visibility: hidden; }
   #dr a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   #dr a svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
@@ -8626,18 +8635,37 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function () {
   var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px)');
   var rail = document.querySelector('nav.rail'); if (!rail) return;
-  var NAMES = { start: 'Start', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihen', statistik: 'Statistik', info: 'Info', verwaltung: 'Verwaltung' };
-  var ORDER = ['start', 'fahrt', 'monat', 'strecke', 'baureihen', 'statistik', 'info', 'verwaltung'];
+  var NAMES = { start: 'Start', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihe', statistik: 'Statistik', verwaltung: 'Verwaltung' };
+  NAMES.baureihen = 'Baureihen';
   var bg = document.createElement('div'); bg.id = 'dr-bg';
   var dr = document.createElement('aside'); dr.id = 'dr'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-label', 'Menü');
   var h = document.createElement('h2'); h.textContent = 'Fahrtenkalender'; dr.appendChild(h);
-  ORDER.forEach(function (k) {
-    var src = rail.querySelector('a[data-rv="' + k + '"]'); if (!src) return;
-    var a = document.createElement('a'); a.href = src.getAttribute('href'); a.dataset.rv = k;
-    a.appendChild(src.querySelector('svg').cloneNode(true));
-    var t = document.createElement('span'); t.textContent = NAMES[k]; a.appendChild(t);
-    dr.appendChild(a);
+  function link(href, label, svgSrc, rv, vws) {
+    var a = document.createElement('a'); a.href = href; if (rv) a.dataset.rv = rv; if (vws) a.dataset.vws = vws;
+    if (svgSrc) a.appendChild(svgSrc.cloneNode(true));
+    var t = document.createElement('span'); t.textContent = label; a.appendChild(t); return a;
+  }
+  function sub(sel) { var x = document.querySelector('#view-start .st-sub a' + sel); return x ? x.querySelector('svg') : null; }
+  function mainLink(k) { var src = rail.querySelector('a[data-rv="' + k + '"]'); return src ? link(src.getAttribute('href'), NAMES[k], src.querySelector('svg'), k) : null; }
+  ['start', 'fahrt', 'monat', 'strecke', 'baureihen', 'statistik'].forEach(function (k) { var a = mainLink(k); if (a) dr.appendChild(a); });
+  /* alle Punkte von Info direkt aufgeführt */
+  [['#info-urlaub', 'Urlaub'], ['#info-schleppen', 'Bremsberechnung'], ['#info-ne5', 'Ne 5'], ['#info-azubis', 'Fragen an Azubis'], ['#info-ausbilder', 'Fragen an Ausbilder']].forEach(function (x) {
+    dr.appendChild(link(x[0], x[1], sub('[href="' + x[0] + '"]')));
   });
+  /* Verwaltung klappt nach unten auf */
+  var vwSrc = rail.querySelector('a[data-rv="verwaltung"]');
+  var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'dr-acc'; vb.setAttribute('aria-expanded', 'false'); vb.setAttribute('aria-controls', 'dr-vw');
+  if (vwSrc) vb.appendChild(vwSrc.querySelector('svg').cloneNode(true));
+  var vt = document.createElement('span'); vt.textContent = 'Verwaltung'; vb.appendChild(vt);
+  vb.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+  dr.appendChild(vb);
+  var vw = document.createElement('div'); vw.id = 'dr-vw'; vw.className = 'dr-sub'; var vwi = document.createElement('div'); vw.appendChild(vwi);
+  [['#verwaltung', 'Abgleich', 'sync'], ['#verwaltung', 'Sicherung', 'bk'], ['#verwaltung', 'PDF-Export', 'xp'], ['#datenpruefung', 'Datenprüfung', '']].forEach(function (x) {
+    vwi.appendChild(link(x[0], x[1], sub(x[2] ? '[data-vws="' + x[2] + '"]' : '[href="#datenpruefung"]'), '', x[2]));
+  });
+  dr.appendChild(vw);
+  function accSet(on) { vw.classList.toggle('open', on); vb.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  vb.addEventListener('click', function () { accSet(!vw.classList.contains('open')); });
   document.body.appendChild(bg); document.body.appendChild(dr);
   var btns = [], last = null;
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
@@ -8651,8 +8679,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function open(from) {
     if (!mq.matches) return;
     last = from || null;
-    var c = cur();
-    [].forEach.call(dr.querySelectorAll('a'), function (a) { if (a.dataset.rv === c) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var c = cur(), hh = location.hash;
+    [].forEach.call(dr.querySelectorAll('a'), function (a) {
+      var on = a.dataset.rv ? (a.dataset.rv === c) : (!a.dataset.vws && a.getAttribute('href') === hh);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    accSet(c === 'verwaltung');
     document.body.classList.add('dr-open');
     btns.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
     var f = dr.querySelector('a[aria-current="page"]') || dr.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
@@ -8664,12 +8696,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (refocus && last && last.offsetParent) last.focus({ preventScroll: true });
   }
   bg.addEventListener('click', function () { close(true); });
-  dr.addEventListener('click', function (e) { if (e.target.closest('a')) close(false); });
+  dr.addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    if (a.dataset.vws !== undefined && a.hasAttribute('data-vws')) window.FKVWSUB = a.dataset.vws;
+    var same = a.getAttribute('href') === location.hash;
+    close(false);
+    if (same) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+  });
   document.addEventListener('keydown', function (e) {
     if (!document.body.classList.contains('dr-open')) return;
     if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
     if (e.key === 'Tab') {
-      var fs = dr.querySelectorAll('a'); if (!fs.length) return;
+      var fs = dr.querySelectorAll('a,button'); if (!fs.length) return;
       var f = fs[0], l = fs[fs.length - 1];
       if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); }
       else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); }
