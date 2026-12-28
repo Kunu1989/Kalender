@@ -7684,7 +7684,7 @@ function zGrow(ice){
 /* Felder der Wagenliste: bei 401 und 402 zusätzlich Bremsgewicht in R+E */
 function zWFor(ice){
   if(!/^40[12]/.test(ice.name||''))return ZWF;
-  var o=ZWF.slice(),k=o.findIndex(function(f){return f[0]==='brR';});o.splice(k+1,0,['brRE','brRE','Bremsgewicht R+E']);return o;
+  var o=ZWF.slice(),k=o.findIndex(function(f){return f[0]==='brMg';});o.splice(k,0,['brRE','brRE','Bremsgewicht R+E']);return o;
 }
 function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
@@ -7733,7 +7733,8 @@ function zRenderWagen(){
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
-  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht R+Mg'],['brR','num','Bremsgewicht R']].concat(zWFor(ice).some(function(f){return f[0]==='brRE';})?[['brRE','num','Bremsgewicht R+E']]:[],[['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']]);
+  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht R+Mg'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
+  if(zWFor(ice).some(function(f){return f[0]==='brRE';}))FL.splice(3,0,['brRE','num','Bremsgewicht R+E']);
   var SUMK={g:'gewicht',brMg:'brMg',brRE:'brRE',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
   var CW=64,LW=116,SW=92;
   var inner=el('div',{class:'zwg-in'}),warn=el('div',{class:'zwg-warn'});
