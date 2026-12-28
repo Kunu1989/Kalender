@@ -8649,7 +8649,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function mainLink(k) { var src = rail.querySelector('a[data-rv="' + k + '"]'); return src ? link(src.getAttribute('href'), NAMES[k], src.querySelector('svg'), k) : null; }
   ['start', 'fahrt', 'monat', 'strecke', 'baureihen', 'statistik'].forEach(function (k) { var a = mainLink(k); if (a) dr.appendChild(a); });
   /* alle Punkte von Info direkt aufgeführt */
-  [['#info-urlaub', 'Urlaub'], ['#info-schleppen', 'Bremsberechnung'], ['#info-ne5', 'Ne 5'], ['#info-azubis', 'Fragen an Azubis'], ['#info-ausbilder', 'Fragen an Ausbilder']].forEach(function (x) {
+  dr.appendChild(link('#datenpruefung', 'Datenprüfung', sub('[href="#datenpruefung"]')));
+  [['#info-ne5', 'Ne 5'], ['#info-azubis', 'Fragen an Azubis'], ['#info-ausbilder', 'Fragen an Ausbilder'], ['#info-urlaub', 'Urlaub'], ['#info-schleppen', 'Bremsberechnung']].forEach(function (x) {
     dr.appendChild(link(x[0], x[1], sub('[href="' + x[0] + '"]')));
   });
   /* Verwaltung klappt nach unten auf */
@@ -8660,8 +8661,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   vb.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
   dr.appendChild(vb);
   var vw = document.createElement('div'); vw.id = 'dr-vw'; vw.className = 'dr-sub'; var vwi = document.createElement('div'); vw.appendChild(vwi);
-  [['#verwaltung', 'Abgleich', 'sync'], ['#verwaltung', 'Sicherung', 'bk'], ['#verwaltung', 'PDF-Export', 'xp'], ['#datenpruefung', 'Datenprüfung', '']].forEach(function (x) {
-    vwi.appendChild(link(x[0], x[1], sub(x[2] ? '[data-vws="' + x[2] + '"]' : '[href="#datenpruefung"]'), '', x[2]));
+  [['#verwaltung', 'Abgleich', 'sync'], ['#verwaltung', 'Sicherung', 'bk'], ['#verwaltung', 'PDF-Export', 'xp'] ].forEach(function (x) {
+    vwi.appendChild(link(x[0], x[1], sub('[data-vws="' + x[2] + '"]'), '', x[2]));
   });
   dr.appendChild(vw);
   function accSet(on) { vw.classList.toggle('open', on); vb.setAttribute('aria-expanded', on ? 'true' : 'false'); }
