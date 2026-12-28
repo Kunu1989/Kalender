@@ -7558,7 +7558,7 @@ function zKn(o,i){var k=zK(o,i);return (k[0]?1:0)+(k[1]?1:0);}
 /* 401 und 402: Konfiguration mit dynamischer Bremse (nur Endwagen), Druckluftbremse und Mg-Bremse (nicht Endwagen) */
 function zIs4012(ice){return /^40[12]/.test(ice.name||'');}
 function zEff(ice,cfg,keine){
-  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,x4=zIs4012(ice);
+  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,dc=0,x4=zIs4012(ice);
   function sumRE(){e.brREMg=(e.brRE==null&&e.brMg==null)?null:Math.round(((e.brRE||0)+(e.brMg||0))*100)/100;}
   if(!zHasW(ice)){sumRE();return {ice:e,offB:0,nAbs:0,nOff:0,nDyn:0,nMg:0};}
   var P=ice.rechnet==='P',bk=P?'brP':'brR';
@@ -7573,7 +7573,10 @@ function zEff(ice,cfg,keine){
     if(x4&&w.e){
       var kd=zKn(cfg.offK,i),ky=zKn(cfg.dynK,i);
       if(kd){nOff+=kd;offB+=kd/2*(keine?(w.brMg||0):(w[P?'brP':'brR']||0));}
-      if(ky&&kd<2&&keine){nDyn+=ky;offB+=ky/2*(w.brRE||0);}
+      if(ky&&kd<2&&keine){
+        /* die ersten zwei ausgefallenen dynamischen Bremsen im Zug zählen nicht, ab der dritten: Differenz R+E minus R (je Haken die Hälfte) */
+        zK(cfg.dynK,i).forEach(function(off){if(!off)return;nDyn++;dc++;if(dc>2)offB+=Math.max(0,(w.brRE||0)-(w.brR||0))/2;});
+      }
       return;
     }
     if(cfg.off[i]){nOff++;if(keine)offB+=x4?(w.brMg||0):(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
