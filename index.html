@@ -7545,7 +7545,7 @@ function zEff(ice,cfg){
   var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0;
   if(!zHasW(ice))return {ice:e,offB:0,nAbs:0,nOff:0};
   var P=ice.rechnet==='P',bk=P?'brP':'brR';
-  ZWF.forEach(function(f){
+  zWFor(ice).forEach(function(f){
     var any=false,sum=0;
     ice.wagen.forEach(function(w,i){if(cfg.abs[i])return;if(w[f[0]]!=null){any=true;sum+=w[f[0]];}});
     var anyAll=ice.wagen.some(function(w){return w[f[0]]!=null;});
@@ -7681,6 +7681,11 @@ function zGrow(ice){
   var N=zNewList(ice);N[0]=Object.assign(N[0],W[0],{e:true});N[N.length-1]=Object.assign(N[N.length-1],W[1],{e:true});
   ice.wagen=N;
 }
+/* Felder der Wagenliste: bei 401 und 402 zusätzlich Bremsgewicht in R+E */
+function zWFor(ice){
+  if(!/^40[12]/.test(ice.name||''))return ZWF;
+  var o=ZWF.slice(),k=o.findIndex(function(f){return f[0]==='brR';});o.splice(k+1,0,['brRE','brRE','Bremsgewicht R+E']);return o;
+}
 function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
@@ -7694,7 +7699,7 @@ function zWMig(ice){
 function zWSum(ice){
   zWMig(ice);
   var o={},warn=[];
-  ZWF.forEach(function(f){
+  zWFor(ice).forEach(function(f){
     var any=false,miss=false,sum=0;
     ice.wagen.forEach(function(w){if(w[f[0]]==null)miss=true;else{any=true;sum+=w[f[0]];}});
     if(any){o[f[1]]=Math.round(sum*100)/100;if(miss)warn.push(f[2]);}
@@ -7728,8 +7733,8 @@ function zRenderWagen(){
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
-  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht R+Mg'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
-  var SUMK={g:'gewicht',brMg:'brMg',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
+  var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht R+Mg'],['brR','num','Bremsgewicht R']].concat(zWFor(ice).some(function(f){return f[0]==='brRE';})?[['brRE','num','Bremsgewicht R+E']]:[],[['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']]);
+  var SUMK={g:'gewicht',brMg:'brMg',brRE:'brRE',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
   var CW=64,LW=116,SW=92;
   var inner=el('div',{class:'zwg-in'}),warn=el('div',{class:'zwg-warn'});
   var cells=[],btns=[],sumTd={};
