@@ -7573,18 +7573,18 @@ function zEff(ice,cfg,keine){
     if(x4&&w.e){
       var kd=zKn(cfg.offK,i),ky=zKn(cfg.dynK,i);
       if(kd){nOff+=kd;offB+=kd/2*(keine?(w.brRE||0)+(w.brMg||0):(w[P?'brP':'brR']||0));}
-      if(ky&&kd<2){nDyn+=ky;if(keine)offB+=ky/2*(w.brRE||0);}
+      if(ky&&kd<2&&keine){nDyn+=ky;offB+=ky/2*(w.brRE||0);}
       return;
     }
     if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
     if(x4){
-      if(!w.e&&cfg.mg&&cfg.mg[i]){nMg++;if(keine)offB+=w.brMg||0;}
+      if(!w.e&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=w.brMg||0;}
     }
   });
   sumRE();
   return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff,nDyn:nDyn,nMg:nMg};
 }
-function zRenderCfg(ice,cfg){
+function zRenderCfg(ice,cfg,keine){
   var W=ice.wagen,n=W.length,LW=116,CW=64;
   var card=el('div',{class:'zcfg'});
   var sc=el('div',{class:'zwg-sc'}),inner=el('div',{class:'zwg-in'});
@@ -7631,9 +7631,9 @@ function zRenderCfg(ice,cfg){
       return wrap;
     }
     chk('Vorhanden?','abs',function(){return false;});
-    row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v);});
+    if(keine)row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v);});
     row('Druckluftbremse',function(w,i){var s=st(i);if(w.e)return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
-    row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
+    if(keine)row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
   }else{
   chk('Vorhanden?','abs',function(){return false;});
   chk('Bremsen','off',function(i){return !!cfg.abs[i];});
@@ -7670,7 +7670,7 @@ function zRenderRechner(){
     zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
   if(ice.hinweis&&!ice.nicht)$zr.append(el('div',{class:'zhint',text:'Hinweis: '+ice.hinweis}));
   $zr.append(el('div',{class:'zsec',text:'Konfiguration'}));
-  if(zHasW(ice))$zr.append(zRenderCfg(ice,cfg));
+  if(zHasW(ice))$zr.append(zRenderCfg(ice,cfg,!!lok.keine));
   else $zr.append(el('div',{class:'zhint',text:'Für '+ice.name+' gibt es noch keine Wagenliste. Unter „Daten bearbeiten“, Reiter ICE, anlegen.'}));
   $zr.append(el('div',{class:'zsec',text:'Rechenweg'}));
   if(r.nicht)$zr.append(el('div',{class:'zwarn',text:ice.hinweis||'Nicht erlaubt'}));
