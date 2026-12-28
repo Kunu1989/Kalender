@@ -7591,13 +7591,12 @@ function zRenderCfg(ice,cfg,keine){
   var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
   W.forEach(function(w,i){
     var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+((cfg.off[i]||zKn(cfg.offK,i)||zKn(cfg.dynK,i))?' off':''),style:'width:'+CW+'px'});
-    b.append(zWagonSvg(W,i,{nr:''}));gfx.append(b);
+    b.append(zWagonSvg(W,i,{nr:W[i].nr||''},true));gfx.append(b);
   });
   inner.append(gfx);
   var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));for(var i=0;i<n;i++)col.append(el('col',{style:'width:'+CW+'px'}));
   var tb=el('tbody');
   function row(label,fn){var tr=el('tr',null,el('th',{class:'fc',text:label}));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
-  row('Wagennummer',function(w){return el('span',{class:'zcv',text:w.nr||'–'});});
   row('Baureihe',function(w){return el('span',{class:'zcv',text:w.br||'–'});});
   function chk(label,key,dis){
     row(label,function(w,i){
@@ -7759,7 +7758,7 @@ function zWSum(ice){
 }
 function zWSync(ice){if(!zHasW(ice))return;var r=zWSum(ice);for(var k in r.v)ice[k]=r.v[k];}
 var ZNS='http://www.w3.org/2000/svg';
-function zWagonSvg(W,i,w){
+function zWagonSvg(W,i,w,big){
   var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','60');sv.setAttribute('height','32');sv.setAttribute('aria-hidden','true');
   var st='stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill)';
   var sh;
@@ -7769,7 +7768,7 @@ function zWagonSvg(W,i,w){
     if(i===0||W[i-1].e)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
   }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','58');}
   sh.setAttribute('style',st);sv.append(sh);
-  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 13px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
+  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y',big?'40':'38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 '+(big?(String(w.nr).length>7?20:24):13)+'px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
   return sv;
 }
 function zRenderWagen(){
