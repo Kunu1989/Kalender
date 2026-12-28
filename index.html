@@ -7500,6 +7500,14 @@ function zMerge(def,items){
 function zCalc(ice,lok,off){
   var r={steps:[],res:null,nicht:false,missing:false,v:{}};
   if(ice.nicht){r.nicht=true;return r;}
+  if(lok.keine){
+    var bk=ice.brREMg;
+    if(bk==null||ice.gewicht==null||!ice.gewicht){r.missing=true;return r;}
+    if(off.offB>0){var nk=Math.max(0,bk-off.offB);r.steps.push({n:'0',t:'Bremsen aus: Bremsgewicht der abgeschalteten Wagen abziehen',v:fmt(bk)+' − '+fmt(off.offB)+' = '+fmt(nk)});bk=nk;}
+    var bh=Math.floor(bk*100/ice.gewicht);
+    r.steps.push({n:'=',t:'Ohne Schlepplok:\nBremsgewicht R+E+Mg × 100 / Gewicht\n(abgerundet)',v:fmt(bk)+' × 100 / '+fmt(ice.gewicht)+' = '+bh});
+    r.res=bh;r.v.s5=bh;return r;
+  }
   var P=ice.rechnet==='P',bl=P?'P':'R',b=P?ice.brP:ice.brR;
   if(b==null||ice.gewicht==null||lok.brG==null||lok.gewicht==null){r.missing=true;return r;}
   var nb;
@@ -7541,9 +7549,10 @@ var Z_VERW={i403:'493.0403Z02V01',i403d:'493.0403Z02V01'};
 /* Konfiguration je ICE: welche Wagen fehlen (abs) und bei welchen die Bremse aus ist (off), nach Wagenindex */
 Z.cfg={};
 function zCfg(id){return Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});}
-function zEff(ice,cfg){
+function zEff(ice,cfg,keine){
   var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0;
-  if(!zHasW(ice))return {ice:e,offB:0,nAbs:0,nOff:0};
+  function sumRE(){e.brREMg=(e.brRE==null&&e.brMg==null)?null:Math.round(((e.brRE||0)+(e.brMg||0))*100)/100;}
+  if(!zHasW(ice)){sumRE();return {ice:e,offB:0,nAbs:0,nOff:0};}
   var P=ice.rechnet==='P',bk=P?'brP':'brR';
   zWFor(ice).forEach(function(f){
     var any=false,sum=0;
@@ -7553,8 +7562,9 @@ function zEff(ice,cfg){
   });
   ice.wagen.forEach(function(w,i){
     if(cfg.abs[i]){nAbs++;return;}
-    if(cfg.off[i]){nOff++;if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];}
+    if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];}
   });
+  sumRE();
   return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff};
 }
 function zRenderCfg(ice,cfg){
@@ -7611,7 +7621,7 @@ function zRenderRechner(){
     $zbar.textContent='';$zbar.hidden=true;
     return;
   }
-  var cfg=zCfg(ice.id),eff=zEff(ice,cfg);
+  var cfg=zCfg(ice.id),eff=zEff(ice,cfg,!!lok.keine);
   var r=zCalc(eff.ice,lok,{dl:0,mg:Z.mg,offB:eff.offB});
   $zr.textContent='';
   $zr.append(el('div',{class:'izrow'},
