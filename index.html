@@ -7564,7 +7564,7 @@ function zRenderCfg(ice,cfg){
   var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
   W.forEach(function(w,i){
     var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+(cfg.off[i]?' off':''),style:'width:'+CW+'px'});
-    b.append(zWagonSvg(i,n,{nr:''}));gfx.append(b);
+    b.append(zWagonSvg(W,i,{nr:''}));gfx.append(b);
   });
   inner.append(gfx);
   var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));for(var i=0;i<n;i++)col.append(el('col',{style:'width:'+CW+'px'}));
@@ -7663,14 +7663,25 @@ function zSave(){
   });
 }
 var ZWF=[['g','gewicht','Gewicht [t]'],['brMg','brMg','Bremsgewicht Mg'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['l','laenge','Länge [m]']];
-function zHasW(ice){return !!(ice.wagen&&ice.wagen.length);}
+/* Grundaufbau: DT = zwei Einheiten (Endwagen, Wagen, Endwagen, Endwagen, Wagen, Endwagen) */
+function zNewList(ice){
+  var ends=/ DT$/.test(ice.name||'')?[1,0,1,1,0,1]:[1,1];
+  return ends.map(function(e){return {nr:'',br:'',e:!!e};});
+}
+/* Endwagen kennzeichnen (Listen ohne Kennzeichnung: erster und letzter Wagen) */
+function zEnds(ice){
+  var W=ice.wagen;if(!W||!W.length)return;
+  if(W.some(function(w){return w.e!==undefined;}))return;
+  W.forEach(function(w,i){w.e=(i===0||i===W.length-1);});
+}
+function zHasW(ice){if(ice.wagen===undefined&&/ DT$/.test(ice.name||''))ice.wagen=zNewList(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
   if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
   var out=[];
   ice.wagen.forEach(function(w){var n=w.a==null?1:w.a;for(var i=0;i<n;i++)out.push({nr:'',br:w.n||'',g:w.g,brR:w.brR,brP:w.brP,ach:w.ach,l:w.l});});
   while(out.length<2)out.push({nr:'',br:''});
-  ice.wagen=out;
+  ice.wagen=out;zEnds(ice);
 }
 /* Summen der Wagenliste (nur Felder, die mindestens ein Wagen hat) */
 function zWSum(ice){
@@ -7685,14 +7696,14 @@ function zWSum(ice){
 }
 function zWSync(ice){if(!zHasW(ice))return;var r=zWSum(ice);for(var k in r.v)ice[k]=r.v[k];}
 var ZNS='http://www.w3.org/2000/svg';
-function zWagonSvg(i,n,w){
+function zWagonSvg(W,i,w){
   var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','120');sv.setAttribute('height','64');sv.setAttribute('aria-hidden','true');
   var st='stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill)';
   var sh;
-  if(i===0||i===n-1){
+  if(W[i].e){
     sh=document.createElementNS(ZNS,'path');
     sh.setAttribute('d','M3 3H66C90 3 106 14 115 42Q118 54 108 61H3Z');
-    if(i===0)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
+    if(i===0||W[i-1].e)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
   }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','58');}
   sh.setAttribute('style',st);sv.append(sh);
   if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 13px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
@@ -7706,7 +7717,7 @@ function zRenderWagen(){
   $ze.append(el('div',{class:'zstat',id:'z-stat'}));
   if(!ice.wagen||!ice.wagen.length){
     $ze.append(el('div',{class:'hint',text:'Noch keine Wagenliste. Beim Anlegen entstehen zwei Endwagen, dazwischen fügst du Wagen hinzu. Die Summen trägt die App dann bei „'+ice.name+'“ ein.'}));
-    $ze.append(el('button',{type:'button',class:'zwg-add',disabled:dis,text:'Wagenliste anlegen',onclick:function(){ice.wagen=[{nr:'',br:''},{nr:'',br:''}];Z.wsel=0;zMark('ice');zRenderWagen();}}));
+    $ze.append(el('button',{type:'button',class:'zwg-add',disabled:dis,text:'Wagenliste anlegen',onclick:function(){ice.wagen=zNewList(ice);Z.wsel=0;zMark('ice');zRenderWagen();}}));
     return;
   }
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
@@ -7719,7 +7730,7 @@ function zRenderWagen(){
     Z.wsel=i;
     btns.forEach(function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false');});
     cells.forEach(function(col,k){col.forEach(function(c){c.classList.toggle('on',k===i);});});
-    rmv.disabled=dis||i===0||i===W.length-1;
+    rmv.disabled=dis||!!W[i].e;
     if(scroll&&btns[i])btns[i].scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function paintSum(){
@@ -7733,15 +7744,15 @@ function zRenderWagen(){
     var n=W.length;
     var gfx=el('div',{class:'zwg-gfx',role:'list'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
     W.forEach(function(w,i){
-      var b=el('button',{type:'button',class:'zwg-w',role:'listitem',style:'width:'+CW+'px','aria-label':'Wagen '+(i+1)+(i===0||i===n-1?' (Endwagen)':'')+(w.nr?' '+w.nr:''),onclick:function(){sel(i,true);}});
-      b.append(zWagonSvg(i,n,w));gfx.append(b);btns.push(b);cells.push([]);
+      var b=el('button',{type:'button',class:'zwg-w',role:'listitem',style:'width:'+CW+'px','aria-label':'Wagen '+(i+1)+(w.e?' (Endwagen)':'')+(w.nr?' '+w.nr:''),onclick:function(){sel(i,true);}});
+      b.append(zWagonSvg(W,i,w));gfx.append(b);btns.push(b);cells.push([]);
     });
     inner.append(gfx);
     var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));
     for(var i=0;i<n;i++)col.append(el('col',{style:'width:'+CW+'px'}));
     col.append(el('col',{style:'width:'+SW+'px'}));
     var head=el('tr',null,el('th',{class:'fc',text:'Wagen'}));
-    W.forEach(function(w,i){var th=el('th',{text:i===0||i===n-1?'Endwagen':'Wagen'});head.append(th);cells[i].push(th);});
+    W.forEach(function(w,i){var th=el('th',{text:w.e?'Endwagen':'Wagen'});head.append(th);cells[i].push(th);});
     head.append(el('th',{class:'sum',text:'Summe'}));
     var tb=el('tbody');
     FL.forEach(function(f){
@@ -7752,7 +7763,7 @@ function zRenderWagen(){
           onfocus:function(){sel(i,false);},
           oninput:function(e){
             if(f[1]==='num')w[f[0]]=zNum(e.target.value);else w[f[0]]=e.target.value;
-            if(f[0]==='nr'){var nb=btns[i],ns=zWagonSvg(i,n,w);nb.replaceChild(ns,nb.firstChild);nb.setAttribute('aria-label','Wagen '+(i+1)+(w.nr?' '+w.nr:''));}
+            if(f[0]==='nr'){var nb=btns[i],ns=zWagonSvg(W,i,w);nb.replaceChild(ns,nb.firstChild);nb.setAttribute('aria-label','Wagen '+(i+1)+(w.nr?' '+w.nr:''));}
             changed();
           }});
         td.append(inp);tr.append(td);cells[i].push(td);
@@ -7764,11 +7775,11 @@ function zRenderWagen(){
     paintSum();sel(Z.wsel,false);
   }
   var add=el('button',{type:'button',class:'zwg-btn2',disabled:dis,text:'+ Wagen',onclick:function(){
-    var at=Math.min(Z.wsel,W.length-2);if(at<0)at=0;
-    W.splice(at+1,0,{nr:'',br:''});Z.wsel=at+1;paint();sel(Z.wsel,true);zMark('ice');
+    var at=Z.wsel;if(W[at].e&&at>0&&!W[at-1].e)at--;
+    W.splice(at+1,0,{nr:'',br:'',e:false});Z.wsel=at+1;paint();sel(Z.wsel,true);zMark('ice');
   }});
   var rmv=el('button',{type:'button',class:'zwg-btn2 rm',disabled:dis,text:'Wagen entfernen',onclick:function(){
-    var i=Z.wsel;if(i===0||i===W.length-1)return;
+    var i=Z.wsel;if(W[i].e)return;
     W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paint();sel(Z.wsel,true);
   }});
   $ze.append(el('div',{class:'zwg-bt'},add,rmv));
