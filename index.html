@@ -7741,7 +7741,18 @@ function zWFor(ice){
   if(!/^40[12]/.test(ice.name||''))return ZWF;
   var o=ZWF.slice(),k=o.findIndex(function(f){return f[0]==='brMg';});o.splice(k,0,['brRE','brRE','Bremsgewicht R+E']);return o;
 }
-function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
+/* 402 DT: solange die Liste leer ist, werden alle Werte von 402 in beide Züge eingetragen (Wagennummern bleiben leer) */
+var ZWV=['br','g','brMg','brRE','brR','brP','ach','l'];
+function zWEmpty(w){return !ZWV.concat(['nr']).some(function(k){return w[k]!=null&&w[k]!=='';});}
+function zDtFrom402(dt){
+  var src=(Z.ice||[]).filter(function(x){return x.name==='402';})[0];
+  if(!src||!src.wagen||!src.wagen.length)return;
+  if(dt.wagen&&!dt.wagen.every(zWEmpty))return;
+  if(src.wagen.every(zWEmpty))return;
+  var one=function(){return src.wagen.map(function(w){var o={nr:'',e:!!w.e};ZWV.forEach(function(k){o[k]=w[k]==null?(k==='br'?'':undefined):w[k];});return o;});};
+  dt.wagen=one().concat(one());
+}
+function zHasW(ice){if(ice.name==='402 DT')zDtFrom402(ice);if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
   if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
