@@ -1278,7 +1278,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-btn2.rm{color:var(--danger)}
 #view-info .zwg-btn2:disabled{opacity:.45}
 #view-info .zwg-in table{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13.5px}
-#view-info .zwg-in th,#view-info .zwg-in td{padding:5px 8px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center;vertical-align:middle}
+#view-info .zwg-in th,#view-info .zwg-in td{padding:5px 3px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center;vertical-align:middle}
 #view-info .zwg-in th.fc{position:sticky;left:0;z-index:2;text-align:left;background:var(--surface2);font-weight:600;font-size:13px;border-right:2px solid var(--line);white-space:normal}
 #view-info .zwg-in thead th{font-size:12px;color:var(--muted);font-weight:600}
 #view-info .zwg-w.abs{opacity:.28}
@@ -1292,7 +1292,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zcfg input[type=checkbox]:not(:checked):not(:disabled){border-color:var(--danger)}
 #view-info .zcfg input[type=checkbox]:disabled{opacity:.4}
 #view-info .zcfg input[type=checkbox]:disabled:not(:checked)::after{content:''}
-#view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 8px;text-align:center;color:var(--fg);box-sizing:border-box}
+#view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 2px;font-size:13px;text-align:center;color:var(--fg);box-sizing:border-box}
 #view-info .zwg-in td.on,#view-info .zwg-in th.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #view-info .zwg-in .sum{font-weight:700;border-left:2px solid var(--line)}
 #view-info .zwg-warn{font-size:13px;color:var(--danger);font-weight:600;margin:8px 2px}
@@ -7558,7 +7558,7 @@ function zEff(ice,cfg){
   return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff};
 }
 function zRenderCfg(ice,cfg){
-  var W=ice.wagen,n=W.length,LW=116,CW=124;
+  var W=ice.wagen,n=W.length,LW=116,CW=64;
   var card=el('div',{class:'zcfg'});
   var sc=el('div',{class:'zwg-sc'}),inner=el('div',{class:'zwg-in'});
   var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
@@ -7704,16 +7704,16 @@ function zWSum(ice){
 function zWSync(ice){if(!zHasW(ice))return;var r=zWSum(ice);for(var k in r.v)ice[k]=r.v[k];}
 var ZNS='http://www.w3.org/2000/svg';
 function zWagonSvg(W,i,w){
-  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 32');sv.setAttribute('width','120');sv.setAttribute('height','32');sv.setAttribute('aria-hidden','true');
+  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','60');sv.setAttribute('height','32');sv.setAttribute('aria-hidden','true');
   var st='stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill)';
   var sh;
   if(W[i].e){
     sh=document.createElementNS(ZNS,'path');
-    sh.setAttribute('d','M3 3H66C90 3 106 7 115 21Q118 27 108 29H3Z');
+    sh.setAttribute('d','M3 3H66C90 3 106 14 115 42Q118 54 108 61H3Z');
     if(i===0||W[i-1].e)sh.setAttribute('transform','translate(120 0) scale(-1 1)');
-  }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','26');}
+  }else{sh=document.createElementNS(ZNS,'rect');sh.setAttribute('x','3');sh.setAttribute('y','3');sh.setAttribute('width','114');sh.setAttribute('height','58');}
   sh.setAttribute('style',st);sv.append(sh);
-  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','21');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 13px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
+  if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y','38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 13px system-ui,sans-serif;fill:var(--muted)');t2.textContent=w.nr;sv.append(t2);}
   return sv;
 }
 function zRenderWagen(){
@@ -7730,7 +7730,7 @@ function zRenderWagen(){
   var W=ice.wagen;if(Z.wsel==null||Z.wsel>=W.length)Z.wsel=0;
   var FL=[['nr','txt','Wagennummer'],['br','txt','Baureihe'],['g','num','Gewicht [t]'],['brMg','num','Bremsgewicht Mg'],['brR','num','Bremsgewicht R'],['brP','num','Bremsgewicht P'],['ach','num','Achsen'],['l','num','Länge [m]']];
   var SUMK={g:'gewicht',brMg:'brMg',brR:'brR',brP:'brP',ach:'achsen',l:'laenge'};
-  var CW=124,LW=116,SW=92;
+  var CW=64,LW=116,SW=92;
   var inner=el('div',{class:'zwg-in'}),warn=el('div',{class:'zwg-warn'});
   var cells=[],btns=[],sumTd={};
   function sel(i,scroll){
