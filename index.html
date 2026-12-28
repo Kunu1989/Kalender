@@ -1292,6 +1292,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zcfg input[type=checkbox]:not(:checked):not(:disabled){border-color:var(--danger)}
 #view-info .zcfg input[type=checkbox]:disabled{opacity:.4}
 #view-info .zcfg input[type=checkbox]:disabled:not(:checked)::after{content:''}
+#view-info .zcfg input[type=checkbox].rx:disabled:not(:checked)::after{content:'✕';color:var(--danger)}
+#view-info .zcfg input[type=checkbox].rx{border-color:var(--danger);opacity:.85}
 #view-info .zwg-in input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 2px;font-size:13px;text-align:center;color:var(--fg);box-sizing:border-box}
 #view-info .zwg-in td.on,#view-info .zwg-in th.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #view-info .zwg-in .sum{font-weight:700;border-left:2px solid var(--line)}
@@ -7548,11 +7550,13 @@ function zStep(label,of,val,on){
 var Z_VERW={i403:'493.0403Z02V01',i403d:'493.0403Z02V01'};
 /* Konfiguration je ICE: welche Wagen fehlen (abs) und bei welchen die Bremse aus ist (off), nach Wagenindex */
 Z.cfg={};
-function zCfg(id){return Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});}
+function zCfg(id){var c=Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});if(!c.dyn)c.dyn={};if(!c.mg)c.mg={};return c;}
+/* 401 und 402: Konfiguration mit dynamischer Bremse (nur Endwagen), Druckluftbremse und Mg-Bremse (nicht Endwagen) */
+function zIs4012(ice){return /^40[12]/.test(ice.name||'');}
 function zEff(ice,cfg,keine){
-  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0;
+  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,x4=zIs4012(ice);
   function sumRE(){e.brREMg=(e.brRE==null&&e.brMg==null)?null:Math.round(((e.brRE||0)+(e.brMg||0))*100)/100;}
-  if(!zHasW(ice)){sumRE();return {ice:e,offB:0,nAbs:0,nOff:0};}
+  if(!zHasW(ice)){sumRE();return {ice:e,offB:0,nAbs:0,nOff:0,nDyn:0,nMg:0};}
   var P=ice.rechnet==='P',bk=P?'brP':'brR';
   zWFor(ice).forEach(function(f){
     var any=false,sum=0;
@@ -7562,10 +7566,14 @@ function zEff(ice,cfg,keine){
   });
   ice.wagen.forEach(function(w,i){
     if(cfg.abs[i]){nAbs++;return;}
-    if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];}
+    if(cfg.off[i]){nOff++;if(keine)offB+=(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
+    if(x4){
+      if(w.e&&cfg.dyn&&cfg.dyn[i]){nDyn++;if(keine)offB+=w.brRE||0;}
+      if(!w.e&&cfg.mg&&cfg.mg[i]){nMg++;if(keine)offB+=w.brMg||0;}
+    }
   });
   sumRE();
-  return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff};
+  return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff,nDyn:nDyn,nMg:nMg};
 }
 function zRenderCfg(ice,cfg){
   var W=ice.wagen,n=W.length,LW=116,CW=64;
@@ -7587,7 +7595,7 @@ function zRenderCfg(ice,cfg){
       var c=el('input',{type:'checkbox','aria-label':label+' Wagen '+(i+1),disabled:dis(i)});
       c.checked=key==='abs'?!cfg.abs[i]:!cfg.off[i];
       c.addEventListener('change',function(){
-        if(key==='abs'){if(c.checked)delete cfg.abs[i];else{cfg.abs[i]=true;delete cfg.off[i];}}
+        if(key==='abs'){if(c.checked)delete cfg.abs[i];else cfg.abs[i]=true;}
         else{if(c.checked)delete cfg.off[i];else cfg.off[i]=true;}
         var sl=sc.scrollLeft,sy=window.scrollY;zRenderRechner();
         var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);
@@ -7595,8 +7603,24 @@ function zRenderCfg(ice,cfg){
       return c;
     });
   }
+  function redraw(sc0){var sl=sc0.scrollLeft,sy=window.scrollY;zRenderRechner();var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);}
+  if(zIs4012(ice)){
+    /* Zustand je Wagen: vorhanden -> Druckluft -> Mg; rotes Kreuz, wenn aus oder durch eine Vorstufe aus */
+    function st(i){var v=!cfg.abs[i],d=v&&!cfg.off[i];return {v:v,d:d,dyn:v&&!cfg.dyn[i],mg:d&&!cfg.mg[i]};}
+    function box(label,i,on,forced,fn){
+      var c=el('input',{type:'checkbox','aria-label':label+' Wagen '+(i+1),disabled:forced});
+      c.checked=on;if(forced&&!on)c.className='rx';
+      c.addEventListener('change',function(){fn(c.checked);redraw(sc);});
+      return c;
+    }
+    chk('Vorhanden?','abs',function(){return false;});
+    row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Dynamische Bremse',i,s.dyn,!s.v,function(on){if(on)delete cfg.dyn[i];else cfg.dyn[i]=true;});});
+    row('Druckluftbremse',function(w,i){var s=st(i);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
+    row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
+  }else{
   chk('Vorhanden?','abs',function(){return false;});
   chk('Bremsen','off',function(i){return !!cfg.abs[i];});
+  }
   inner.append(el('table',{style:'width:'+(LW+CW*n)+'px'},col,tb));
   sc.append(inner);card.append(sc);return card;
 }
@@ -7640,7 +7664,7 @@ function zRenderRechner(){
   var big=r.nicht?el('div',{class:'zbn sm',text:'Nicht erlaubt'}):el('div',{class:'zbn',text:r.res==null?'–':r.res});
   $zbar.textContent='';$zbar.hidden=$zr.hidden;
   $zbar.append(el('div',null,el('div',{class:'zbs',text:'Bremshundertstel'}),big),
-    el('div',{class:'zbr'},el('b',{text:lok.keine?'ohne Schlepplok · '+ice.name:lok.name+' + '+ice.name}),el('br'),[eff.nAbs?eff.nAbs+(eff.nAbs===1?' Wagen fehlt':' Wagen fehlen'):'',eff.nOff?eff.nOff+(eff.nOff===1?' Bremse aus':' Bremsen aus'):''].filter(Boolean).join(' · ')));
+    el('div',{class:'zbr'},el('b',{text:lok.keine?'ohne Schlepplok · '+ice.name:lok.name+' + '+ice.name}),el('br'),[eff.nAbs?eff.nAbs+(eff.nAbs===1?' Wagen fehlt':' Wagen fehlen'):'',eff.nOff?eff.nOff+(eff.nOff===1?' Bremse aus':' Bremsen aus'):'',eff.nDyn?eff.nDyn+' dyn. Bremse aus':'',eff.nMg?eff.nMg+' Mg-Bremse aus':''].filter(Boolean).join(' · ')));
 }
 /* Info */
 function zRenderInfo(){
