@@ -343,10 +343,30 @@ body {
 }
 @media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
-/* ---------- Handy: untere Leiste ---------- */
+/* ---------- Handy: Hamburger-Menü mit Schublade ---------- */
+.k-ib.hm { display: none; }
+#dr, #dr-bg { display: none; }
 @media not all and (min-width: 700px) and (min-device-height: 480px) {
-  body { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
-  .rail { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box; gap: 2px;
+  .k-ib.hm { display: inline-flex; }
+  #z-title { font-size: 18px; }
+  .bar > .back[href="#start"] { display: none; }
+  #dr-bg { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(10,20,30,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #dr { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 91; width: min(300px, 84vw); box-sizing: border-box; background: var(--card); box-shadow: 4px 0 24px rgba(10,20,30,.28); transform: translateX(-102%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; padding: max(16px, env(safe-area-inset-top, 0px)) 10px max(16px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+  body.dr-open #dr-bg { opacity: 1; pointer-events: auto; }
+  body.dr-open #dr { transform: none; visibility: visible; transition: transform .25s ease, visibility 0s; }
+  body.dr-open { overflow: hidden; }
+  #dr h2 { margin: 4px 10px 12px; font-size: 18px; }
+  #dr a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  #dr a svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
+  #dr a:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) { #dr, #dr-bg { transition: none; } }
+}
+/* ---------- Handy: untere Leiste (ersetzt durch Schublade) ---------- */
+@media not all and (min-width: 700px) and (min-device-height: 480px) {
+  body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .rail { display: none !important; }
+  .rail-x { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box; gap: 2px;
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
     background: var(--card); border-top: 1px solid var(--line); }
   .rail a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -362,8 +382,8 @@ body {
   .rail-ind.on { opacity: 1; }
   .rail-ind.go { transition: transform .32s cubic-bezier(.22,.8,.3,1), width .32s cubic-bezier(.22,.8,.3,1), height .32s cubic-bezier(.22,.8,.3,1); }
   .rail.has-ind a[aria-current="page"] { background: transparent; }
-  .savebar, .zt-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
-  .svs { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .savebar, .zt-bar { bottom: 0; }
+  .svs { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   body.kb .rail { display: none; }
   body.kb { padding-bottom: 16px; }
   body.kb .savebar, body.kb .zt-bar { bottom: 0; }
@@ -8600,6 +8620,63 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   /* Handy: wird die Leiste ein- oder ausgeblendet (Tastatur) oder ändert sich ihre Größe, Markierung neu setzen */
   if (window.ResizeObserver) { var raf, lw = -1, lh = -1; new ResizeObserver(function () { var w = nav.offsetWidth, h = nav.offsetHeight; if (w === lw && h === lh) return; lw = w; lh = h; cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { place(false); }); }).observe(nav); }
   place(false);
+})();
+
+/* ---------- Hamburger-Menü (Handy) ---------- */
+(function () {
+  var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px)');
+  var rail = document.querySelector('nav.rail'); if (!rail) return;
+  var NAMES = { start: 'Start', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihen', statistik: 'Statistik', info: 'Info', verwaltung: 'Verwaltung' };
+  var ORDER = ['start', 'fahrt', 'monat', 'strecke', 'baureihen', 'statistik', 'info', 'verwaltung'];
+  var bg = document.createElement('div'); bg.id = 'dr-bg';
+  var dr = document.createElement('aside'); dr.id = 'dr'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-label', 'Menü');
+  var h = document.createElement('h2'); h.textContent = 'Fahrtenkalender'; dr.appendChild(h);
+  ORDER.forEach(function (k) {
+    var src = rail.querySelector('a[data-rv="' + k + '"]'); if (!src) return;
+    var a = document.createElement('a'); a.href = src.getAttribute('href'); a.dataset.rv = k;
+    a.appendChild(src.querySelector('svg').cloneNode(true));
+    var t = document.createElement('span'); t.textContent = NAMES[k]; a.appendChild(t);
+    dr.appendChild(a);
+  });
+  document.body.appendChild(bg); document.body.appendChild(dr);
+  var btns = [], last = null;
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+  function mk() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'k-ib hm'; b.setAttribute('aria-label', 'Menü öffnen'); b.setAttribute('aria-haspopup', 'dialog'); b.innerHTML = ICON;
+    b.addEventListener('click', function () { open(b); }); btns.push(b); return b;
+  }
+  [].forEach.call(document.querySelectorAll('header.bar'), function (bar) { bar.insertBefore(mk(), bar.firstChild); });
+  var top = document.querySelector('#view-start .st-top'); if (top) { var sb = mk(); sb.style.marginRight = 'auto'; top.insertBefore(sb, top.firstChild); }
+  function cur() { var v = document.body.getAttribute('data-v') || 'start'; return v === 'pruefung' ? 'verwaltung' : v; }
+  function open(from) {
+    if (!mq.matches) return;
+    last = from || null;
+    var c = cur();
+    [].forEach.call(dr.querySelectorAll('a'), function (a) { if (a.dataset.rv === c) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.body.classList.add('dr-open');
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
+    var f = dr.querySelector('a[aria-current="page"]') || dr.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
+  }
+  function close(refocus) {
+    if (!document.body.classList.contains('dr-open')) return;
+    document.body.classList.remove('dr-open');
+    btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    if (refocus && last && last.offsetParent) last.focus({ preventScroll: true });
+  }
+  bg.addEventListener('click', function () { close(true); });
+  dr.addEventListener('click', function (e) { if (e.target.closest('a')) close(false); });
+  document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('dr-open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    if (e.key === 'Tab') {
+      var fs = dr.querySelectorAll('a'); if (!fs.length) return;
+      var f = fs[0], l = fs[fs.length - 1];
+      if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); }
+      else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); }
+    }
+  });
+  window.addEventListener('hashchange', function () { close(false); });
+  mq.addEventListener && mq.addEventListener('change', function () { close(false); });
 })();
 </script>
 </body></html>
