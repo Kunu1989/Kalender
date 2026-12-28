@@ -1267,10 +1267,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info{--wg-fill:var(--surface)}
 #view-info .zwg-sc{overflow-x:auto;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
 #view-info .zwg-in{display:inline-block;min-width:100%}
-#view-info .zwg-gfx{display:flex;padding:10px 0 12px;background:var(--surface2)}
+#view-info .zwg-gfx{display:flex;padding:8px 0 8px;background:var(--surface2)}
 #view-info .zwg-sp{flex:none;position:sticky;left:0;z-index:2;background:var(--surface2)}
 #view-info .zwg-w{flex:none;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
-#view-info .zwg-w svg{border-radius:12px}
+#view-info .zwg-w svg{border-radius:6px}
 #view-info .zwg-w.on{--wg-fill:color-mix(in srgb,var(--accent) 16%,var(--surface))}
 #view-info .zwg-w.on svg{outline:2.5px solid var(--accent);outline-offset:1px}
 #view-info .zwg-bt{display:flex;gap:8px;margin:8px 0 12px}
@@ -7704,7 +7704,7 @@ function zWSum(ice){
 function zWSync(ice){if(!zHasW(ice))return;var r=zWSum(ice);for(var k in r.v)ice[k]=r.v[k];}
 var ZNS='http://www.w3.org/2000/svg';
 function zWagonSvg(W,i,w){
-  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','120');sv.setAttribute('height','64');sv.setAttribute('aria-hidden','true');
+  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','60');sv.setAttribute('height','32');sv.setAttribute('aria-hidden','true');
   var st='stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill)';
   var sh;
   if(W[i].e){
