@@ -7744,13 +7744,14 @@ function zWFor(ice){
 /* 402 DT: solange die Liste leer ist, werden alle Werte von 402 in beide Züge eingetragen (Wagennummern bleiben leer) */
 var ZWV=['br','g','brMg','brRE','brR','brP','ach','l'];
 function zWEmpty(w){return !ZWV.concat(['nr']).some(function(k){return w[k]!=null&&w[k]!=='';});}
-function zDtFrom402(dt){
+function zDtFrom402(dt,force){
   var src=(Z.ice||[]).filter(function(x){return x.name==='402';})[0];
   if(!src||!src.wagen||!src.wagen.length)return;
-  if(dt.wagen&&!dt.wagen.every(zWEmpty))return;
-  if(src.wagen.every(zWEmpty))return;
+  if(!force&&dt.wagen&&!dt.wagen.every(zWEmpty))return;
+  if(!force&&src.wagen.every(zWEmpty))return;
   var one=function(){return src.wagen.map(function(w){var o={nr:'',e:!!w.e};ZWV.forEach(function(k){o[k]=w[k]==null?(k==='br'?'':undefined):w[k];});return o;});};
   dt.wagen=one().concat(one());
+  return true;
 }
 function zHasW(ice){if(ice.name==='402 DT')zDtFrom402(ice);if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
@@ -7857,11 +7858,17 @@ function zRenderWagen(){
     var at=Z.wsel;if(W[at].e&&at>0&&!W[at-1].e)at--;
     W.splice(at+1,0,{nr:'',br:'',e:false});Z.wsel=at+1;paint();sel(Z.wsel,true);zMark('ice');
   }});
+  var take=ice.name==='402 DT'?el('button',{type:'button',class:'zwg-btn2',disabled:dis,text:'Von 402 übernehmen',onclick:function(){
+    var src=Z.ice.filter(function(x){return x.name==='402';})[0];
+    if(!src||!zHasW(src)||!src.wagen.length){alert('Bei 402 gibt es noch keine Wagenliste.');return;}
+    if(!W.every(zWEmpty)&&!confirm('Die Wagenliste von 402 DT wird mit den Werten von 402 überschrieben, für beide Zughälften. Wagennummern werden dabei geleert. Fortfahren?'))return;
+    zDtFrom402(ice,true);zWSync(ice);Z.wsel=0;zMark('ice');zRenderWagen();
+  }}):null;
   var rmv=el('button',{type:'button',class:'zwg-btn2 rm',disabled:dis,text:'Wagen entfernen',onclick:function(){
     var i=Z.wsel;if(W[i].e)return;
     W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paint();sel(Z.wsel,true);
   }});
-  $ze.append(el('div',{class:'zwg-bt'},add,rmv));
+  $ze.append(el('div',{class:'zwg-bt'},add,take,rmv));
   $ze.append(el('div',{class:'zwg-sc'},inner));
   $ze.append(warn);
   $ze.append(el('button',{type:'button',class:'zwg-del',disabled:dis,text:'Wagenliste löschen',onclick:function(){
