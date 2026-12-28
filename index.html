@@ -7674,7 +7674,14 @@ function zEnds(ice){
   if(W.some(function(w){return w.e!==undefined;}))return;
   W.forEach(function(w,i){w.e=(i===0||i===W.length-1);});
 }
-function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
+/* alte Minimalliste (nur zwei Endwagen) auf den Grundaufbau erweitern, Werte der Endwagen bleiben */
+function zGrow(ice){
+  var W=ice.wagen;
+  if(!W||W.length!==2||W.some(function(w){return w.e===false;}))return;
+  var N=zNewList(ice);N[0]=Object.assign(N[0],W[0],{e:true});N[N.length-1]=Object.assign(N[N.length-1],W[1],{e:true});
+  ice.wagen=N;
+}
+function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
   if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
