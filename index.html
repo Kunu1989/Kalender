@@ -7475,8 +7475,8 @@ var Z_LOK=[
   lk('l218d','218 DT',158,null,260,null,null,190,140,106,8,2,2,33)
 ];
 var ZR_ICE=[
-  {k:'gewicht',l:'Gewicht [t]',t:'num'},{k:'brR',l:'Bremsgewicht in R [t]',t:'num'},{k:'brP',l:'Bremsgewicht in P [t]',t:'num'},
-  {k:'achsen',l:'Zahl der Achsen',t:'num'},{k:'dl',l:'Druckluftbremsen',t:'num'},{k:'laenge',l:'Länge [m]',t:'num'},
+  {k:'gewicht',l:'Gewicht [t]',t:'num'},{k:'brMg',l:'Bremsgewicht in R+Mg [t]',t:'num'},{k:'brR',l:'Bremsgewicht in R [t]',t:'num'},{k:'brP',l:'Bremsgewicht in P [t]',t:'num'},
+  {k:'achsen',l:'Zahl der Achsen',t:'num'},{k:'laenge',l:'Länge [m]',t:'num'},
   {k:'rechnet',l:'Rechnet mit',t:'sel'},{k:'half',l:'Schritt 2: Hälfte (412)',t:'chk'},{k:'pct',l:'Schritt 5: Abzug [%]',t:'num'},
   {k:'nicht',l:'Nicht erlaubt',t:'chk'},{k:'hinweis',l:'Hinweis',t:'txt'}
 ];
@@ -7643,7 +7643,7 @@ function zRenderInfo(){
   ];
   $zi.textContent='';
   rules.forEach(function(r){$zi.append(el('div',{class:'zrule'},el('span',{class:'zno',text:r[0]}),el('div',null,el('p',{text:r[1]}),el('div',{class:'q',text:'Quelle: '+r[2]}))));});
-  $zi.append(el('div',{class:'zrule'},el('span',{class:'zno',text:'0'}),el('div',null,el('p',{text:'Bremsen aus: Das Bremsgewicht des ICE wird für die ausgefallenen Druckluftbremsen anteilig gekürzt, bevor die Schritte 2 bis 5 laufen.'}),el('div',{class:'q',text:'Annahme der App, nicht aus der Berechnungstabelle'}))));
+  $zi.append(el('div',{class:'zrule'},el('span',{class:'zno',text:'0'}),el('div',null,el('p',{text:'Bremsen aus: Das Bremsgewicht der Wagen, bei denen in der Konfiguration die Bremse aus ist, wird abgezogen, bevor die Schritte 2 bis 5 laufen.'}),el('div',{class:'q',text:'Annahme der App, nicht aus der Berechnungstabelle'}))));
   $zi.append(el('div',{class:'hint',text:'Alle Zwischenergebnisse werden abgerundet, wie in der Excel. Gerechnet wird mit dem Gewicht der gewählten Schlepplok.'}));
 }
 /* Bearbeiten */
