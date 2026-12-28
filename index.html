@@ -7475,7 +7475,7 @@ var Z_LOK=[
   lk('l218d','218 DT',158,null,260,null,null,190,140,106,8,2,2,33)
 ];
 var ZR_ICE=[
-  {k:'gewicht',l:'Gewicht [t]',t:'num'},{k:'brMg',l:'Bremsgewicht in R+Mg [t]',t:'num'},{k:'brR',l:'Bremsgewicht in R [t]',t:'num'},{k:'brP',l:'Bremsgewicht in P [t]',t:'num'},
+  {k:'gewicht',l:'Gewicht [t]',t:'num'},{k:'brREMg',l:'Bremsgewicht in R+E+Mg [t]',t:'calc'},{k:'brMg',l:'Bremsgewicht in R+Mg [t]',t:'num'},{k:'brR',l:'Bremsgewicht in R [t]',t:'num'},{k:'brP',l:'Bremsgewicht in P [t]',t:'num'},
   {k:'achsen',l:'Zahl der Achsen',t:'num'},{k:'laenge',l:'Länge [m]',t:'num'},
   {k:'rechnet',l:'Rechnet mit',t:'sel'},{k:'half',l:'Schritt 2: Hälfte (412)',t:'chk'},{k:'pct',l:'Schritt 5: Abzug [%]',t:'num'},
   {k:'nicht',l:'Nicht erlaubt',t:'chk'},{k:'hinweis',l:'Hinweis',t:'txt'}
@@ -7820,7 +7820,8 @@ function zMatrix(items,rows,w,selId){
     var tr=el('tr',null,el('td',{class:'fc',text:row.l}));
     items.forEach(function(it){
       var c,der=w==='ice'&&zHasW(it)&&zWSum(it).v[row.k]!=null;
-      if(row.t==='num')c=el('input',{type:'text',inputmode:'decimal',value:it[row.k]==null?'':fmt(it[row.k]),disabled:dis||der,title:der?'Summe aus der Wagenliste':'','aria-label':row.l+' '+it.name,oninput:function(e){it[row.k]=zNum(e.target.value);zMark(w);zRenderCalc();}});
+      if(row.t==='calc'){var a=it.brRE,b=it.brMg;c=el('input',{type:'text',disabled:true,value:(a==null&&b==null)?'':fmt(Math.round(((a||0)+(b||0))*100)/100),title:'Summe aus R+E und R+Mg','aria-label':row.l+' '+it.name});}
+      else if(row.t==='num')c=el('input',{type:'text',inputmode:'decimal',value:it[row.k]==null?'':fmt(it[row.k]),disabled:dis||der,title:der?'Summe aus der Wagenliste':'','aria-label':row.l+' '+it.name,oninput:function(e){it[row.k]=zNum(e.target.value);zMark(w);zRenderCalc();}});
       else if(row.t==='txt')c=el('input',{type:'text',class:'tx',value:it[row.k]||'',disabled:dis,'aria-label':row.l+' '+it.name,oninput:function(e){it[row.k]=e.target.value;zMark(w);}});
       else if(row.t==='chk')c=el('input',{type:'checkbox',disabled:dis,'aria-label':row.l+' '+it.name,onchange:function(e){it[row.k]=e.target.checked;zMark(w);zRenderCalc();}});
       else{c=el('select',{disabled:dis,'aria-label':row.l+' '+it.name,onchange:function(e){it[row.k]=e.target.value;zMark(w);zRenderCalc();}},el('option',{value:'R',text:'R'}),el('option',{value:'P',text:'P'}));c.value=it[row.k]||'R';}
