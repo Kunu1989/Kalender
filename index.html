@@ -7663,9 +7663,9 @@ function zSave(){
   });
 }
 var ZWF=[['g','gewicht','Gewicht [t]'],['brMg','brMg','Bremsgewicht Mg'],['brR','brR','Bremsgewicht in R'],['brP','brP','Bremsgewicht in P'],['ach','achsen','Achsen'],['l','laenge','Länge [m]']];
-/* Grundaufbau: DT = zwei Einheiten (Endwagen, Wagen, Endwagen, Endwagen, Wagen, Endwagen) */
+/* Grundaufbau: Endwagen, 5 Wagen, Endwagen; DT = zwei Einheiten (Endwagen, Wagen, Endwagen, Endwagen, Wagen, Endwagen) */
 function zNewList(ice){
-  var ends=/ DT$/.test(ice.name||'')?[1,0,1,1,0,1]:[1,1];
+  var ends=/ DT$/.test(ice.name||'')?[1,0,1,1,0,1]:[1,0,0,0,0,0,1];
   return ends.map(function(e){return {nr:'',br:'',e:!!e};});
 }
 /* Endwagen kennzeichnen (Listen ohne Kennzeichnung: erster und letzter Wagen) */
@@ -7674,7 +7674,7 @@ function zEnds(ice){
   if(W.some(function(w){return w.e!==undefined;}))return;
   W.forEach(function(w,i){w.e=(i===0||i===W.length-1);});
 }
-function zHasW(ice){if(ice.wagen===undefined&&/ DT$/.test(ice.name||''))ice.wagen=zNewList(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
+function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
   if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
