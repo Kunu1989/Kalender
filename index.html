@@ -7511,9 +7511,7 @@ var Z_ICE=[
   mk('i403','403','',506,784,null,32,8,8,201),
   mk('i403d','403 DT','',1012,1568,null,64,16,16,402),
   mk('i407','407','Bat aus',526,null,419,32,8,8,201),
-  mk('i407d','407 DT','Bat aus',1052,null,838,64,16,16,402),
   mk('i408','408','Bat aus',493,null,330,32,8,8,201,{pct:12}),
-  mk('i408d','408 DT','Bat aus',986,null,660,64,16,16,402,{pct:12}),
   mk('i411','411','',449,657,null,28,7,7,185),
   mk('i4127','412.7','',514,723,null,28,7,7,202,{half:true,pct:0}),
   mk('i41212','412.12','',896,1264,null,48,12,12,346,{half:true,pct:0}),
@@ -7547,7 +7545,7 @@ function fmt(n){return String(n).replace('.',',');}
 function zById(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0];}
 function zMerge(def,items){
   var m={};def.forEach(function(d){m[d.id]=d;});
-  return items.filter(function(it){return it.id!=='i402d'&&it.id!=='i411d'&&it.id!=='i4127d';}).map(function(it){return Object.assign({},m[it.id]||{},it);});
+  return items.filter(function(it){return ['i402d','i411d','i4127d','i407d','i408d'].indexOf(it.id)<0;}).map(function(it){return Object.assign({},m[it.id]||{},it);});
 }
 /* Rechnung: Schritte 0-5 wie in der Excel, mit dem Gewicht der gewaehlten Schlepplok */
 function zCalc(ice,lok,off){
@@ -7707,7 +7705,7 @@ function zRenderCfg(ice,cfg,keine){
   sc.append(inner);card.append(sc);return card;
 }
 /* 402 als Doppeltraktion: Werte und Wagen verdoppelt, Wagennummern der zweiten Hälfte 2x -> 3x */
-Z.dt={};Z.dtOk={i402:1,i411:1,i4127:1};
+Z.dt={};Z.dtOk={i402:1,i411:1,i4127:1,i407:1,i408:1};
 function zDtBtn(bid){
   var b=el('button',{type:'button',class:'zdt','aria-pressed':String(!!Z.dt[bid]),title:'Doppeltraktion',text:'DT'});
   b.addEventListener('click',function(){Z.dt[bid]=!Z.dt[bid];zRenderRechner();});
@@ -7725,9 +7723,7 @@ function zDouble(b){
 }
 function zRenderRechner(){
   if(Z.iceId==='i403d')Z.iceId='i403';
-  if(Z.iceId==='i402d')Z.iceId='i402';
-  if(Z.iceId==='i411d')Z.iceId='i411';
-  if(Z.iceId==='i4127d')Z.iceId='i4127';
+  if(Z.dtOk[Z.iceId.replace(/d$/,'')])Z.iceId=Z.iceId.replace(/d$/,'');
   var ice=zById(Z.ice,Z.iceId),lok=zLokOf();
   if(Z.dtOk[ice.id]&&Z.dt[ice.id])ice=zDouble(ice);
   if(Z_VERW[ice.id]){
