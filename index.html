@@ -7694,12 +7694,13 @@ function zRenderCfg(ice,cfg,keine){
   sc.append(inner);card.append(sc);return card;
 }
 function zRenderRechner(){
+  if(Z.iceId==='i403d')Z.iceId='i403';
   var ice=zById(Z.ice,Z.iceId),lok=zLokOf();
   if(Z_VERW[ice.id]){
     $zr.textContent='';
     $zr.append(el('div',{class:'izrow'},
       zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
-      zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+      zSelect('ICE',Z.ice.filter(function(x){return x.id!=='i403d';}).map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     if(lok.keine)$zr.append(el('div',{class:'zverw'},el('div',{class:'zvt',text:'Die Ermittlung der Bremshunderstel erfolgt mit Hilfe des MTD.'}),el('div',{class:'zvt',style:'margin-top:26px',text:'Siehe 493.0403 Abschnitt 8 Absatz 8.1.1'})));
     else $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:'Siehe'}),el('div',{class:'zvt',text:Z_VERW[ice.id]})));
     $zbar.textContent='';$zbar.hidden=true;
@@ -7709,7 +7710,7 @@ function zRenderRechner(){
     $zr.textContent='';
     $zr.append(el('div',{class:'izrow'},
       zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
-      zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+      zSelect('ICE',Z.ice.filter(function(x){return x.id!=='i403d';}).map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
     var m=/^(.*?)\s*\((.*)\)\s*$/.exec(ice.hinweis||'');
     $zr.append(el('div',{class:'zverw nicht'},el('div',{class:'zvt',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
     $zbar.textContent='';$zbar.hidden=true;
@@ -7720,7 +7721,7 @@ function zRenderRechner(){
   $zr.textContent='';
   $zr.append(el('div',{class:'izrow'},
     zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
-    zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+    zSelect('ICE',Z.ice.filter(function(x){return x.id!=='i403d';}).map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
   if(ice.hinweis&&!ice.nicht)$zr.append(el('div',{class:'zhint',text:'Hinweis: '+ice.hinweis}));
   $zr.append(el('div',{class:'zsec',text:'Konfiguration'}));
   if(zHasW(ice))$zr.append(zRenderCfg(ice,cfg,!!lok.keine));
