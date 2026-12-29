@@ -367,10 +367,10 @@ body {
   #dr .dr-sub:not(.open) a { visibility: hidden; }
   #dr a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   #dr a svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  #dr .dr-nbs { flex: 0 0 100%; display: flex; gap: 6px; padding: 0 0 8px 38px; margin-top: -4px; }
-  #dr a.has-nb { flex-wrap: wrap; row-gap: 0; padding-top: 6px; }
-  #dr .dr-nb { padding: 2px 10px; border-radius: 999px; background: var(--k-y); color: #111A21; font-size: 13px; font-weight: 800; white-space: nowrap; }
-  #dr .dr-nb.r { background: var(--k-r); color: var(--k-xf); }
+  #dr .dr-nbs { margin-left: auto; display: flex; gap: 6px; }
+  #dr .dr-nb { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 2px solid var(--k-y); color: var(--ink); font-size: 14px; font-weight: 800; }
+  #dr .dr-nb.r { border-color: var(--k-x); }
+  #dr a .dr-nb svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; }
   #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
   #dr a:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
   @media (prefers-reduced-motion: reduce) { #dr, #dr-bg { transition: none; } }
@@ -8656,14 +8656,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   var strA = null;
   ['start', 'fahrt', 'monat', 'strecke', 'baureihen', 'statistik'].forEach(function (k) { var a = mainLink(k); if (a) { dr.appendChild(a); if (k === 'strecke') strA = a; } });
   function strChips() {
-    if (!strA) return; var o = strA.querySelector('.dr-nbs'); if (o) o.remove(); strA.classList.remove('has-nb');
+    if (!strA) return; var o = strA.querySelector('.dr-nbs'); if (o) o.remove();
     var f = window.FKSTR; if (!f || (!f.ab && !f.n)) return;
     var w = document.createElement('span'); w.className = 'dr-nbs';
-    if (f.ab) { var x = document.createElement('span'); x.className = 'dr-nb r'; x.textContent = f.ab + ' abgelaufen'; w.appendChild(x); }
-    if (f.n) { var y = document.createElement('span'); y.className = 'dr-nb'; y.textContent = f.n + ' bald fällig'; w.appendChild(y); }
-    strA.appendChild(w); strCls();
+    var IW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.6v.01"/></svg>', IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5"/><path d="M4.5 5 2.5 7M19.5 5l2 2"/></svg>';
+    function chip(cls, ic, n, lab) { var x = document.createElement('span'); x.className = 'dr-nb' + cls; x.setAttribute('role', 'img'); x.setAttribute('aria-label', n + ' ' + lab); x.title = lab; x.innerHTML = ic + '<i style="font-style:normal">' + n + '</i>'; w.appendChild(x); }
+    if (f.ab) chip(' r', IW, f.ab, 'abgelaufen');
+    if (f.n) chip('', IC, f.n, 'bald fällig');
+    strA.appendChild(w);
   }
-  function strCls() { if (strA) strA.classList.toggle('has-nb', !!strA.querySelector('.dr-nbs')); }
   strChips(); window.addEventListener('fk-strbadge', strChips);
   /* alle Punkte von Info direkt aufgeführt */
   dr.appendChild(link('#datenpruefung', 'Datenprüfung', sub('[href="#datenpruefung"]')));
