@@ -1302,8 +1302,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-sc{overflow-x:auto;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
 #view-info .zwg-in{display:inline-block;min-width:100%}
 #view-info .zwg-gfx{display:flex;padding:8px 0 8px;background:var(--surface2)}
-#view-info .zwg-sp{flex:none;position:sticky;left:0;z-index:2;background:var(--surface2)}
-#view-info .zwg-w{flex:none;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
+#view-info .zwg-sp{flex:none;position:sticky;left:0;z-index:4;background:var(--surface2)}
+#view-info .zwg-w{position:relative;z-index:1;flex:none;border:0;background:none;padding:0;cursor:pointer;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
 #view-info .zwg-w svg{border-radius:6px}
 #view-info .zwg-w.on{--wg-fill:color-mix(in srgb,var(--accent) 16%,var(--surface))}
 #view-info .zwg-w.on svg{outline:2.5px solid var(--accent);outline-offset:1px}
@@ -1313,7 +1313,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-btn2:disabled{opacity:.45}
 #view-info .zwg-in table{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13.5px}
 #view-info .zwg-in th,#view-info .zwg-in td{padding:5px 3px;border-bottom:1px solid var(--line);background:var(--surface);text-align:center;vertical-align:middle}
-#view-info .zwg-in th.fc{position:sticky;left:0;z-index:2;text-align:left;background:var(--surface2);font-weight:600;font-size:13px;border-right:2px solid var(--line);white-space:normal}
+#view-info .zwg-in th.fc{position:sticky;left:0;z-index:4;text-align:left;background:var(--surface2);font-weight:600;font-size:13px;border-right:2px solid var(--line);white-space:normal}
 #view-info .zwg-in thead th{font-size:12px;color:var(--muted);font-weight:600}
 #view-info .zwg-w.abs{opacity:.28}
 #view-info .zwg-w.off svg *{stroke:var(--danger)}
