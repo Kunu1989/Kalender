@@ -1318,6 +1318,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-w.abs{opacity:.28}
 #view-info .zwg-w.off svg *{stroke:var(--danger)}
 #view-info .zcfg .zwg-w{cursor:default}
+#view-info .zwg-sp:has(.zdt){display:flex;align-items:center;padding-left:8px;box-sizing:border-box}
+#view-info .zdt{min-height:34px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:700 15px/1 inherit;font-family:inherit;text-decoration:line-through;text-decoration-thickness:2px;cursor:pointer}
+#view-info .zdt[aria-pressed="true"]{text-decoration:none;color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
 #view-info .zcv{font-weight:600;font-size:13px;word-break:break-all}
 #view-info .zcfg input[type=checkbox]{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--line);border-radius:8px;background:var(--surface);display:inline-grid;place-content:center;font:700 18px/1 system-ui,sans-serif}
 #view-info .zcfg input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
@@ -7504,7 +7507,6 @@ function mk(id,name,h,gew,r,p,ach,dl,mg,len,o){var x={id:id,name:name,hinweis:h|
 var Z_ICE=[
   mk('i401b','401.9','',716,880,null,44,11,11,279),
   mk('i402','402','',455,654,null,32,8,8,206),
-  mk('i402d','402 DT','',910,1308,null,64,16,16,412),
   mk('i403','403','',506,784,null,32,8,8,201),
   mk('i403d','403 DT','',1012,1568,null,64,16,16,402),
   mk('i407','407','Bat aus',526,null,419,32,8,8,201),
@@ -7546,7 +7548,7 @@ function fmt(n){return String(n).replace('.',',');}
 function zById(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0];}
 function zMerge(def,items){
   var m={};def.forEach(function(d){m[d.id]=d;});
-  return items.map(function(it){return Object.assign({},m[it.id]||{},it);});
+  return items.filter(function(it){return it.id!=='i402d';}).map(function(it){return Object.assign({},m[it.id]||{},it);});
 }
 /* Rechnung: Schritte 0-5 wie in der Excel, mit dem Gewicht der gewaehlten Schlepplok */
 function zCalc(ice,lok,off){
@@ -7640,7 +7642,12 @@ function zRenderCfg(ice,cfg,keine){
   var W=ice.wagen,n=W.length,LW=116,CW=64;
   var card=el('div',{class:'zcfg'});
   var sc=el('div',{class:'zwg-sc'}),inner=el('div',{class:'zwg-in'});
-  var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'}));
+  var dtb=null;
+  if(ice.id==='i402'||ice.id==='i402d'){
+    dtb=el('button',{type:'button',class:'zdt','aria-pressed':String(!!Z.dt402),title:'Doppeltraktion',text:'DT'});
+    dtb.addEventListener('click',function(){Z.dt402=!Z.dt402;zRenderRechner();});
+  }
+  var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'},dtb));
   W.forEach(function(w,i){
     var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+((cfg.off[i]||zKn(cfg.offK,i)||zKn(cfg.dynK,i))?' off':''),style:'width:'+CW+'px'});
     b.append(zWagonSvg(W,i,{nr:W[i].nr||''},true));gfx.append(b);
@@ -7693,9 +7700,22 @@ function zRenderCfg(ice,cfg,keine){
   inner.append(el('table',{style:'width:'+(LW+CW*n)+'px'},col,tb));
   sc.append(inner);card.append(sc);return card;
 }
+/* 402 als Doppeltraktion: Werte und Wagen verdoppelt, Wagennummern der zweiten Hälfte 2x -> 3x */
+Z.dt402=false;
+function zNr3(nr){var s=String(nr==null?'':nr);return s.replace(/(\d+)(?!.*\d)/,function(m){return m.charAt(0)==='2'?'3'+m.slice(1):m;});}
+function zDouble(b){
+  zHasW(b);
+  var d=Object.assign({},b,{id:'i402d',name:'402 DT'});
+  ['gewicht','brR','brP','brMg','brRE','achsen','dl','mg','laenge'].forEach(function(k){if(b[k]!=null)d[k]=Math.round(b[k]*2*100)/100;});
+  var W=b.wagen||[];
+  d.wagen=W.map(function(w){return Object.assign({},w);}).concat(W.map(function(w){return Object.assign({},w,{nr:zNr3(w.nr)});}));
+  return d;
+}
 function zRenderRechner(){
   if(Z.iceId==='i403d')Z.iceId='i403';
+  if(Z.iceId==='i402d')Z.iceId='i402';
   var ice=zById(Z.ice,Z.iceId),lok=zLokOf();
+  if(ice.id==='i402'&&Z.dt402)ice=zDouble(ice);
   if(Z_VERW[ice.id]){
     $zr.textContent='';
     $zr.append(el('div',{class:'izrow'},
@@ -7791,19 +7811,9 @@ function zWFor(ice){
   if(!/^40[12]/.test(ice.name||''))return ZWF;
   var o=ZWF.slice(),k=o.findIndex(function(f){return f[0]==='brMg';});o.splice(k,0,['brRE','brRE','Bremsgewicht R+E']);return o;
 }
-/* 402 DT: solange die Liste leer ist, werden alle Werte von 402 in beide Züge eingetragen (Wagennummern bleiben leer) */
 var ZWV=['br','g','brMg','brRE','brR','brP','ach','l'];
 function zWEmpty(w){return !ZWV.concat(['nr']).some(function(k){return w[k]!=null&&w[k]!=='';});}
-function zDtFrom402(dt,force){
-  var src=(Z.ice||[]).filter(function(x){return x.name==='402';})[0];
-  if(!src||!src.wagen||!src.wagen.length)return;
-  if(!force&&dt.wagen&&!dt.wagen.every(zWEmpty))return;
-  if(!force&&src.wagen.every(zWEmpty))return;
-  var one=function(){return src.wagen.map(function(w){var o={nr:'',e:!!w.e};ZWV.forEach(function(k){o[k]=w[k]==null?(k==='br'?'':undefined):w[k];});return o;});};
-  dt.wagen=one().concat(one());
-  return true;
-}
-function zHasW(ice){if(ice.name==='402 DT')zDtFrom402(ice);if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
+function zHasW(ice){if(ice.wagen===undefined)ice.wagen=zNewList(ice);zGrow(ice);if(ice.wagen&&ice.wagen.length)zEnds(ice);return !!(ice.wagen&&ice.wagen.length);}
 /* alte Wagentypen mit Anzahl in einzelne Wagen auflösen */
 function zWMig(ice){
   if(!ice.wagen||!ice.wagen.some(function(w){return w.a!=null;}))return;
@@ -7908,17 +7918,11 @@ function zRenderWagen(){
     var at=Z.wsel;if(W[at].e&&at>0&&!W[at-1].e)at--;
     W.splice(at+1,0,{nr:'',br:'',e:false});Z.wsel=at+1;paint();sel(Z.wsel,true);zMark('ice');
   }});
-  var take=ice.name==='402 DT'?el('button',{type:'button',class:'zwg-btn2',disabled:dis,text:'Von 402 übernehmen',onclick:function(){
-    var src=Z.ice.filter(function(x){return x.name==='402';})[0];
-    if(!src||!zHasW(src)||!src.wagen.length){alert('Bei 402 gibt es noch keine Wagenliste.');return;}
-    if(!W.every(zWEmpty)&&!confirm('Die Wagenliste von 402 DT wird mit den Werten von 402 überschrieben, für beide Zughälften. Wagennummern werden dabei geleert. Fortfahren?'))return;
-    zDtFrom402(ice,true);zWSync(ice);Z.wsel=0;zMark('ice');zRenderWagen();
-  }}):null;
   var rmv=el('button',{type:'button',class:'zwg-btn2 rm',disabled:dis,text:'Wagen entfernen',onclick:function(){
     var i=Z.wsel;if(W[i].e)return;
     W.splice(i,1);Z.wsel=Math.min(i,W.length-2);changed();paint();sel(Z.wsel,true);
   }});
-  $ze.append(el('div',{class:'zwg-bt'},add,take,rmv));
+  $ze.append(el('div',{class:'zwg-bt'},add,rmv));
   $ze.append(el('div',{class:'zwg-sc'},inner));
   $ze.append(warn);
   $ze.append(el('button',{type:'button',class:'zwg-del',disabled:dis,text:'Wagenliste löschen',onclick:function(){
