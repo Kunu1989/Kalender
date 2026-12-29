@@ -7665,7 +7665,8 @@ function zRenderCfg(ice,cfg,keine){
   function chk(label,key,dis){
     row(label,function(w,i){
       var c=el('input',{type:'checkbox','aria-label':label+' Wagen '+(i+1),disabled:dis(i)});
-      c.checked=key==='abs'?!cfg.abs[i]:!cfg.off[i];
+      c.checked=key==='abs'?!cfg.abs[i]:(!cfg.off[i]&&!cfg.abs[i]);
+      if(key!=='abs'&&cfg.abs[i])c.className='rx';
       c.addEventListener('change',function(){
         if(key==='abs'){if(c.checked)delete cfg.abs[i];else cfg.abs[i]=true;}
         else{if(c.checked)delete cfg.off[i];else cfg.off[i]=true;}
@@ -7690,7 +7691,7 @@ function zRenderCfg(ice,cfg,keine){
       var wrap=el('span',{class:'zc2'});
       [0,1].forEach(function(k){
         var f=!!(forced&&forced[k]);
-        wrap.append(box(label+' '+(k+1),i,!zK(store,i)[k]&&!f,!v||f,function(on){var a=zK(store,i).slice();a[k]=!on;store[i]=a;}));
+        wrap.append(box(label+' '+(k+1),i,!!v&&!zK(store,i)[k]&&!f,!v||f,function(on){var a=zK(store,i).slice();a[k]=!on;store[i]=a;}));
       });
       return wrap;
     }
