@@ -877,6 +877,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-g4 .in-t small { font-size: 10.5px; min-height: 2.5em; }
 .in-g4 .in-t b { font-size: 18px; }
 .in-t.w2 { grid-column: 1 / -1; }
+.in-seit span { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
 .in-tb { font: inherit; color: inherit; background: var(--card); cursor: pointer; }
 .in-tb[aria-expanded="true"] { border-color: var(--tile); background: var(--calc); }
 .in-tb:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -5711,6 +5712,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-card"><div class="in-g">' + tile('Büro Monat', 'bu0') + tile('Büro Jahr', 'bu1') + '</div>' + dlbox('buero') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('KFP Monat', 'kf0') + tile('Ausgerückt Monat', 'kfa0') + tile('KFP Jahr', 'kf1') + tile('Ausgerückt Jahr', 'kfa1') + '</div>' + dlbox('kfp') + '</div>';
       h += '<div class="k-card"><div class="in-g in-g4">' + tile('MFP Monat', 'mf0') + tile('Ausgerückt Monat', 'mfa0') + tile('MFP Jahr', 'mf1') + tile('Ausgerückt Jahr', 'mfa1') + '</div>' + dlbox('mfp') + '</div>';
+      h += '<div class="k-card"><div class="in-t w2 in-seit"><small>Lokführer seit</small><b data-seit="2010-09-01"></b><span data-seit-d></span></div></div>';
+      h += '<div class="k-card"><div class="in-t w2 in-seit"><small>Bei der DB seit</small><b data-seit="2007-09-01"></b><span data-seit-d></span></div></div>';
       return '<div class="in-wrap"><div class="in-l">' + h + '</div></div>';
     }
     function infoPaint() {
@@ -5721,6 +5724,16 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       T.kr0 = R.krank[0]; T.kr1 = R.krank[1] + vn('krank'); T.bu0 = R.buero[0]; T.bu1 = R.buero[1] + vn('buero');
       T.kf0 = R.kfp[0]; T.kf1 = R.kfp[1] + vn('kfp'); T.kfa0 = R.kfa[0]; T.kfa1 = R.kfa[1] + vn('kfpa');
       T.mf0 = R.mfp[0]; T.mf1 = R.mfp[1] + vn('mfp'); T.mfa0 = R.mfa[0]; T.mfa1 = R.mfa[1] + vn('mfpa');
+      $$('[data-seit]').forEach(function (el) {
+        var q = el.dataset.seit.split('-').map(Number), n = new Date(), ty = n.getFullYear(), tm = n.getMonth() + 1, td = n.getDate();
+        var y = ty - q[0], m = tm - q[1], d = td - q[2];
+        if (d < 0) { m--; d += new Date(ty, tm - 1, 0).getDate(); }
+        if (m < 0) { y--; m += 12; }
+        var days = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(q[0], q[1] - 1, q[2])) / 864e5);
+        function pl(x, a1, a2) { return x + ' ' + (x === 1 ? a1 : a2); }
+        el.textContent = String(days).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' Tage';
+        var sp = el.parentNode.querySelector('[data-seit-d]'); if (sp) sp.textContent = pl(y, 'Jahr', 'Jahre') + ', ' + pl(m, 'Monat', 'Monate') + ', ' + pl(d, 'Tag', 'Tage');
+      });
       $$('[data-it]').forEach(function (el) { var x = String(T[el.dataset.it]); if (/^km/.test(el.dataset.it)) x = x.replace(/\B(?=(\d{3})+(?!\d)(?=.*,|$))/g, '.'); el.textContent = x; });
     }
     var DLN = { nacht: 'Nachtzeit', krank: 'Krank', buero: 'Büro', kfp: 'KFP', mfp: 'MFP' };
