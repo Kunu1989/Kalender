@@ -1319,6 +1319,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .zwg-w.off svg *{stroke:var(--danger)}
 #view-info .zcfg .zwg-w{cursor:default}
 #view-info .zwg-sp:has(.zdt){display:flex;align-items:center;padding-left:8px;box-sizing:border-box}
+#view-info .zdtrow{margin:10px 0 0}
 #view-info .zdt{min-height:34px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:700 15px/1 inherit;font-family:inherit;text-decoration:line-through;text-decoration-thickness:2px;cursor:pointer}
 #view-info .zdt[aria-pressed="true"]{text-decoration:none;color:var(--ink);border-color:var(--accent);background:var(--accent-soft)}
 #view-info .zcv{font-weight:600;font-size:13px;word-break:break-all}
@@ -7515,7 +7516,6 @@ var Z_ICE=[
   mk('i408d','408 DT','Bat aus',986,null,660,64,16,16,402,{pct:12}),
   mk('i411','411','',449,657,null,28,7,7,185),
   mk('i4127','412.7','',514,723,null,28,7,7,202,{half:true,pct:0}),
-  mk('i4127d','412.7 DT','Nicht erlaubt (493.0412 Abschn. 3.47)',null,null,null,null,null,null,null,{nicht:true,pct:0}),
   mk('i41212','412.12','',896,1264,null,48,12,12,346,{half:true,pct:0}),
   mk('i41213','412.13','',976,1378,null,52,13,13,374,{half:true,pct:0})
 ];
@@ -7547,7 +7547,7 @@ function fmt(n){return String(n).replace('.',',');}
 function zById(a,id){for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return a[0];}
 function zMerge(def,items){
   var m={};def.forEach(function(d){m[d.id]=d;});
-  return items.filter(function(it){return it.id!=='i402d'&&it.id!=='i411d';}).map(function(it){return Object.assign({},m[it.id]||{},it);});
+  return items.filter(function(it){return it.id!=='i402d'&&it.id!=='i411d'&&it.id!=='i4127d';}).map(function(it){return Object.assign({},m[it.id]||{},it);});
 }
 /* Rechnung: Schritte 0-5 wie in der Excel, mit dem Gewicht der gewaehlten Schlepplok */
 function zCalc(ice,lok,off){
@@ -7706,9 +7706,15 @@ function zRenderCfg(ice,cfg,keine){
   sc.append(inner);card.append(sc);return card;
 }
 /* 402 als Doppeltraktion: Werte und Wagen verdoppelt, Wagennummern der zweiten Hälfte 2x -> 3x */
-Z.dt={};Z.dtOk={i402:1,i411:1};
+Z.dt={};Z.dtOk={i402:1,i411:1,i4127:1};
+function zDtBtn(bid){
+  var b=el('button',{type:'button',class:'zdt','aria-pressed':String(!!Z.dt[bid]),title:'Doppeltraktion',text:'DT'});
+  b.addEventListener('click',function(){Z.dt[bid]=!Z.dt[bid];zRenderRechner();});
+  return b;
+}
 function zNr3(nr){var s=String(nr==null?'':nr);return s.replace(/(\d+)(?!.*\d)/,function(m){return m.charAt(0)==='2'?'3'+m.slice(1):m;});}
 function zDouble(b){
+  if(b.id==='i4127')return Object.assign({},b,{id:'i4127d',name:'412.7 DT',nicht:true,hinweis:'Nicht erlaubt (493.0412 Abschn. 3.47)',pct:0});
   zHasW(b);
   var d=Object.assign({},b,{id:b.id+'d',name:b.name+' DT'});
   ['gewicht','brR','brP','brMg','brRE','achsen','dl','mg','laenge'].forEach(function(k){if(b[k]!=null)d[k]=Math.round(b[k]*2*100)/100;});
@@ -7720,6 +7726,7 @@ function zRenderRechner(){
   if(Z.iceId==='i403d')Z.iceId='i403';
   if(Z.iceId==='i402d')Z.iceId='i402';
   if(Z.iceId==='i411d')Z.iceId='i411';
+  if(Z.iceId==='i4127d')Z.iceId='i4127';
   var ice=zById(Z.ice,Z.iceId),lok=zLokOf();
   if(Z.dtOk[ice.id]&&Z.dt[ice.id])ice=zDouble(ice);
   if(Z_VERW[ice.id]){
@@ -7737,6 +7744,7 @@ function zRenderRechner(){
     $zr.append(el('div',{class:'izrow'},
       zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.filter(function(x){return x.id!=='i403d';}).map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
+    if(Z.dtOk[ice.id.replace(/d$/,'')])$zr.append(el('div',{class:'zdtrow'},zDtBtn(ice.id.replace(/d$/,''))));
     var m=/^(.*?)\s*\((.*)\)\s*$/.exec(ice.hinweis||'');
     $zr.append(el('div',{class:'zverw nicht'},el('div',{class:'zvt',text:m?m[1]:(ice.hinweis||'Nicht erlaubt')}),m?el('div',{class:'zvt',text:m[2]}):null));
     $zbar.textContent='';$zbar.hidden=true;
