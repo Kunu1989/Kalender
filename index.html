@@ -7609,7 +7609,7 @@ function zKn(o,i){var k=zK(o,i);return (k[0]?1:0)+(k[1]?1:0);}
 function zTk(w,ice){return !!w.e&&!/808/.test(w.br||'')&&/^40[12]/.test((ice&&ice.name)||'');}
 function zIs4012(ice){return /^(40[12]|411)/.test(ice.name||'');}
 function zEff(ice,cfg,keine){
-  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,dc=0,x4=zIs4012(ice),fx=/^402( DT)?$/.test(ice.name||'')?{mg:21,dl:113}:/^411( DT)?$/.test(ice.name||'')?{mg:42,dl:137,kn:1}:null;
+  var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,dc=0,x4=zIs4012(ice),fx=null;
   function sumRE(){e.brREMg=(e.brRE==null&&e.brMg==null)?null:Math.round(((e.brRE||0)+(e.brMg||0))*100)/100;}
   if(!zHasW(ice)){sumRE();return {ice:e,offB:0,nAbs:0,nOff:0,nDyn:0,nMg:0};}
   var P=ice.rechnet==='P',bk=P?'brP':'brR';
