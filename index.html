@@ -7653,14 +7653,16 @@ function zRenderCfg(ice,cfg,keine){
     dtb.addEventListener('click',function(){Z.dt[bid]=!Z.dt[bid];zRenderRechner();});
   }
   var gfx=el('div',{class:'zwg-gfx'},el('div',{class:'zwg-sp',style:'width:'+LW+'px'},dtb));
+  var lokN=zLokCount(zLokOf()),lokNm=(zLokOf().name||'').replace(/ DT$/,'');
+  for(var q=0;q<lokN;q++){var lb=el('div',{class:'zwg-w zlk-g',style:'width:'+CW+'px'});lb.append(zLokSvg(lokNm));gfx.append(lb);}
   W.forEach(function(w,i){
     var b=el('div',{class:'zwg-w'+(cfg.abs[i]?' abs':'')+((cfg.off[i]||zKn(cfg.offK,i)||zKn(cfg.dynK,i))?' off':''),style:'width:'+CW+'px'});
     b.append(zWagonSvg(W,i,{nr:W[i].nr||''},true));gfx.append(b);
   });
   inner.append(gfx);
-  var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));for(var i=0;i<n;i++)col.append(el('col',{style:'width:'+CW+'px'}));
+  var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));for(var i=0;i<n+lokN;i++)col.append(el('col',{style:'width:'+CW+'px'}));
   var tb=el('tbody');
-  function row(label,fn){var tr=el('tr',null,el('th',{class:'fc',text:label}));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
+  function row(label,fn){var tr=el('tr',null,el('th',{class:'fc',text:label}));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'}));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
   row('Baureihe',function(w){return el('span',{class:'zcv',text:w.br||'–'});});
   function chk(label,key,dis){
     row(label,function(w,i){
@@ -7703,7 +7705,7 @@ function zRenderCfg(ice,cfg,keine){
   chk('Vorhanden?','abs',function(){return false;});
   chk('Bremsen','off',function(i){return !!cfg.abs[i];});
   }
-  inner.append(el('table',{style:'width:'+(LW+CW*n)+'px'},col,tb));
+  inner.append(el('table',{style:'width:'+(LW+CW*(n+lokN))+'px'},col,tb));
   sc.append(inner);card.append(sc);return card;
 }
 /* 402 als Doppeltraktion: Werte und Wagen verdoppelt, Wagennummern der zweiten Hälfte 2x -> 3x */
@@ -7861,6 +7863,15 @@ function zWagonSvg(W,i,w,big){
   if(w.nr){var t2=document.createElementNS(ZNS,'text');t2.setAttribute('x','60');t2.setAttribute('y',big?'40':'38');t2.setAttribute('text-anchor','middle');t2.setAttribute('style','font:700 '+(big?(String(w.nr).length>7?20:24):13)+'px system-ui,sans-serif;fill:var(--ink)');t2.textContent=w.nr;sv.append(t2);}
   return sv;
 }
+/* Schlepplok als Symbol vor dem Zug (218 DT: zwei Loks) */
+function zLokSvg(name){
+  var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 120 64');sv.setAttribute('width','60');sv.setAttribute('height','32');sv.setAttribute('aria-hidden','true');
+  var sh=document.createElementNS(ZNS,'path');sh.setAttribute('d','M16 3H104Q110 3 111 9L117 55Q118 61 112 61H8Q2 61 3 55L9 9Q10 3 16 3Z');
+  sh.setAttribute('style','stroke:var(--muted);stroke-width:2.5;stroke-linejoin:round;fill:var(--wg-fill,var(--card))');sv.append(sh);
+  if(name){var t=document.createElementNS(ZNS,'text');t.setAttribute('x','60');t.setAttribute('y','40');t.setAttribute('text-anchor','middle');t.setAttribute('style','font:700 '+(String(name).length>5?20:24)+'px system-ui,sans-serif;fill:var(--ink)');t.textContent=name;sv.append(t);}
+  return sv;
+}
+function zLokCount(lok){return lok.keine?0:(/ DT$/.test(lok.name||'')?2:1);}
 function zRenderWagen(){
   var ice=zById(Z.ice,Z.wg),dis=!Z.canWrite;
   zWMig(ice);
