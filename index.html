@@ -7619,6 +7619,9 @@ function zEff(ice,cfg,keine){
     var anyAll=ice.wagen.some(function(w){return w[f[0]]!=null;});
     if(anyAll)e[f[1]]=Math.round(sum*100)/100;
   });
+  /* 411 ohne Schlepplok: feste Abzüge nur, wenn nur eine Art Bremse abgewählt ist; Druckluft und Mg zusammen -> tatsächliche Werte */
+  var cDl=0,cMg=0;ice.wagen.forEach(function(w,i){if(cfg.abs[i])return;if(cfg.off[i])cDl++;else if(x4&&cfg.mg&&cfg.mg[i])cMg++;});
+  var fxd=fx&&(!fx.kn||(keine&&!(cDl&&cMg)));
   ice.wagen.forEach(function(w,i){
     if(cfg.abs[i]){nAbs++;return;}
     if(x4&&zTk(w,ice)){
@@ -7631,9 +7634,9 @@ function zEff(ice,cfg,keine){
       });
       return;
     }
-    if(cfg.off[i]){nOff++;if(fx&&(keine||!fx.kn))offB+=fx.dl;else if(keine)offB+=x4?(w.brMg||0):(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
+    if(cfg.off[i]){nOff++;if(fxd)offB+=fx.dl;else if(keine)offB+=x4?(w.brMg||0):(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
     if(x4){
-      if(!zTk(w,ice)&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=fx?fx.mg:Math.max(0,(w.brMg||0)-(w.brR||0));}
+      if(!zTk(w,ice)&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=fxd?fx.mg:Math.max(0,(w.brMg||0)-(w.brR||0));}
     }
   });
   sumRE();
