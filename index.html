@@ -425,6 +425,8 @@ a.k-ib { box-sizing: border-box; }
 }
 .back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .back:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Zurück-Pfeile zur Startseite entfallen (Navigation über Seitenleiste bzw. Menü) */
+.back.bk-off, #view-info .back.top { display: none !important; }
 .ftitle:focus, .ftitle:focus-visible { outline: none; }
 @media (max-width: 430px) { .bar .back span { display: none; } .bar .back { padding: 0 8px 0 2px; } }
 .ftitle { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
@@ -1598,7 +1600,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   </div>
   <div id="iv-urlaub" hidden>
     <header class="bar">
-      <button type="button" class="back" id="u-back" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Info</span></button>
+      <button type="button" class="back top" id="u-back" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Info</span></button>
       <h1 class="ftitle" tabindex="-1">Urlaub</h1>
       <div class="k-bar-r" id="u-yearbar"></div>
     </header>
@@ -1606,7 +1608,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   </div>
   <div id="iv-schl" hidden>
     <header class="bar">
-      <button type="button" class="back" id="z-back" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Info</span></button>
+      <button type="button" class="back top" id="z-back" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Info</span></button>
       <h1 class="ftitle" id="z-title" tabindex="-1">Bremsberechnung</h1>
       <div class="k-bar-r" id="z-tools"><button class="k-ib" id="z-info" type="button" aria-label="Info zur Berechnung" title="Info"></button><button class="k-ib" id="z-edit" type="button" aria-label="Daten bearbeiten" title="Daten bearbeiten"></button></div>
     </header>
@@ -8023,6 +8025,7 @@ function zRenderEdit(){
 }
 function zSub(s){
   Z.sub=s;Z.wg=null;
+  document.getElementById('z-back').classList.toggle('top',s==='rechner');
   var t={rechner:'Bremsberechnung',info:'Info',edit:'Daten bearbeiten'}[s];
   document.getElementById('z-title').textContent=t;
   document.getElementById('z-tools').hidden=s!=='rechner';
@@ -8406,6 +8409,7 @@ function uYearBar(){
   bar.append(m);
 }
 function uRender(){
+  document.getElementById('u-back').classList.toggle('top',U.sub==='year');
   uHead();uYearBar();
   $ub.textContent='';
   if(U.sub==='year')$ub.append(uChips());else if(U.sub==='ruhe')$ub.append(uChipsRuhe());
@@ -8690,6 +8694,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   place(false);
 })();
 
+/* ---------- Zurück-Pfeile zur Startseite ausblenden ---------- */
+(function(){
+  var q=0;
+  function run(){q=0;
+    document.querySelectorAll('.bar .back').forEach(function(b){
+      var sp=b.querySelector('span'),t=sp?sp.textContent.trim():'',h=b.getAttribute('href');
+      b.classList.toggle('bk-off',t==='Start'||h==='#info');
+    });
+  }
+  function later(){if(!q)q=requestAnimationFrame(run);}
+  new MutationObserver(later).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href']});
+  window.addEventListener('hashchange',later);run();
+})();
 /* ---------- Hamburger-Menü (Handy) ---------- */
 (function () {
   var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px)');
