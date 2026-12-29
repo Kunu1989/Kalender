@@ -7662,7 +7662,17 @@ function zRenderCfg(ice,cfg,keine){
   inner.append(gfx);
   var col=el('colgroup',null,el('col',{style:'width:'+LW+'px'}));for(var i=0;i<n+lokN;i++)col.append(el('col',{style:'width:'+CW+'px'}));
   var tb=el('tbody');
-  function row(label,fn){var tr=el('tr',null,el('th',{class:'fc',text:label}));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'}));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
+  function lokBoxes(q){
+    var L=zLokOf(),a=(Z.lokOff[L.id]=Z.lokOff[L.id]||[]);a[q]=a[q]||[false,false];
+    var wrap=el('span',{class:'zc2'});
+    [0,1].forEach(function(k){
+      var c=el('input',{type:'checkbox','aria-label':'Druckluftbremse '+(k+1)+' Lok '+(q+1)});c.checked=!a[q][k];
+      c.addEventListener('change',function(){a[q][k]=!c.checked;var sl=sc.scrollLeft,sy=window.scrollY;zRenderRechner();var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);});
+      wrap.append(c);
+    });
+    return wrap;
+  }
+  function row(label,fn,brk){var tr=el('tr',null,el('th',{class:'fc',text:label}));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'},brk?lokBoxes(q2):null));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
   row('Baureihe',function(w){return el('span',{class:'zcv',text:w.br||'–'});});
   function chk(label,key,dis){
     row(label,function(w,i){
@@ -7676,7 +7686,7 @@ function zRenderCfg(ice,cfg,keine){
         var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);
       });
       return c;
-    });
+    },key==='off');
   }
   function redraw(sc0){var sl=sc0.scrollLeft,sy=window.scrollY;zRenderRechner();var ns=document.querySelector('#z-rechner .zwg-sc');if(ns)ns.scrollLeft=sl;window.scrollTo(0,sy);}
   if(zIs4012(ice)){
@@ -7699,7 +7709,7 @@ function zRenderCfg(ice,cfg,keine){
     }
     chk('Vorhanden?','abs',function(){return false;});
     if(keine&&/^40[12]/.test(ice.name||''))row('Dynamische Bremse',function(w,i){if(!zTk(w,ice))return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v,zK(cfg.offK,i));});
-    row('Druckluftbremse',function(w,i){var s=st(i);if(zTk(w,ice))return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
+    row('Druckluftbremse',function(w,i){var s=st(i);if(zTk(w,ice))return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});},true);
     if(keine)row('Mg-Bremse',function(w,i){if(zTk(w,ice))return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
   }else{
   chk('Vorhanden?','abs',function(){return false;});
@@ -7709,7 +7719,7 @@ function zRenderCfg(ice,cfg,keine){
   sc.append(inner);card.append(sc);return card;
 }
 /* 402 als Doppeltraktion: Werte und Wagen verdoppelt, Wagennummern der zweiten Hälfte 2x -> 3x */
-Z.dt={};Z.dtOk={i402:1,i411:1,i4127:1,i407:1,i408:1};
+Z.dt={};Z.lokOff={};Z.dtOk={i402:1,i411:1,i4127:1,i407:1,i408:1};
 function zDtBtn(bid){
   var b=el('button',{type:'button',class:'zdt','aria-pressed':String(!!Z.dt[bid]),title:'Doppeltraktion',text:'DT'});
   b.addEventListener('click',function(){Z.dt[bid]=!Z.dt[bid];zRenderRechner();});
