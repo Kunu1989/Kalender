@@ -7691,7 +7691,9 @@ function zRenderCfg(ice,cfg,keine){
     }
     chk('Vorhanden?','abs',function(){return false;});
     if(keine)row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v,zK(cfg.offK,i));});
-    row('Druckluftbremse',function(w,i){var s=st(i);if(w.e)return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
+    /* 402: der Endwagen 808 hat nur eine Druckluftbremse (ein Haken, schaltet beide Hälften) */
+    function one(label,i,v){return box(label,i,!zK(cfg.offK,i)[0],!v,function(on){cfg.offK[i]=[!on,!on];});}
+    row('Druckluftbremse',function(w,i){var s=st(i);if(w.e&&/^402/.test(ice.name||'')&&/808/.test(w.br||''))return one('Druckluftbremse',i,s.v);if(w.e)return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
     if(keine)row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
   }else{
   chk('Vorhanden?','abs',function(){return false;});
