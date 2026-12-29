@@ -7700,7 +7700,7 @@ function zRenderRechner(){
     $zr.append(el('div',{class:'izrow'},
       zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
       zSelect('ICE',Z.ice.map(function(x){return {v:x.id,t:x.name};}),Z.iceId,function(v){Z.iceId=v;Z.dl=0;zRenderRechner();})));
-    if(lok.keine)$zr.append(el('div',{class:'zverw'},el('div',{class:'zvt',text:'Die Ermittlung der Bremshunderstel erfolgt mit Hilfe des MTD.'}),el('div',{class:'zvt',text:'Siehe 493.0403 Abschnitt 8 Absatz 8.1.1'})));
+    if(lok.keine)$zr.append(el('div',{class:'zverw'},el('div',{class:'zvt',text:'Die Ermittlung der Bremshunderstel erfolgt mit Hilfe des MTD.'}),el('div',{class:'zvt',style:'margin-top:26px',text:'Siehe 493.0403 Abschnitt 8 Absatz 8.1.1'})));
     else $zr.append(el('div',{class:'zverw'},el('div',{class:'zbs',text:'Siehe'}),el('div',{class:'zvt',text:Z_VERW[ice.id]})));
     $zbar.textContent='';$zbar.hidden=true;
     return;
