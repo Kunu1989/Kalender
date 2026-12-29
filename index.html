@@ -7606,6 +7606,8 @@ function zCfg(id){var c=Z.cfg[id]||(Z.cfg[id]={abs:{},off:{}});if(!c.dyn)c.dyn={
 function zK(o,i){return o&&o[i]||[false,false];}
 function zKn(o,i){var k=zK(o,i);return (k[0]?1:0)+(k[1]?1:0);}
 /* 401 und 402: Konfiguration mit dynamischer Bremse (nur Endwagen), Druckluftbremse und Mg-Bremse (nicht Endwagen) */
+/* Triebkopf (Tk): Endwagen, aber nicht der 808 – der zählt wie ein normaler Wagen */
+function zTk(w){return !!w.e&&!/808/.test(w.br||'');}
 function zIs4012(ice){return /^40[12]/.test(ice.name||'');}
 function zEff(ice,cfg,keine){
   var e=Object.assign({},ice),offB=0,nAbs=0,nOff=0,nDyn=0,nMg=0,dc=0,x4=zIs4012(ice),fx=/^402( DT)?$/.test(ice.name||'')?{mg:21,dl:113}:null;
@@ -7620,7 +7622,7 @@ function zEff(ice,cfg,keine){
   });
   ice.wagen.forEach(function(w,i){
     if(cfg.abs[i]){nAbs++;return;}
-    if(x4&&w.e){
+    if(x4&&zTk(w)){
       /* Tk: Druckluft-Haken aus -> R-Gewicht / 2 aufgerundet abziehen; die dynamische Bremse desselben Hakens ist dann auch aus.
          Die ersten zwei ausgefallenen dynamischen Bremsen im Zug zählen nicht, ab der dritten: (R+E minus R) / 2 */
       var ok=zK(cfg.offK,i),dk=zK(cfg.dynK,i);
@@ -7632,7 +7634,7 @@ function zEff(ice,cfg,keine){
     }
     if(cfg.off[i]){nOff++;if(fx)offB+=fx.dl;else if(keine)offB+=x4?(w.brMg||0):(w.brRE||0)+(w.brMg||0);else if(w[P?'brP':'brR']!=null)offB+=w[P?'brP':'brR'];return;}
     if(x4){
-      if(!w.e&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=fx?fx.mg:Math.max(0,(w.brMg||0)-(w.brR||0));}
+      if(!zTk(w)&&cfg.mg&&cfg.mg[i]&&keine){nMg++;offB+=fx?fx.mg:Math.max(0,(w.brMg||0)-(w.brR||0));}
     }
   });
   sumRE();
@@ -7690,11 +7692,9 @@ function zRenderCfg(ice,cfg,keine){
       return wrap;
     }
     chk('Vorhanden?','abs',function(){return false;});
-    if(keine)row('Dynamische Bremse',function(w,i){if(!w.e)return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v,zK(cfg.offK,i));});
-    /* 402: der Endwagen 808 hat nur eine Druckluftbremse (ein Haken, schaltet beide Hälften) */
-    function one(label,i,v){return box(label,i,!zK(cfg.offK,i)[0],!v,function(on){cfg.offK[i]=[!on,!on];});}
-    row('Druckluftbremse',function(w,i){var s=st(i);if(w.e&&/^402/.test(ice.name||'')&&/808/.test(w.br||''))return one('Druckluftbremse',i,s.v);if(w.e)return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
-    if(keine)row('Mg-Bremse',function(w,i){if(w.e)return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
+    if(keine)row('Dynamische Bremse',function(w,i){if(!zTk(w))return el('span',{class:'zcv',text:''});return two('Dynamische Bremse',i,cfg.dynK,st(i).v,zK(cfg.offK,i));});
+    row('Druckluftbremse',function(w,i){var s=st(i);if(zTk(w))return two('Druckluftbremse',i,cfg.offK,s.v);return box('Druckluftbremse',i,s.d,!s.v,function(on){if(on)delete cfg.off[i];else cfg.off[i]=true;});});
+    if(keine)row('Mg-Bremse',function(w,i){if(zTk(w))return el('span',{class:'zcv',text:''});var s=st(i);return box('Mg-Bremse',i,s.mg,!s.d,function(on){if(on)delete cfg.mg[i];else cfg.mg[i]=true;});});
   }else{
   chk('Vorhanden?','abs',function(){return false;});
   chk('Bremsen','off',function(i){return !!cfg.abs[i];});
