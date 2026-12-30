@@ -6871,7 +6871,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (a === 'un') { var J = ign(); delete J[x.id]; ignPut(J); x.hidden = false; return paint(); }
       if (a === 'act' && x.act) { flushSave(); var n = apply(x); run(); V.note = n ? (n === 1 ? 'Geändert: 1 Eintrag.' : 'Geändert: ' + n + ' Einträge.') : 'Nichts geändert.'; return paint(); }
     });
-    return { count: function () { run(); return V.all.filter(function (x) { return !x.hidden; }).length; }, show: function () { V.cat = 'alle'; V.hid = false; V.note = ''; run(); paint(); } };
+    window.FKPRFN = function () { run(); return V.all.filter(function (x) { return !x.hidden; }).length; };
+    return { count: window.FKPRFN, show: function () { V.cat = 'alle'; V.hid = false; V.note = ''; run(); paint(); } };
   })();
 
 
@@ -8750,7 +8751,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   strChips(); window.addEventListener('fk-strbadge', strChips);
   /* alle Punkte von Info direkt aufgeführt */
-  dr.appendChild(link('#datenpruefung', 'Datenprüfung', sub('[href="#datenpruefung"]')));
+  var dpA = link('#datenpruefung', 'Datenprüfung', sub('[href="#datenpruefung"]'));
+  dr.appendChild(dpA);
+  function dpChips() {
+    var o = dpA.querySelector('.dr-nbs'); if (o) o.remove();
+    var n = 0; try { n = window.FKPRFN ? window.FKPRFN() : 0; } catch (er) { n = 0; }
+    if (!n) return;
+    var w = document.createElement('span'); w.className = 'dr-nbs';
+    var x = document.createElement('span'); x.className = 'dr-nb r'; x.setAttribute('role', 'img'); x.setAttribute('aria-label', n + (n === 1 ? ' Auffälligkeit' : ' Auffälligkeiten')); x.title = n + (n === 1 ? ' Auffälligkeit' : ' Auffälligkeiten');
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5"/><path d="M12 17.6v.01"/></svg><i style="font-style:normal">' + n + '</i>';
+    w.appendChild(x); dpA.appendChild(w);
+  }
+  dpChips();
   [['#info-ne5', 'Ne 5'], ['#info-azubis', 'Fragen an Azubis'], ['#info-ausbilder', 'Fragen an Ausbilder'], ['#info-urlaub', 'Urlaub'], ['#info-schleppen', 'Bremsberechnung']].forEach(function (x) {
     dr.appendChild(link(x[0], x[1], sub('[href="' + x[0] + '"]')));
   });
@@ -8781,6 +8793,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function open(from) {
     if (!mq.matches) return;
     try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
+    try { dpChips(); } catch (er) { }
     last = from || null;
     var c = cur(), hh = location.hash;
     [].forEach.call(dr.querySelectorAll('a'), function (a) {
