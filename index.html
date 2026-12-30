@@ -7677,7 +7677,17 @@ function zRenderCfg(ice,cfg,keine){
     });
     return wrap;
   }
-  function row(label,fn,brk){var tr=el('tr',null,el('th',{class:'fc',text:label}));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'},brk?lokBoxes(q2):null));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
+  function zRowTh(label){
+    if(label==='Druckluftbremse'){
+      var th=el('th',{class:'fc',title:'Druckluftbremse'});
+      var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 28 28');sv.setAttribute('width','28');sv.setAttribute('height','28');sv.setAttribute('role','img');sv.setAttribute('aria-label','Druckluftbremse');
+      var c=document.createElementNS(ZNS,'circle');c.setAttribute('cx','14');c.setAttribute('cy','14');c.setAttribute('r','12');c.setAttribute('fill','none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-width','2.2');
+      var t=document.createElementNS(ZNS,'text');t.setAttribute('x','14');t.setAttribute('y','20');t.setAttribute('text-anchor','middle');t.setAttribute('style','font:800 17px system-ui,sans-serif;fill:currentColor');t.textContent='D';
+      sv.append(c,t);th.append(sv);return th;
+    }
+    return el('th',{class:'fc',text:{'Baureihe':'BR','Vorhanden?':'Im Zug?'}[label]||label});
+  }
+  function row(label,fn,brk){var tr=el('tr',null,zRowTh(label));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'},brk?lokBoxes(q2):null));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
   row('Baureihe',function(w){return el('span',{class:'zcv',text:w.br||'–'});});
   function chk(label,key,dis){
     row(label,function(w,i){
