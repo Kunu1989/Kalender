@@ -357,6 +357,11 @@ body {
   #dr:hover a > span:not(.dr-nbs), #dr:has(:focus-visible) a > span:not(.dr-nbs), #dr:hover .dr-acc > span, #dr:has(:focus-visible) .dr-acc > span { opacity: 1; }
   #dr a:hover, #dr .dr-acc:hover { background: var(--calc); }
   #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
+  #dr .dr-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 14px; background: var(--rail-act); opacity: 0; }
+  #dr .dr-ind.on { opacity: 1; }
+  #dr .dr-ind.go { transition: transform .3s cubic-bezier(.22,.8,.3,1), width .3s cubic-bezier(.22,.8,.3,1), height .3s cubic-bezier(.22,.8,.3,1); }
+  #dr a, #dr .dr-acc { z-index: 1; }
+  #dr.has-ind a[aria-current="page"], #dr.has-ind a[aria-current="page"]:hover { background: transparent; }
   #dr a:focus-visible, #dr .dr-acc:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
   #dr .dr-acc .chev { margin-left: auto; stroke: var(--muted); opacity: 0; transition: transform .2s, opacity .15s; }
   #dr:hover .dr-acc .chev, #dr:has(:focus-visible) .dr-acc .chev { opacity: 1; }
@@ -8839,6 +8844,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     else { dr.setAttribute('role', 'navigation'); dr.removeAttribute('aria-modal'); dr.setAttribute('aria-label', 'Hauptmenü'); }
   }
   var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { mark(); dpChips(); } catch (er) { } }); }
+  /* Notebook: Markierung gleitet weich zum neuen Reiter */
+  var ind = document.createElement('span'); ind.className = 'dr-ind go'; ind.setAttribute('aria-hidden', 'true'); dr.insertBefore(ind, dr.firstChild);
+  function place(anim) {
+    var a = dr.querySelector('a[aria-current="page"]');
+    if (mq.matches || !a || !a.offsetWidth) { ind.classList.remove('on'); dr.classList.remove('has-ind'); return; }
+    if (!anim) ind.classList.remove('go');
+    ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
+    ind.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
+    ind.classList.add('on'); dr.classList.add('has-ind');
+    if (!anim) { void ind.offsetWidth; ind.classList.add('go'); }
+  }
+  new MutationObserver(function () { place(ind.classList.contains('on')); }).observe(dr, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+  if (window.ResizeObserver) new ResizeObserver(function () { place(false); }).observe(dr);
+  window.addEventListener('load', function () { place(false); });
   role(); mq.addEventListener && mq.addEventListener('change', role);
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['data-v', 'data-iv'] });
   window.addEventListener('hashchange', later); window.addEventListener('fk-strbadge', later); later();
