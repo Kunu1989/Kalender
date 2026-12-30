@@ -6787,7 +6787,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           out.push({ cat: 'km', id: 'km~' + g.key + '~' + v, title: g.lbl, days: dk, day: dk.length === 1 ? dk[0] : '', diff: tg !== null ? Math.abs(+v - +tg) : 999,
             txt: fm(+v) + ' km eingetragen' + (dk.length > 1 ? ' (' + L.length + '×)' : '') + (tg !== null ? (g.rule ? ' · ' + (g.era === 'a' ? 'bis 18.06.2017' : 'ab 19.06.2017') + ' gilt <b>' + fm(+tg) + ' km</b>' : ' · sonst <b>' + fm(+tg) + ' km</b> (' + (g.v[tg] || []).length + '×)') : ''),
             sub: dk.length === 1 ? dl(dk[0]) + (L[0].zug ? ' · Zug ' + L[0].zug : '') : '',
-            act: tg !== null ? { t: 'Auf ' + fm(+tg) + ' ändern' + (L.length > 1 ? ' (' + L.length + '×)' : ''), k: 'kmset', list: L, val: fm(+tg) } : null, lab: g.lbl + ': ' + fm(+v) + ' km' });
+            act: tg !== null ? { t: 'Auf ' + fm(+tg) + ' ändern' + (L.length > 1 ? ' (' + L.length + '×)' : ''), k: 'kmset', list: L, val: fm(+tg) } : null,
+            act2: (tg !== null && !g.rule && g.v[tg] && g.v[tg].length) ? { t: 'Auf ' + fm(+v) + ' ändern' + (g.v[tg].length > 1 ? ' (' + g.v[tg].length + '×)' : ''), k: 'kmset', list: g.v[tg], val: fm(+v) } : null,
+            lab: g.lbl + ': ' + fm(+v) + ' km' });
         });
       });
       /* Lok: unübliche Schreibweise */
@@ -6808,8 +6810,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       a.forEach(function (x, i) { x.n = i; x.hidden = !!I[x.id]; });
       V.all = a;
     }
-    function apply(x) {
-      var A = loadAll(), a = x.act, n = 0;
+    function apply(x, w2) {
+      var A = loadAll(), a = w2 ? x.act2 : x.act, n = 0;
       function tot(e) { var s = 0; (e.trips || []).forEach(function (t) { var k = num(t.km); if (k !== null) s += k; }); return r1(s); }
       if (a.k === 'kmset') {
         a.list.forEach(function (y) {
@@ -6851,7 +6853,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
           '<div class="pf-t">' + (/<b>/.test(x.txt) ? x.txt.replace(/<(?!\/?b>)[^>]*>/g, '') : esc(x.txt)) + '</div>' +
           (x.days && x.days.length > 1 ? '<div class="pf-d">' + x.days.slice(0, 8).map(function (d) { return '<button type="button" class="pf-dl" data-goday="' + d + '">' + esc(dl(d)) + '</button>'; }).join('') + (x.days.length > 8 ? '<span>+' + (x.days.length - 8) + ' weitere</span>' : '') + '</div>' : '') +
           '<div class="pf-a">' + (V.hid ? '<button type="button" class="btn2 pf-b" data-pa="un" data-pi="' + x.n + '">Wieder anzeigen</button><button type="button" class="btn2 pf-b' + (V.conf === x.id ? ' k-danger' : '') + '" data-pa="del" data-pi="' + x.n + '">' + (V.conf === x.id ? 'Wirklich entfernen?' : 'Ganz entfernen') + '</button>' :
-            (x.act ? '<button type="button" class="btn2 pf-b pf-g" data-pa="act" data-pi="' + x.n + '">' + esc(x.act.t) + '</button>' : '') + '<button type="button" class="btn2 pf-b" data-pa="ok" data-pi="' + x.n + '">Passt so</button>') +
+            (x.act ? '<button type="button" class="btn2 pf-b pf-g" data-pa="act" data-pi="' + x.n + '">' + esc(x.act.t) + '</button>' : '') + (x.act2 ? '<button type="button" class="btn2 pf-b pf-g" data-pa="act2" data-pi="' + x.n + '">' + esc(x.act2.t) + '</button>' : '') + '<button type="button" class="btn2 pf-b" data-pa="ok" data-pi="' + x.n + '">Passt so</button>') +
           (x.day ? '<button type="button" class="btn2 pf-b" data-goday="' + x.day + '">Zum Tag</button>' : '') + '</div></div>';
       });
       if (list.length > 200) h += '<p class="vw-p">Es werden die ersten 200 gezeigt, den Rest siehst du nach dem Abarbeiten.</p>';
@@ -6869,7 +6871,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       if (a === 'ok') { var I = ign(); I[x.id] = { t: Date.now(), x: x.lab || x.title }; ignPut(I); x.hidden = true; return paint(); }
       if (a === 'del') { if (V.conf !== x.id) { V.conf = x.id; return paint(); } var K = ign(); K[x.id] = K[x.id] || { t: Date.now(), x: x.lab || x.title }; K[x.id].del = 1; ignPut(K); V.conf = ''; V.all = V.all.filter(function (y) { return y !== x; }); V.all.forEach(function (y, i) { y.n = i; }); return paint(); }
       if (a === 'un') { var J = ign(); delete J[x.id]; ignPut(J); x.hidden = false; return paint(); }
-      if (a === 'act' && x.act) { flushSave(); var n = apply(x); run(); V.note = n ? (n === 1 ? 'Geändert: 1 Eintrag.' : 'Geändert: ' + n + ' Einträge.') : 'Nichts geändert.'; return paint(); }
+      if ((a === 'act' && x.act) || (a === 'act2' && x.act2)) { flushSave(); var n = apply(x, a === 'act2'); run(); V.note = n ? (n === 1 ? 'Geändert: 1 Eintrag.' : 'Geändert: ' + n + ' Einträge.') : 'Nichts geändert.'; return paint(); }
     });
     window.FKPRFN = function () { run(); return V.all.filter(function (x) { return !x.hidden; }).length; };
     return { count: window.FKPRFN, show: function () { V.cat = 'alle'; V.hid = false; V.note = ''; run(); paint(); } };
