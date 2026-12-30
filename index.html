@@ -4091,10 +4091,13 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     /* Zurück-Richtung: Orte im Namen und in „über“ umdrehen */
     function revList(t, sep) { return t.split(sep).map(function (x) { return x.trim(); }).filter(Boolean).reverse(); }
     function revName(p) {
-      var n = String(p.n || ''), a = n.split(/\s[–-]\s/);
-      if (a.length > 1) return a.reverse().join(' – ');
-      if (p.k.length) { var f = S[p.k[0]], l = S[p.k[p.k.length - 1]]; if (f && l) return (l.b || l.v) + ' – ' + f.v; }
-      return n;
+      /* Nur der eingegebene Name wird umgedreht (NN-MH -> MH-NN), keine Streckenteile */
+      var n = String(p.n || '').trim(), m = n.match(/\s[–-]\s/) || n.match(/[–-]/);
+      if (!m) return n;
+      var sep = m[0];
+      var a = n.split(sep).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (a.length < 2) return n;
+      return a.reverse().join(sep);
     }
     function revUeber(u) {
       u = String(u || '').trim(); if (!u) return u;
