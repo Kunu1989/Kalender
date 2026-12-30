@@ -8843,7 +8843,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (mq.matches) { dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-label', 'Menü'); }
     else { dr.setAttribute('role', 'navigation'); dr.removeAttribute('aria-modal'); dr.setAttribute('aria-label', 'Hauptmenü'); }
   }
-  var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { mark(); dpChips(); } catch (er) { } }); }
+  var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { } try { mark(); dpChips(); } catch (er) { } }); }
+  dr.addEventListener('mouseenter', function () { later(); });
+  setTimeout(later, 600);
   /* Notebook: Markierung gleitet weich zum neuen Reiter */
   var ind = document.createElement('span'); ind.className = 'dr-ind go'; ind.setAttribute('aria-hidden', 'true'); dr.insertBefore(ind, dr.firstChild);
   function place(anim) {
