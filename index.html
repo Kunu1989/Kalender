@@ -343,6 +343,38 @@ body {
 }
 @media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
+/* ---------- Notebook: Seitenleiste wie am Handy, Symbole dauerhaft, Schrift beim Überfahren ---------- */
+@media (min-width: 700px) and (min-device-height: 480px) {
+  .rail { display: none !important; }
+  body { padding-left: 100px; }
+  body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 12px; bottom: 12px; left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .2s ease, box-shadow .2s ease; scrollbar-width: none; }
+  #dr::-webkit-scrollbar { display: none; }
+  #dr:hover, #dr:has(:focus-visible) { width: 272px; box-shadow: 4px 0 24px rgba(10,20,30,.22); }
+  #dr h2 { display: none; }
+  #dr a, #dr .dr-acc { position: relative; display: flex; align-items: center; gap: 14px; flex: none; width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 9px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  #dr a svg, #dr .dr-acc svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #dr a > span:not(.dr-nbs), #dr .dr-acc > span { opacity: 0; transition: opacity .15s; }
+  #dr:hover a > span:not(.dr-nbs), #dr:has(:focus-visible) a > span:not(.dr-nbs), #dr:hover .dr-acc > span, #dr:has(:focus-visible) .dr-acc > span { opacity: 1; }
+  #dr a:hover, #dr .dr-acc:hover { background: var(--calc); }
+  #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
+  #dr a:focus-visible, #dr .dr-acc:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+  #dr .dr-acc .chev { margin-left: auto; stroke: var(--muted); opacity: 0; transition: transform .2s, opacity .15s; }
+  #dr:hover .dr-acc .chev, #dr:has(:focus-visible) .dr-acc .chev { opacity: 1; }
+  #dr .dr-acc[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #dr .dr-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  #dr:hover .dr-sub.open, #dr:has(:focus-visible) .dr-sub.open { grid-template-rows: 1fr; }
+  #dr .dr-sub > div { overflow: hidden; min-height: 0; padding-left: 14px; }
+  #dr .dr-sub:not(.open) a { visibility: hidden; }
+  #dr .dr-nbs { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: 0; }
+  #dr .dr-nb { display: inline-flex; align-items: center; gap: 4px; min-height: 16px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--k-y); background: var(--card); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1; }
+  #dr .dr-nb.r { border-color: var(--k-x); }
+  #dr .dr-nb svg { display: none; }
+  #dr:hover .dr-nbs, #dr:has(:focus-visible) .dr-nbs { position: static; flex-direction: row; align-items: center; gap: 6px; margin-left: auto; }
+  #dr:hover .dr-nb, #dr:has(:focus-visible) .dr-nb { min-height: 30px; padding: 0 10px; font-size: 14px; background: transparent; }
+  #dr:hover a .dr-nb svg, #dr:has(:focus-visible) a .dr-nb svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; }
+  @media (max-height: 700px) { #dr a, #dr .dr-acc { min-height: 38px; } }
+  @media (prefers-reduced-motion: reduce) { #dr, #dr .dr-sub { transition: none; } }
+}
 /* ---------- Handy: Hamburger-Menü mit Schublade ---------- */
 .k-ib.hm { display: none; }
 #dr, #dr-bg { display: none; }
@@ -1195,7 +1227,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .icon svg path.f{fill:currentColor;stroke:none}
 #view-info .icon svg.signic{stroke-width:2.2}
 #view-info .imsg{margin:0 0 12px}
-@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}body[data-iv="urlaub"]{padding-left:24px}body[data-iv="urlaub"] .rail{display:none}}
+@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}}
 #view-info .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #view-info button,#view-info input{font:inherit;color:inherit}
 #view-info .ibtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
@@ -8792,17 +8824,30 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   [].forEach.call(document.querySelectorAll('header.bar'), function (bar) { bar.insertBefore(mk(), bar.firstChild); });
   var top = document.querySelector('#view-start .st-top'); if (top) { var sb = mk(); sb.style.marginRight = 'auto'; top.insertBefore(sb, top.firstChild); }
   function cur() { var v = document.body.getAttribute('data-v') || 'start'; return v === 'pruefung' ? 'verwaltung' : v; }
-  function open(from) {
-    if (!mq.matches) return;
-    try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
-    try { dpChips(); } catch (er) { }
-    last = from || null;
+  function mark() {
     var c = cur(), hh = location.hash;
     [].forEach.call(dr.querySelectorAll('a'), function (a) {
       var on = a.dataset.rv ? (a.dataset.rv === c) : (!a.dataset.vws && a.getAttribute('href') === hh);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     accSet(c === 'verwaltung');
+    return c;
+  }
+  /* Notebook: Leiste steht dauerhaft, Markierung laufend nachführen */
+  function role() {
+    if (mq.matches) { dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-label', 'Menü'); }
+    else { dr.setAttribute('role', 'navigation'); dr.removeAttribute('aria-modal'); dr.setAttribute('aria-label', 'Hauptmenü'); }
+  }
+  var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { mark(); dpChips(); } catch (er) { } }); }
+  role(); mq.addEventListener && mq.addEventListener('change', role);
+  new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['data-v', 'data-iv'] });
+  window.addEventListener('hashchange', later); window.addEventListener('fk-strbadge', later); later();
+  function open(from) {
+    if (!mq.matches) return;
+    try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
+    try { dpChips(); } catch (er) { }
+    last = from || null;
+    mark();
     document.body.classList.add('dr-open');
     btns.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
     var f = dr.querySelector('a[aria-current="page"]') || dr.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
