@@ -7648,7 +7648,7 @@ function zEff(ice,cfg,keine){
   return {ice:e,offB:Math.round(offB*100)/100,nAbs:nAbs,nOff:nOff,nDyn:nDyn,nMg:nMg};
 }
 function zRenderCfg(ice,cfg,keine){
-  var W=ice.wagen,n=W.length,LW=116,CW=64;
+  var W=ice.wagen,n=W.length,LW=84,CW=64;
   var card=el('div',{class:'zcfg'});
   var sc=el('div',{class:'zwg-sc'}),inner=el('div',{class:'zwg-in'});
   var dtb=null;
@@ -7685,7 +7685,7 @@ function zRenderCfg(ice,cfg,keine){
       var t=document.createElementNS(ZNS,'text');t.setAttribute('x','14');t.setAttribute('y','20');t.setAttribute('text-anchor','middle');t.setAttribute('style','font:800 17px system-ui,sans-serif;fill:currentColor');t.textContent='D';
       sv.append(c,t);th.append(sv);return th;
     }
-    return el('th',{class:'fc',text:{'Baureihe':'BR','Vorhanden?':'Im Zug?'}[label]||label});
+    return el('th',{class:'fc',text:{'Baureihe':'BR','Vorhanden?':'Im Zug?','Dynamische Bremse':'E-Bremse','Mg-Bremse':'Mg'}[label]||label});
   }
   function row(label,fn,brk){var tr=el('tr',null,zRowTh(label));for(var q2=0;q2<lokN;q2++)tr.append(el('td',{class:'zlk'},brk?lokBoxes(q2):null));W.forEach(function(w,i){tr.append(el('td',null,fn(w,i)));});tb.append(tr);}
   row('Baureihe',function(w){return el('span',{class:'zcv',text:w.br||'–'});});
