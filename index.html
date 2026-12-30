@@ -8835,7 +8835,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var on = a.dataset.rv ? (a.dataset.rv === c) : (!a.dataset.vws && a.getAttribute('href') === hh);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    accSet(c === 'verwaltung');
     return c;
   }
   /* Notebook: Leiste steht dauerhaft, Markierung laufend nachführen */
@@ -8845,7 +8844,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { } try { mark(); dpChips(); } catch (er) { } }); }
   dr.addEventListener('mouseenter', function () { later(); });
-  setTimeout(later, 600);
+  setTimeout(function () { accSet(cur() === 'verwaltung'); later(); }, 600);
   /* Notebook: Markierung gleitet weich zum neuen Reiter */
   var ind = document.createElement('span'); ind.className = 'dr-ind go'; ind.setAttribute('aria-hidden', 'true'); dr.insertBefore(ind, dr.firstChild);
   function place(anim) {
@@ -8862,13 +8861,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function () { place(false); });
   role(); mq.addEventListener && mq.addEventListener('change', role);
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['data-v', 'data-iv'] });
-  window.addEventListener('hashchange', later); window.addEventListener('fk-strbadge', later); later();
+  window.addEventListener('hashchange', function () { accSet(cur() === 'verwaltung'); later(); }); later();
   function open(from) {
     if (!mq.matches) return;
     try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
     try { dpChips(); } catch (er) { }
     last = from || null;
-    mark();
+    accSet(mark() === 'verwaltung');
     document.body.classList.add('dr-open');
     btns.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
     var f = dr.querySelector('a[aria-current="page"]') || dr.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
