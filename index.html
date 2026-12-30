@@ -347,7 +347,7 @@ body {
 @media (min-width: 700px) and (min-device-height: 480px) {
   .rail { display: none !important; }
   body { padding-left: 100px; }
-  body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 24px); left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .2s ease, box-shadow .2s ease; scrollbar-width: none; }
+  body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 24px); left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .28s cubic-bezier(.4,0,.2,1), box-shadow .28s ease; scrollbar-width: none; }
   #dr::-webkit-scrollbar { display: none; }
   #dr:hover, #dr:has(:focus-visible) { width: 272px; box-shadow: 4px 0 24px rgba(10,20,30,.22); }
   #dr h2 { display: none; }
@@ -357,9 +357,9 @@ body {
   #dr:hover a > span:not(.dr-nbs), #dr:has(:focus-visible) a > span:not(.dr-nbs), #dr:hover .dr-acc > span, #dr:has(:focus-visible) .dr-acc > span { opacity: 1; }
   #dr a:hover, #dr .dr-acc:hover { background: var(--calc); }
   #dr a[aria-current="page"] { background: var(--rail-act); font-weight: 800; }
-  #dr .dr-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 14px; background: var(--rail-act); opacity: 0; }
+  #dr .dr-ind { position: absolute; left: 8px; right: 8px; top: 0; z-index: 0; will-change: transform; pointer-events: none; border-radius: 14px; background: var(--rail-act); opacity: 0; }
   #dr .dr-ind.on { opacity: 1; }
-  #dr .dr-ind.go { transition: transform .3s cubic-bezier(.22,.8,.3,1), width .3s cubic-bezier(.22,.8,.3,1), height .3s cubic-bezier(.22,.8,.3,1); }
+  #dr .dr-ind.go { transition: transform .35s cubic-bezier(.4,0,.2,1), height .35s cubic-bezier(.4,0,.2,1); }
   #dr a, #dr .dr-acc { z-index: 1; }
   #dr.has-ind a[aria-current="page"], #dr.has-ind a[aria-current="page"]:hover { background: transparent; }
   #dr a:focus-visible, #dr .dr-acc:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
@@ -8844,24 +8844,23 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   var mq2 = 0; function later() { if (!mq2) mq2 = requestAnimationFrame(function () { mq2 = 0; try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { } try { mark(); dpChips(); } catch (er) { } }); }
   dr.addEventListener('mouseenter', function () { later(); });
-  setTimeout(function () { accSet(cur() === 'verwaltung'); later(); }, 600);
+  setTimeout(later, 600);
   /* Notebook: Markierung gleitet weich zum neuen Reiter */
   var ind = document.createElement('span'); ind.className = 'dr-ind go'; ind.setAttribute('aria-hidden', 'true'); dr.insertBefore(ind, dr.firstChild);
   function place(anim) {
     var a = dr.querySelector('a[aria-current="page"]');
     if (mq.matches || !a || !a.offsetWidth) { ind.classList.remove('on'); dr.classList.remove('has-ind'); return; }
     if (!anim) ind.classList.remove('go');
-    ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
-    ind.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
+    ind.style.height = a.offsetHeight + 'px';
+    ind.style.transform = 'translateY(' + a.offsetTop + 'px)';
     ind.classList.add('on'); dr.classList.add('has-ind');
     if (!anim) { void ind.offsetWidth; ind.classList.add('go'); }
   }
   new MutationObserver(function () { place(ind.classList.contains('on')); }).observe(dr, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
-  if (window.ResizeObserver) new ResizeObserver(function () { place(false); }).observe(dr);
   window.addEventListener('load', function () { place(false); });
   role(); mq.addEventListener && mq.addEventListener('change', role);
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['data-v', 'data-iv'] });
-  window.addEventListener('hashchange', function () { accSet(cur() === 'verwaltung'); later(); }); later();
+  window.addEventListener('hashchange', later); later();
   function open(from) {
     if (!mq.matches) return;
     try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
