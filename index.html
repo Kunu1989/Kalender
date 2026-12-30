@@ -347,7 +347,7 @@ body {
 @media (min-width: 700px) and (min-device-height: 480px) {
   .rail { display: none !important; }
   body { padding-left: 100px; }
-  body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 12px; bottom: 12px; left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .2s ease, box-shadow .2s ease; scrollbar-width: none; }
+  body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 24px); left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .2s ease, box-shadow .2s ease; scrollbar-width: none; }
   #dr::-webkit-scrollbar { display: none; }
   #dr:hover, #dr:has(:focus-visible) { width: 272px; box-shadow: 4px 0 24px rgba(10,20,30,.22); }
   #dr h2 { display: none; }
@@ -365,11 +365,11 @@ body {
   #dr:hover .dr-sub.open, #dr:has(:focus-visible) .dr-sub.open { grid-template-rows: 1fr; }
   #dr .dr-sub > div { overflow: hidden; min-height: 0; padding-left: 14px; }
   #dr .dr-sub:not(.open) a { visibility: hidden; }
-  #dr .dr-nbs { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin: 0; }
+  #dr .dr-nbs { display: none; }
   #dr .dr-nb { display: inline-flex; align-items: center; gap: 4px; min-height: 16px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--k-y); background: var(--card); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1; }
   #dr .dr-nb.r { border-color: var(--k-x); }
   #dr .dr-nb svg { display: none; }
-  #dr:hover .dr-nbs, #dr:has(:focus-visible) .dr-nbs { position: static; flex-direction: row; align-items: center; gap: 6px; margin-left: auto; }
+  #dr:hover .dr-nbs, #dr:has(:focus-visible) .dr-nbs { display: flex; align-items: center; gap: 6px; margin-left: auto; }
   #dr:hover .dr-nb, #dr:has(:focus-visible) .dr-nb { min-height: 30px; padding: 0 10px; font-size: 14px; background: transparent; }
   #dr:hover a .dr-nb svg, #dr:has(:focus-visible) a .dr-nb svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; }
   @media (max-height: 700px) { #dr a, #dr .dr-acc { min-height: 38px; } }
@@ -1227,7 +1227,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 #view-info .icon svg path.f{fill:currentColor;stroke:none}
 #view-info .icon svg.signic{stroke-width:2.2}
 #view-info .imsg{margin:0 0 12px}
-@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap{max-width:1240px}}
+@media (min-width:700px) and (min-device-height:480px){body[data-v="info"][data-iv="urlaub"] .wrap,body[data-v="info"][data-iv="schleppen"] .wrap{max-width:1240px}}
 #view-info .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #view-info button,#view-info input{font:inherit;color:inherit}
 #view-info .ibtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
