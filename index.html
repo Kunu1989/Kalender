@@ -7610,9 +7610,17 @@ function zCalc(ice,lok,off){
   if(b==null||ice.gewicht==null||lok.brG==null||lok.gewicht==null){r.missing=true;return r;}
   var nb;
   if(off.offB>0){nb=Math.max(0,b-off.offB);r.steps.push({n:'0',t:'Bremsen aus: Bremsgewicht der abgeschalteten Wagen in '+bl+' abziehen',v:b+' − '+fmt(off.offB)+' = '+fmt(nb)});b=nb;}
-  var s1=Math.floor(lok.brG*75/100);
-  if(lok.keine)r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %',v:'entfällt',mute:true});
-  else r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %',v:lok.brG+' × 0,75 = '+s1});
+  /* Druckluftbremse der Lok abgesperrt: je Lok ein Haken aus = halbes Bremsgewicht (abgerundet), beide aus = 0 */
+  var G=lok.brG,lt=[],lokAus=false,aus=off.lok||[];
+  var nL=zLokCount(lok),per=nL?lok.brG/nL:0,sum=0;
+  for(var q=0;q<nL;q++){
+    var k=(aus[q]&&aus[q][0]?1:0)+(aus[q]&&aus[q][1]?1:0),g=k===0?per:k===1?Math.floor(per/2):0,nm=nL>1?'Lok '+(q+1)+': ':'';
+    if(k){lokAus=true;lt.push(nm+(k===1?fmt(per)+' / 2 = '+fmt(g):'Bremse ganz aus = 0'));}
+    sum+=g;
+  }
+  if(lokAus){G=sum;if(nL>1)lt.push('zusammen '+fmt(G));}
+  var s1=Math.floor(G*75/100);
+  r.steps.push({n:'1',t:'Schlepplok in G: Bremsgewicht −25 %'+(lokAus?'\n(Druckluftbremse der Lok abgesperrt)':''),v:(lokAus?lt.join(' · ')+' → ':'')+fmt(G)+' × 0,75 = '+s1});
   r.v.s1=s1;
   if(ice.half){nb=Math.floor(b/2);r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:b+' / 2 = '+nb});b=nb;r.v.s2=b;}
   else r.steps.push({n:'2',t:'Nur 412: Hälfte vom Bremsgewicht in R',v:'entfällt',mute:true});
@@ -7817,7 +7825,7 @@ function zRenderRechner(){
     return;
   }
   var cfg=zCfg(ice.id),eff=zEff(ice,cfg,!!lok.keine);
-  var r=zCalc(eff.ice,lok,{dl:0,mg:Z.mg,offB:eff.offB});
+  var r=zCalc(eff.ice,lok,{dl:0,mg:Z.mg,offB:eff.offB,lok:Z.lokOff[lok.id]});
   $zr.textContent='';
   $zr.append(el('div',{class:'izrow'},
     zSelect('Schlepplok',zLokOpts(),Z.lokId,function(v){Z.lokId=v;zRenderRechner();}),
