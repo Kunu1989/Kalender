@@ -5779,7 +5779,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-card"><div class="in-t w2 in-seit"><small>Bei der DB seit</small><b data-seit="2007-09-01"></b><span data-seit-d></span></div></div>';
       return '<div class="in-wrap"><div class="in-l">' + h + '</div></div>';
     }
-    /* Zählwerk: Ziffern stehen 3 Sekunden auf 0 und rollen dann auf den Wert */
+    /* Zählwerk: Ziffern stehen auf 0 und rollen 2 Sekunden, nachdem die Kachel zu sehen ist, auf den Wert */
     function zaehlwerk(el, text) {
       if (el.dataset.rv === text) return;
       el.dataset.rv = text;
@@ -5792,10 +5792,18 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       });
       el.innerHTML = '<span class="zw" role="img" aria-label="' + text + '">' + html + '</span>';
       var box = el.firstChild;
-      setTimeout(function () {
-        if (!box.isConnected) return;
-        box.querySelectorAll('[data-n]').forEach(function (c) { c.style.transform = 'translateY(' + (-1.25 * c.dataset.n) + 'em)'; });
-      }, 3000);
+      function los() {
+        setTimeout(function () {
+          if (!box.isConnected) return;
+          box.querySelectorAll('[data-n]').forEach(function (c) { c.style.transform = 'translateY(' + (-1.25 * c.dataset.n) + 'em)'; });
+        }, 2000);
+      }
+      if (!window.IntersectionObserver) return los();
+      var io = new IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting && e.intersectionRatio >= 0.9; })) return;
+        io.disconnect(); los();
+      }, { threshold: 0.9 });
+      io.observe(box);
     }
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
