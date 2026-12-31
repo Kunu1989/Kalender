@@ -7579,7 +7579,7 @@ var ZR_LOK=[
   {k:'gewicht',l:'Gewicht [t]',t:'num'},{k:'brRE160',l:'Bremsgewicht in R + E 160',t:'num'},{k:'brRH',l:'Bremsgewicht in R + H',t:'num'},
   {k:'brRE',l:'Bremsgewicht in R + E',t:'num'},{k:'brPE',l:'Bremsgewicht in P + E',t:'num'},{k:'brR',l:'Bremsgewicht in R',t:'num'},
   {k:'brP',l:'Bremsgewicht in P',t:'num'},{k:'brG',l:'Bremsgewicht in G (Schritt 1)',t:'num'},{k:'achsen',l:'Zahl der Achsen',t:'num'},
-  {k:'dl',l:'Druckluftbremsen',t:'num'},{k:'laenge',l:'Länge [m]',t:'num'}
+  {k:'laenge',l:'Länge [m]',t:'num'}
 ];
 var Z={ice:clone(Z_ICE),lok:clone(Z_LOK),lokId:'l248',iceId:'i401b',dl:0,mg:0,sub:'rechner',etab:'lok',canWrite:false,db:null,dirty:{ice:false,lok:false},t:null,p:Promise.resolve()};
 var Z_KEINE={id:'keine',name:'Keine',gewicht:0,brG:0,keine:true};
@@ -7718,7 +7718,7 @@ function zRenderCfg(ice,cfg,keine){
     return wrap;
   }
   function zRowTh(label){
-    if(label==='Druckluftbremse'){
+    if(label==='Druckluftbremse'||label==='Bremsen'){
       var th=el('th',{class:'fc',title:'Druckluftbremse'});
       var sv=document.createElementNS(ZNS,'svg');sv.setAttribute('viewBox','0 0 28 28');sv.setAttribute('width','28');sv.setAttribute('height','28');sv.setAttribute('role','img');sv.setAttribute('aria-label','Druckluftbremse');
       var c=document.createElementNS(ZNS,'circle');c.setAttribute('cx','14');c.setAttribute('cy','14');c.setAttribute('r','12');c.setAttribute('fill','none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-width','2.2');
