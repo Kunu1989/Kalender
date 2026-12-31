@@ -780,6 +780,11 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .pf-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .btn2.pf-b { min-height: 42px; padding: 0 14px; font-size: 15px; }
 .btn2.pf-g { border-color: var(--k-g); color: var(--k-g); }
+.zw { display: inline-block; white-space: pre; font-variant-numeric: tabular-nums; }
+.zw > span { display: inline-block; vertical-align: top; line-height: 1.25em; }
+.zw > .zw-d { height: 1.25em; overflow: hidden; }
+.zw-d > span { display: flex; flex-direction: column; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.zw-d > span > span { display: block; height: 1.25em; line-height: 1.25em; flex: none; }
 .pf-tf { font: 800 11px var(--font); background: var(--tile); color: var(--tile-fg); border-radius: 6px; padding: 2px 6px; margin-left: 8px; }
 .pf-hl { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--k-n); font: inherit; font-size: 15px; cursor: pointer; }
 .k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
@@ -924,7 +929,7 @@ button.mo-n { cursor: pointer; text-decoration: underline; text-decoration-color
 .in-g4 .in-t small { font-size: 10.5px; min-height: 2.5em; }
 .in-g4 .in-t b { font-size: 18px; }
 .in-t.w2 { grid-column: 1 / -1; }
-.in-seit span { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.in-seit > span { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
 .in-tb { font: inherit; color: inherit; background: var(--card); cursor: pointer; }
 .in-tb[aria-expanded="true"] { border-color: var(--tile); background: var(--calc); }
 .in-tb:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -5774,6 +5779,24 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       h += '<div class="k-card"><div class="in-t w2 in-seit"><small>Bei der DB seit</small><b data-seit="2007-09-01"></b><span data-seit-d></span></div></div>';
       return '<div class="in-wrap"><div class="in-l">' + h + '</div></div>';
     }
+    /* Zählwerk: Ziffern stehen 3 Sekunden auf 0 und rollen dann auf den Wert */
+    function zaehlwerk(el, text) {
+      if (el.dataset.rv === text) return;
+      el.dataset.rv = text;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
+      var i = 0, html = text.replace(/\d|[^\d]+/g, function (c) {
+        if (!/\d/.test(c)) return '<span>' + c + '</span>';
+        var n = 10 + +c, strip = '';
+        for (var k = 0; k <= n; k++) strip += '<span>' + (k % 10) + '</span>';
+        return '<span class="zw-d"><span data-n="' + n + '" style="transition-delay:' + (i++ * 0.08).toFixed(2) + 's">' + strip + '</span></span>';
+      });
+      el.innerHTML = '<span class="zw" role="img" aria-label="' + text + '">' + html + '</span>';
+      var box = el.firstChild;
+      setTimeout(function () {
+        if (!box.isConnected) return;
+        box.querySelectorAll('[data-n]').forEach(function (c) { c.style.transform = 'translateY(' + (-1.25 * c.dataset.n) + 'em)'; });
+      }, 3000);
+    }
     function infoPaint() {
       var I = infoC(), R = I.R, v = I.v, yr = S.m.slice(0, 4), T = {};
       function vn(k) { return 0; }
@@ -5789,10 +5812,10 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (m < 0) { y--; m += 12; }
         var days = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(q[0], q[1] - 1, q[2])) / 864e5);
         function pl(x, a1, a2) { return x + ' ' + (x === 1 ? a1 : a2); }
-        el.textContent = String(days).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' Tage';
+        zaehlwerk(el, String(days).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' Tage');
         var sp = el.parentNode.querySelector('[data-seit-d]'); if (sp) sp.textContent = pl(y, 'Jahr', 'Jahre') + ', ' + pl(m, 'Monat', 'Monate') + ', ' + pl(d, 'Tag', 'Tage');
       });
-      $$('[data-it]').forEach(function (el) { var x = String(T[el.dataset.it]); if (/^km/.test(el.dataset.it)) x = x.replace(/\B(?=(\d{3})+(?!\d)(?=.*,|$))/g, '.'); el.textContent = x; });
+      $$('[data-it]').forEach(function (el) { var x = String(T[el.dataset.it]); if (/^km/.test(el.dataset.it)) x = x.replace(/\B(?=(\d{3})+(?!\d)(?=.*,|$))/g, '.'); if (/^km/.test(el.dataset.it)) zaehlwerk(el, x); else el.textContent = x; });
     }
     var DLN = { nacht: 'Nachtzeit', krank: 'Krank', buero: 'Büro', kfp: 'KFP', mfp: 'MFP' };
     function dlHtml(k) {
