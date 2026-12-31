@@ -847,8 +847,11 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .k-form .in { min-height: 48px; }
 .kq { display: flex; flex-direction: column; }
 .kq label { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
-.kq input { -webkit-appearance: none; appearance: none; flex: none; width: 26px; height: 26px; margin: 0; border: 2px solid var(--fb); border-radius: 7px; background: var(--fbg); display: inline-grid; place-content: center; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; }
-.kq input:checked::after { content: '✕'; color: var(--ink); }
+.kq input { -webkit-appearance: none; appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid var(--line); border-radius: 8px; background: var(--card); display: inline-grid; place-content: center; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; }
+.kq input:checked { background: var(--tile); border-color: var(--tile); }
+.kq input:checked::after { content: '✕'; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kq input:checked { background: var(--focus); border-color: var(--focus); } }
+:root[data-theme="dark"] .kq input:checked { background: var(--focus); border-color: var(--focus); }
 .k-x { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
 .k-x button { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .k-x button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
