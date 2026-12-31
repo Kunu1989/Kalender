@@ -633,10 +633,7 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .vsel { flex: 1; min-width: 0; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-radius: 12px; }
 .vsel b { display: block; font-size: 16px; font-weight: 700; }
 .vsel .tt { display: block; color: var(--muted); font-size: 14px; font-weight: 400; margin-top: 1px; overflow-wrap: anywhere; }
-.vsel .vsub, .vz .vsub { display: block; font-size: 12px; font-weight: 600; color: var(--ok-fg); }
 .vz { flex: none; min-height: 52px; padding: 4px 10px; margin: 0 6px 0 0; align-self: center; border: 2px solid var(--tile); border-radius: 10px; background: var(--card); color: var(--tile); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; min-height: 44px; }
-.vz.vhit { background: var(--ok-bg); }
-.vsel.vhit b { color: var(--ink); }
 .vx { flex: none; width: 52px; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; border-radius: 0 12px 12px 0; display: inline-flex; align-items: center; justify-content: center; }
 .vx svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 .vx[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -4092,28 +4089,36 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
         var l = plist().filter(function (p) { return !q || (p.n + ' ' + (ueb[p.id] || '') + ' ' + p.k.map(kn).join(' ')).toLowerCase().indexOf(q) >= 0; });
         l.sort(function (x, y) { return ((use[y.id] || 0) - (use[x.id] || 0)) || (y.own - x.own) || (x.o - y.o); });
-        var sug = [], ot = q ? '' : prevOrt();
-        if (ot) {
+        /* Vorschläge: alle Ketten, die das Ziel der Fahrt davor enthalten (z. B. NN-BL -> BL) */
+        var sug = [], pt = q ? null : trips[ctx.i - 1], ziel = '', zl = '', ort = '';
+        if (pt) {
+          var vn = String(pt.vn || '').trim(), teile = vn.split(/\s[–—-]\s/.test(vn) ? /\s[–—-]\s/ : /[–—-]/);
+          zl = teile[teile.length - 1].replace(/\([^)]*\)/g, '').trim(); ziel = norm(zl);
+          if (pt.kette && pt.kette.length) { var le = S[pt.kette[pt.kette.length - 1]]; ort = le ? ortTok(le.b || le.v) : ''; }
+          if (!zl) zl = ort.charAt(0).toUpperCase() + ort.slice(1);
+        }
+        function norm(x) { return String(x || '').toLowerCase().replace(/[–—\-,\/()\s]+/g, ' ').trim(); }
+        if (ziel || ort) {
           var sg = l.map(function (p) {
-            if (!p.k.length) return null;
-            var f = vSide(p.k[0], 0), e = vSide(p.k[p.k.length - 1], 1);
-            var sc = f.indexOf(ot.t) >= 0 ? 0 : e.indexOf(ot.t) >= 0 ? 1 : (p.n + ' ' + p.k.map(function (k) { return vSide(k, 2); }).join(' ')).toLowerCase().indexOf(ot.t) >= 0 ? 2 : -1;
-            return sc < 0 ? null : { p: p, sc: sc, ex: ((sc === 0 ? f : e) === ot.n.toLowerCase()) ? 0 : 1 };
+            var tn = ' ' + norm(p.n) + ' ', sc = -1;
+            if (ziel) sc = tn.indexOf(' ' + ziel + ' ') === 0 ? 0 : tn.slice(-ziel.length - 2) === ' ' + ziel + ' ' ? 1 : (tn + norm(ueb[p.id]) + ' ').indexOf(' ' + ziel + ' ') >= 0 ? 2 : -1;
+            if (sc < 0 && ort && p.k.map(function (k) { return vSide(k, 2); }).join(' ').indexOf(ort) >= 0) sc = 3;
+            return sc < 0 ? null : { p: p, sc: sc };
           }).filter(Boolean);
-          sg.sort(function (x, y) { return (x.sc - y.sc) || (x.ex - y.ex); });
-          sug = sg.map(function (x) { x.p._sc = x.sc; return x.p; });
+          sg.sort(function (x, y) { return x.sc - y.sc; });
+          sug = sg.map(function (x) { return x.p; });
           l = l.filter(function (p) { return sug.indexOf(p) < 0; });
         }
         function vrow(p) {
-          var op = ctx.open === p.id, sc = p._sc;
-          return '<div class="vc"><div class="vh"><button type="button" class="vsel' + (sc === 0 ? ' vhit' : '') + '" data-pre="' + esc(p.id) + '"><b>' + esc(p.n) + '</b>' + ((ueb[p.id] || kms[p.id]) ? '<span class="tt">' + [ueb[p.id] ? 'über ' + esc(ueb[p.id]) : '', kms[p.id] ? esc(kms[p.id]) + ' km' : ''].filter(Boolean).join(' · ') + '</span>' : '') + (sc === 0 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
-            '<button type="button" class="vz' + (sc === 1 ? ' vhit' : '') + '" data-prez="' + esc(p.id) + '" aria-label="Zurück verwenden: ' + esc(dn(p.id, revName(p))) + '">⇄ Zurück' + (sc === 1 ? '<span class="vsub">ab ' + esc(ot.l) + '</span>' : '') + '</button>' +
+          var op = ctx.open === p.id;
+          return '<div class="vc"><div class="vh"><button type="button" class="vsel" data-pre="' + esc(p.id) + '"><b>' + esc(p.n) + '</b>' + ((ueb[p.id] || kms[p.id]) ? '<span class="tt">' + [ueb[p.id] ? 'über ' + esc(ueb[p.id]) : '', kms[p.id] ? esc(kms[p.id]) + ' km' : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</button>' +
+            '<button type="button" class="vz" data-prez="' + esc(p.id) + '" aria-label="Zurück verwenden: ' + esc(dn(p.id, revName(p))) + '">⇄ Zurück</button>' +
             '<button type="button" class="vx" data-vx="' + esc(p.id) + '" aria-expanded="' + op + '" aria-label="Abschnitte von ' + esc(p.n) + ' ' + (op ? 'einklappen' : 'anzeigen') + '">' + CH + '</button></div>' +
             (op ? '<div class="vd"><ol class="vl">' + p.k.map(function (k) { return '<li><b>' + esc(kn(k)) + '</b> ' + esc(text(k)) + '</li>'; }).join('') + '</ol>' +
               '<div class="krow"><button type="button" class="btn2 main" data-pre="' + esc(p.id) + '">Diese Kette verwenden</button><button type="button" class="btn2" data-prehin="' + esc(p.id) + '">Hin verwenden</button><button type="button" class="btn2" data-prez="' + esc(p.id) + '">⇄ Zurück verwenden</button></div>' +
               '</div>' : '') + '</div>';
         }
-        if (sug.length) h += '<p class="ks-h">Passend zur letzten Fahrt (' + esc(ot.n) + ')</p>' + sug.map(vrow).join('') + (l.length ? '<p class="ks-h">Alle Vorlagen</p>' : '');
+        if (sug.length) h += '<p class="ks-h">Passend zur letzten Fahrt (' + esc(zl) + ')</p>' + sug.map(vrow).join('') + (l.length ? '<p class="ks-h">Alle Vorlagen</p>' : '');
         h += l.length ? l.map(vrow).join('') : (sug.length ? '' : '<p class="empty">Keine Vorlage gefunden.</p>');
       } else {
         h += '<p class="ks-h">Kette</p><ul class="kl">' + c.map(function (k, j) {
