@@ -366,10 +366,7 @@ body {
   #dr .dr-acc .chev { margin-left: auto; stroke: var(--muted); opacity: 0; transition: transform .2s, opacity .15s; }
   #dr:hover .dr-acc .chev, #dr:has(:focus-visible) .dr-acc .chev { opacity: 1; }
   #dr .dr-acc[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  #dr .dr-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
   #dr:hover .dr-sub.open, #dr:has(:focus-visible) .dr-sub.open { grid-template-rows: 1fr; }
-  #dr .dr-sub > div { overflow: hidden; min-height: 0; padding-left: 14px; }
-  #dr .dr-sub:not(.open) a { visibility: hidden; }
   #dr .dr-nbs { display: none; }
   #dr .dr-nb { display: inline-flex; align-items: center; gap: 4px; min-height: 16px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--k-y); background: var(--card); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1; }
   #dr .dr-nb.r { border-color: var(--k-x); }
@@ -378,7 +375,6 @@ body {
   #dr:hover .dr-nb, #dr:has(:focus-visible) .dr-nb { min-height: 30px; padding: 0 10px; font-size: 14px; background: transparent; }
   #dr:hover a .dr-nb svg, #dr:has(:focus-visible) a .dr-nb svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; }
   @media (max-height: 700px) { #dr a, #dr .dr-acc { min-height: 38px; } }
-  @media (prefers-reduced-motion: reduce) { #dr, #dr .dr-sub { transition: none; } }
 }
 /* ---------- Handy: Hamburger-Menü mit Schublade ---------- */
 .k-ib.hm { display: none; }
@@ -398,10 +394,6 @@ body {
   #dr .dr-acc .chev { margin-left: auto; stroke: var(--muted); transition: transform .2s; }
   #dr .dr-acc[aria-expanded="true"] .chev { transform: rotate(180deg); }
   #dr .dr-acc:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
-  #dr .dr-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
-  #dr .dr-sub.open { grid-template-rows: 1fr; }
-  #dr .dr-sub > div { overflow: hidden; min-height: 0; padding-left: 14px; }
-  #dr .dr-sub:not(.open) a { visibility: hidden; }
   #dr a { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
   #dr a svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--m-route); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #dr .dr-nbs { margin-left: auto; display: flex; gap: 6px; }
@@ -1608,7 +1600,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 </style>
 
 <button type="button" class="sy-banner" id="sy-banner" hidden>Neue Daten von einem anderen Gerät · Tippen zum Aktualisieren</button>
-<nav class="rail" aria-label="Hauptnavigation"><a href="#start" data-rv="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Start</span></a><a href="#fahrt-eintragen" data-rv="fahrt"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v3"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M17.4 11.6a2 2 0 0 1 2.9 2.9L14 20.8 10 22l1.2-4z"/></svg><span>Fahrt</span></a><a href="#strecke" data-rv="strecke"><svg viewBox="2.4 0.8 19.2 21" style="stroke-width:1.5"><path d="M7 8.5a3 3 0 0 1 3 3c0 2.2-3 4.6-3 4.6s-3-2.4-3-4.6a3 3 0 0 1 3-3z"/><circle cx="7" cy="11.5" r=".9"/><circle cx="7" cy="19.6" r="1.5"/><path d="M17 2a3 3 0 0 1 3 3c0 2.2-3 4.6-3 4.6s-3-2.4-3-4.6a3 3 0 0 1 3-3z"/><circle cx="17" cy="5" r=".9"/><circle cx="17" cy="12.6" r="1.5"/><path d="M8.5 19.6c4.6 0 2-7 7-7"/></svg><span>Strecke</span></a><a href="#baureihen" data-rv="baureihen"><svg viewBox="0 0 24 24"><path d="M5 15V9a7 7 0 0 1 14 0v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M8.5 6.5h7v4a3.5 3.5 0 0 1-7 0z"/><path d="M9 15.5h.01"/><path d="M15 15.5h.01"/><path d="M8 19l-2 3"/><path d="M16 19l2 3"/></svg><span>Baureihen</span></a><a href="#monat" data-rv="monat"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><path d="M8.8 15.4l2.4 2.4 4.2-4.6"/></svg><span>Monat</span></a><a href="#info" data-rv="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Info</span></a><a href="#statistik" data-rv="statistik"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistik</span></a><a href="#suche" data-rv="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suche</span></a><a href="#verwaltung" data-rv="verwaltung"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Verwaltung</span></a></nav>
+<nav class="rail" aria-label="Hauptnavigation"><a href="#start" data-rv="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Kalender</span></a><a href="#fahrt-eintragen" data-rv="fahrt"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v3"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M17.4 11.6a2 2 0 0 1 2.9 2.9L14 20.8 10 22l1.2-4z"/></svg><span>Fahrt</span></a><a href="#strecke" data-rv="strecke"><svg viewBox="2.4 0.8 19.2 21" style="stroke-width:1.5"><path d="M7 8.5a3 3 0 0 1 3 3c0 2.2-3 4.6-3 4.6s-3-2.4-3-4.6a3 3 0 0 1 3-3z"/><circle cx="7" cy="11.5" r=".9"/><circle cx="7" cy="19.6" r="1.5"/><path d="M17 2a3 3 0 0 1 3 3c0 2.2-3 4.6-3 4.6s-3-2.4-3-4.6a3 3 0 0 1 3-3z"/><circle cx="17" cy="5" r=".9"/><circle cx="17" cy="12.6" r="1.5"/><path d="M8.5 19.6c4.6 0 2-7 7-7"/></svg><span>Strecke</span></a><a href="#baureihen" data-rv="baureihen"><svg viewBox="0 0 24 24"><path d="M5 15V9a7 7 0 0 1 14 0v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M8.5 6.5h7v4a3.5 3.5 0 0 1-7 0z"/><path d="M9 15.5h.01"/><path d="M15 15.5h.01"/><path d="M8 19l-2 3"/><path d="M16 19l2 3"/></svg><span>Baureihen</span></a><a href="#monat" data-rv="monat"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/><path d="M3 10h18"/><path d="M8.8 15.4l2.4 2.4 4.2-4.6"/></svg><span>Monat</span></a><a href="#info" data-rv="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span>Info</span></a><a href="#statistik" data-rv="statistik"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Statistik</span></a><a href="#suche" data-rv="suche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Suche</span></a><a href="#verwaltung" data-rv="verwaltung"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Verwaltung</span></a></nav>
 <div class="wrap" lang="de">
 
   <!-- ===== Startseite ===== -->
@@ -1681,7 +1673,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <section id="view-info" aria-labelledby="h-info" hidden>
   <div id="iv-home">
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Kalender</span></a>
       <h1 class="ftitle" id="h-info" tabindex="-1">Info</h1>
     </header>
     <div id="i-notice"></div>
@@ -1738,7 +1730,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   <section id="view-verwaltung" aria-labelledby="h-verwaltung" hidden>
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Kalender</span></a>
       <h1 class="ftitle" id="h-verwaltung" tabindex="-1">Verwaltung</h1>
       <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
     </header>
@@ -1756,7 +1748,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   <section id="view-statistik" aria-labelledby="h-statistik" hidden>
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Kalender</span></a>
       <h1 class="ftitle" id="h-statistik" tabindex="-1">Statistik</h1>
       <div class="k-bar-r" id="stt-tools">
         <button type="button" class="k-ib" id="stt-f" aria-pressed="false" aria-label="Filtern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg></button>
@@ -1770,7 +1762,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Suche ===== -->
   <section id="view-suche" aria-labelledby="h-suche" hidden>
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Kalender</span></a>
       <h1 class="ftitle" id="h-suche" tabindex="-1">Suche</h1>
       <div class="k-bar-r"><button type="button" class="k-ib" id="sq-fb" aria-label="Filter" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><b class="sq-n" id="sq-n" hidden></b></button></div>
     </header>
@@ -1780,7 +1772,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Strecke ===== -->
   <section id="view-strecke" aria-labelledby="h-strecke" hidden>
     <header class="bar">
-      <a class="back" id="st-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="st-back-t">Start</span></a>
+      <a class="back" id="st-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="st-back-t">Kalender</span></a>
       <h1 class="ftitle" id="h-strecke" tabindex="-1">Strecke</h1>
       <button type="button" class="k-ib" id="st-zt" aria-pressed="false" aria-label="Datum vom Zettel anzeigen" title="Kundig bis (Zettel) statt Gültigkeit anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7"/></svg></button>
       <button type="button" class="k-ib" id="st-add" aria-label="Strecke hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1792,7 +1784,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Monat ===== -->
   <section id="view-monat" aria-labelledby="h-monat" hidden>
     <header class="bar">
-      <a class="back" id="mo-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Start</span></a>
+      <a class="back" id="mo-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="mo-back-t">Kalender</span></a>
       <h1 class="ftitle" id="h-monat" tabindex="-1">Monat</h1>
       <button type="button" class="k-ib" id="mo-info" aria-label="Infos zur Arbeitszeit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
       <button type="button" class="k-ib" id="mo-sort" aria-pressed="false" aria-label="Sortieren" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="mo-sort-t">Fertig</span></button>
@@ -1805,7 +1797,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <!-- ===== Baureihen ===== -->
   <section id="view-baureihen" aria-labelledby="h-baureihen" hidden>
     <header class="bar">
-      <a class="back" id="br-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="br-back-t">Start</span></a>
+      <a class="back" id="br-back" href="#start" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span id="br-back-t">Kalender</span></a>
       <h1 class="ftitle" id="h-baureihen" tabindex="-1">Baureihen</h1>
       <div class="k-bar-r" id="br-tools">
         <button type="button" class="k-ib" id="br-sort" aria-pressed="false" aria-label="Sortieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="br-sort-t">Sortieren</span></button>
@@ -1818,7 +1810,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
 
   <section id="view-fahrt" aria-labelledby="h-fahrt" hidden>
     <header class="bar">
-      <a class="back" href="#start" aria-label="Zurück zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Start</span></a>
+      <a class="back" href="#start" aria-label="Zurück zum Kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Kalender</span></a>
       <h1 class="ftitle" id="h-fahrt" tabindex="-1">Fahrt eintragen</h1>
       <div class="k-bar-r"><button type="button" class="k-ib" id="fk-edit" aria-label="Tag bearbeiten" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
       <a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
@@ -4536,7 +4528,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         if (sS.kd) return renderKD(body);
       }
       $('#h-strecke').textContent = 'Strecke';
-      $('#st-back-t').textContent = 'Start';
+      $('#st-back-t').textContent = 'Kalender';
       if (sS.tab === 'm') { document.body.classList.remove('split'); return renderM(body); }
       if (sS.tab === 'k') {
         if (!split) return renderK(body);
@@ -4546,7 +4538,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var kp = $('#st-pane');
         if (sS.kd && KET.api.get(sS.kd)) renderKD(kp); else kp.innerHTML = '<p class="k-ph">Kette links auswählen oder neu hinzufügen.</p>';
         $('#h-strecke').textContent = sS.kd && KET.api.get(sS.kd) ? KET.api.get(sS.kd).n : 'Strecke';
-        $('#st-back-t').textContent = 'Start';
+        $('#st-back-t').textContent = 'Kalender';
         $('.k-left', body).scrollTop = kls;
         return;
       }
@@ -4575,7 +4567,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       body.innerHTML = '<div class="k-split"><div class="k-left">' + lh + '</div><div class="k-right" id="st-pane"></div></div>';
       var pane = $('#st-pane');
       if (sS.neu) renderSN(pane); else if (sS.d) renderSD(pane, T); else pane.innerHTML = '<p class="k-ph">Strecke links auswählen oder neu hinzufügen.</p>';
-      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
+      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Kalender';
       $('.k-left', body).scrollTop = ls;
     }
     function isWide() { return window.matchMedia('(min-width: 1000px) and (min-device-height: 480px)').matches; }
@@ -4588,7 +4580,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     });
     function renderM(body) {
       document.body.classList.add('mapw');
-      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Start';
+      $('#h-strecke').textContent = 'Strecke'; $('#st-back-t').textContent = 'Kalender';
       body.innerHTML = '<div class="k-top">' + tabsH() + '</div><div class="mp k2" id="mp2"></div>' +
         '<p class="k-hint k2-hint" style="margin:8px 2px 0;font-size:13px;color:var(--muted)">Hintergrund und Gleise © OpenStreetMap-Mitwirkende (ODbL).</p>';
       KARTE.mount($('#mp2'));
@@ -4784,7 +4776,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       document.body.classList.toggle('split', split);
       if (bS.d && !split) return renderBD(body, items);
       $('#h-baureihen').textContent = 'Baureihen';
-      $('#br-back-t').textContent = 'Start';
+      $('#br-back-t').textContent = 'Kalender';
       $('#br-tools').hidden = false;
       $('#br-sort').setAttribute('aria-pressed', bS.sort);
       $('#br-sort-t').textContent = bS.sort ? 'Fertig' : 'Sortieren';
@@ -4809,7 +4801,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var ol = $('.k-left', body), or = $('.k-right', body), sl = ol ? ol.scrollTop : 0, sr = or ? or.scrollTop : 0;
         body.innerHTML = '<div class="k-split"><div class="k-left">' + h + '</div><div class="k-right" id="br-pane"></div></div>';
         var pane = $('#br-pane');
-        if (bS.d && items.some(function (x) { return x.id === bS.d; })) { renderBD(pane, allItems); $('#h-baureihen').textContent = 'Baureihen'; $('#br-back-t').textContent = 'Start'; $('#br-tools').hidden = false; }
+        if (bS.d && items.some(function (x) { return x.id === bS.d; })) { renderBD(pane, allItems); $('#h-baureihen').textContent = 'Baureihen'; $('#br-back-t').textContent = 'Kalender'; $('#br-tools').hidden = false; }
         else { bS.d = ''; pane.innerHTML = '<p class="k-ph">Baureihe links auswählen.</p>'; }
         $('.k-left', body).scrollTop = sl; $('.k-right', body).scrollTop = sr;
       }
@@ -5184,7 +5176,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     function zNum() { var n = 0; Object.keys(Z.sel).forEach(function (i) { if (Z.sel[i]) n++; }); return n; }
     function renderZ(body) {
-      $('#h-strecke').textContent = 'Zettel prüfen'; $('#st-back-t').textContent = 'Start';
+      $('#h-strecke').textContent = 'Zettel prüfen'; $('#st-back-t').textContent = 'Kalender';
       var h = '<div class="zt-wrap">', u = zUndoInfo();
       h += '<div class="k-act" style="margin-bottom:8px"><button type="button" class="btn2" data-zback="1">‹ Zurück zu den Strecken</button></div>';
       if (Z.step === 'busy') {
@@ -6011,7 +6003,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         body.innerHTML = eh; return;
       }
       if (S.d) { renderD(body, C); return; }
-      $('#mo-back-t').textContent = 'Start';
+      $('#mo-back-t').textContent = 'Kalender';
       $('#h-monat').textContent = 'Monat';
       var h = '<div class="mo-nav"><button type="button" class="k-ib" data-mm="-1" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>' + pickHtml() + '<button type="button" class="k-ib" data-mm="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
       h += '<div class="mo-tabs" role="group" aria-label="Ansicht"><button type="button" data-mtab="a" aria-pressed="' + (S.tab === 'a') + '">Arbeitszeit</button><button type="button" data-mtab="z" aria-pressed="' + (S.tab === 'z') + '">Zulagen</button><button type="button" data-mtab="i" aria-pressed="' + (S.tab === 'i') + '">Infos</button></div>';
@@ -6470,42 +6462,17 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var cXp = xpCard();
       var kf = {}, KFD = window.FKKALFARBEN || { std: '#1c3a50', urlaub: '#0f6fb0', ruhe: '#2e7d4f', buero: '#b26a00' };
       try { kf = JSON.parse(localStorage.getItem('fk-kal-farben')) || {}; } catch (x) { kf = {}; }
-      var cFb = '<div class="k-card k-form"><h3>Kalenderfarben</h3><p class="vw-p">Farben der Termine auf der Startseite. Erkannt wird am Titel: „Urlaub“, „Ruhe“ oder „Büro“. Alle anderen Termine bekommen die Standardfarbe.</p>' +
+      var cFb = '<div class="k-card k-form"><h3>Kalenderfarben</h3><p class="vw-p">Farben der Termine im Kalender. Erkannt wird am Titel: „Urlaub“, „Ruhe“ oder „Büro“. Alle anderen Termine bekommen die Standardfarbe.</p>' +
         [['std', 'Standard (alle Termine)'], ['urlaub', 'Urlaub'], ['ruhe', 'Ruhe'], ['buero', 'Büro']].map(function (f) {
           return '<div class="kf-row"><label for="kf-' + f[0] + '">' + f[1] + '</label><input type="color" id="kf-' + f[0] + '" data-farbe="' + f[0] + '" value="' + (/^#[0-9a-f]{6}$/i.test(kf[f[0]] || '') ? kf[f[0]] : KFD[f[0]]) + '"></div>';
         }).join('') + '<button type="button" class="btn2" data-vw="farbstd">Ursprüngliche Farben</button></div>';
-      var sub = V.sub;
-      if (sub) {
-        var T = { sync: cSync, bk: cBk, xp: cXp, farben: cFb }[sub] || '';
-        h = '<button type="button" class="vw-back" data-vw="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Verwaltung</button>' + T;
-      } else {
-        var ok = !!(cfg && cfg.url), er = st.s === 'err', due2 = ag === null || ag >= BKDAYS, pn = 0;
-        try { pn = PRF.count(); } catch (x) { pn = 0; }
-        var IC = {
-          cloud: '<path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.3A3.4 3.4 0 0117 18z"/>',
-          check: '<path d="M5 12l5 5L20 7"/>', warn: '<path d="M12 3l9 16H3zM12 10v4M12 17v.5"/>',
-          save: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', pdf: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
-          plus: '<path d="M12 5v14M5 12h14"/>', img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>'
-        };
-        var row = function (ic, cl, t, sx, act, chip) {
-          return '<button type="button" class="vw-row" data-vw="' + act + '"><span class="vw-ic ' + cl + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[ic] + '</svg></span>' +
-            '<span class="vw-tx"><b>' + t + '</b><small>' + esc(sx) + '</small></span>' + (chip || '') + '<span class="vw-ch" aria-hidden="true">›</span></button>';
-        };
-        h = '<div class="vw-grp">' + row(!ok ? 'cloud' : er ? 'warn' : 'check', !ok ? 'i0' : er ? 'i3' : 'i2',
-            !ok ? 'Nicht verbunden' : er ? 'Nicht abgeglichen' : st.s === 'busy' ? 'Abgleich läuft …' : 'Alles abgeglichen',
-            !ok ? 'Kopplungscode eingeben' : er ? msgT : 'Google Drive · ' + dateText(meta.last), 'sub:sync',
-            ok ? '<span class="vw-chip ' + (er ? 'o' : 'g') + '">' + (er ? 'Fehler' : 'Verbunden') + '</span>' : '') + '</div>' +
-          '<div class="vw-gl">Daten</div><div class="vw-grp">' +
-          row('save', 'i1', 'Sicherung', 'Letzte: ' + bkAgeTxt() + ' · Datei, Text, Wiederherstellen', 'sub:bk', due2 ? '<span class="vw-chip o">fällig</span>' : '') +
-          row('pdf', 'i4', 'PDF-Export', 'Monat, Jahr, alle Daten oder ein Tag', 'sub:xp') + '</div>' +
-          '<div class="vw-gl">Startseite</div><div class="vw-grp">' +
-          row('img', 'i4', 'Kalenderfarben', 'Standard, Urlaub, Ruhe, Büro', 'sub:farben') + '</div>' +
-          '<div class="vw-gl">Prüfen</div><div class="vw-grp">' +
-          row('warn', 'i3', 'Datenprüfung', 'Auffälligkeiten finden, „Passt so“ blendet aus', 'pruef', pn ? '<span class="vw-chip o">' + pn + '</span>' : '') + '</div>';
-      }
-      $('#vw-body').classList.toggle('vwl', !sub);
+      var pn = 0; try { pn = PRF.count(); } catch (x) { pn = 0; }
+      var teil = function (k, c) { return c.replace('<div class="k-card', '<div data-vwk="' + k + '" class="k-card'); };
+      h = teil('sync', cSync) + teil('bk', cBk) + teil('farben', cFb) + teil('xp', cXp) +
+        '<div class="vw-grp"><button type="button" class="vw-row" data-vw="pruef"><span class="vw-ic i3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg></span>' +
+        '<span class="vw-tx"><b>Datenprüfung</b><small>Auffälligkeiten finden, „Passt so“ blendet aus</small></span>' + (pn ? '<span class="vw-chip o">' + pn + '</span>' : '') + '<span class="vw-ch" aria-hidden="true">›</span></button></div>';
       /* offene Farbauswahl nicht durch Neuzeichnen schließen */
-      if (sub === 'farben' && document.activeElement && document.activeElement.type === 'color' && $('#vw-body').contains(document.activeElement)) return;
+      if (document.activeElement && document.activeElement.type === 'color' && $('#vw-body').contains(document.activeElement)) return;
       var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '';
       $('#vw-body').innerHTML = h;
       if ($('#vw-code')) $('#vw-code').value = keep;
@@ -6802,7 +6769,6 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var a = b.dataset.vw; V.err = ''; V.info = ''; V.rmsg = '';
         if (a === 'xpdf') return xpRun();
         if (a === 'pruef') { location.hash = '#datenpruefung'; return; }
-        if (a === 'back' || a.indexOf('sub:') === 0) { V.sub = a === 'back' ? '' : a.slice(4); V.conf = ''; V.bk = null; paint(); window.scrollTo(0, 0); return; }
         if (a === 'link') return connect();
         if (a === 'farbstd') { try { localStorage.removeItem('fk-kal-farben'); } catch (x) {} b.blur(); return paint(); }
         if (a === 'merge') return done(V.ask, false);
@@ -6839,7 +6805,11 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     }
     bind();
     return {
-      show: function () { V.sub = window.FKVWSUB || ''; window.FKVWSUB = ''; V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint(); },
+      show: function () { V.sub = window.FKVWSUB || ''; window.FKVWSUB = ''; V.err = ''; V.info = ''; V.conf = ''; V.rmsg = ''; V.ask = null; V.bk = null; paint();
+        /* Sprung zur gewünschten Karte, z. B. aus einem Hinweis zur Sicherung */
+        var ziel = V.sub; V.sub = '';
+        if (ziel) setTimeout(function () { var el = $('#vw-body [data-vwk="' + ziel + '"]'); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
+      },
       start: function () { chip(); run({ startup: true }); },
       now: function () { run(); }
     };
@@ -8927,7 +8897,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function run(){q=0;
     document.querySelectorAll('.bar .back').forEach(function(b){
       var sp=b.querySelector('span'),t=sp?sp.textContent.trim():'',h=b.getAttribute('href');
-      b.classList.toggle('bk-off',t==='Start'||h==='#info');
+      b.classList.toggle('bk-off',t==='Kalender'||h==='#info');
     });
   }
   function later(){if(!q)q=requestAnimationFrame(run);}
@@ -8938,7 +8908,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function () {
   var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px)');
   var rail = document.querySelector('nav.rail'); if (!rail) return;
-  var NAMES = { start: 'Start', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihe', statistik: 'Statistik', verwaltung: 'Verwaltung' };
+  var NAMES = { start: 'Kalender', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihe', statistik: 'Statistik', verwaltung: 'Verwaltung' };
   NAMES.baureihen = 'Baureihen';
   var bg = document.createElement('div'); bg.id = 'dr-bg';
   var dr = document.createElement('aside'); dr.id = 'dr'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-label', 'Menü');
@@ -8979,20 +8949,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   [['#info-ne5', 'Ne 5'], ['#info-azubis', 'Fragen an Azubis'], ['#info-ausbilder', 'Fragen an Ausbilder'], ['#info-urlaub', 'Urlaub'], ['#info-schleppen', 'Bremsberechnung']].forEach(function (x) {
     dr.appendChild(link(x[0], x[1], sub('[href="' + x[0] + '"]')));
   });
-  /* Verwaltung klappt nach unten auf */
-  var vwSrc = rail.querySelector('a[data-rv="verwaltung"]');
-  var vb = document.createElement('button'); vb.type = 'button'; vb.className = 'dr-acc'; vb.setAttribute('aria-expanded', 'false'); vb.setAttribute('aria-controls', 'dr-vw');
-  if (vwSrc) vb.appendChild(vwSrc.querySelector('svg').cloneNode(true));
-  var vt = document.createElement('span'); vt.textContent = 'Verwaltung'; vb.appendChild(vt);
-  vb.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
-  dr.appendChild(vb);
-  var vw = document.createElement('div'); vw.id = 'dr-vw'; vw.className = 'dr-sub'; var vwi = document.createElement('div'); vw.appendChild(vwi);
-  [['#verwaltung', 'Abgleich', 'sync'], ['#verwaltung', 'Sicherung', 'bk'], ['#verwaltung', 'Kalenderfarben', 'farben'], ['#verwaltung', 'PDF-Export', 'xp'] ].forEach(function (x) {
-    vwi.appendChild(link(x[0], x[1], sub('[data-vws="' + x[2] + '"]'), '', x[2]));
-  });
-  dr.appendChild(vw);
-  function accSet(on) { vw.classList.toggle('open', on); vb.setAttribute('aria-expanded', on ? 'true' : 'false'); }
-  vb.addEventListener('click', function () { accSet(!vw.classList.contains('open')); });
+  var vwa = mainLink('verwaltung'); if (vwa) dr.appendChild(vwa);
   document.body.appendChild(bg); document.body.appendChild(dr);
   var btns = [], last = null;
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
@@ -9040,7 +8997,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     try { if (window.FKBADGE) window.FKBADGE(); } catch (er) { }
     try { dpChips(); } catch (er) { }
     last = from || null;
-    accSet(mark() === 'verwaltung');
+    mark();
     document.body.classList.add('dr-open');
     btns.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
     var f = dr.querySelector('a[aria-current="page"]') || dr.querySelector('a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 30);
