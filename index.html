@@ -782,6 +782,20 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .zw > .zw-d { height: 1.25em; overflow: hidden; }
 .zw-d > span { display: flex; flex-direction: column; transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
 .zw-d > span > span { display: block; height: 1.25em; line-height: 1.25em; flex: none; }
+.svs svg { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .svs:not([hidden]) { animation: svs-pop .35s cubic-bezier(.3,1.6,.5,1) both; }
+  .svs:not([hidden]) path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: svs-haken .4s ease-out .15s forwards; }
+  .zlk-g.zan-warte { transform: translateX(-180px); }
+  .zlk-g.zan-los { animation: zan-lok 1.5s cubic-bezier(.25,.6,.3,1) both; }
+  .zwg-gfx.zan-stoss > .zwg-w:not(.zlk-g) { animation: zan-stoss .35s ease-out 1.45s; }
+  #z-rechner input.zblink { animation: zan-blink .4s ease-in-out 4; }
+}
+@keyframes svs-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes svs-haken { to { stroke-dashoffset: 0; } }
+@keyframes zan-lok { from { transform: translateX(-180px); } to { transform: translateX(0); } }
+@keyframes zan-stoss { 40% { transform: translateX(4px); } }
+@keyframes zan-blink { 50% { opacity: .15; transform: scale(1.25); } }
 .pf-tf { font: 800 11px var(--font); background: var(--tile); color: var(--tile-fg); border-radius: 6px; padding: 2px 6px; margin-left: 8px; }
 .pf-hl { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--k-n); font: inherit; font-size: 15px; cursor: pointer; }
 .k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
@@ -1942,7 +1956,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     <div class="savebar" id="savebar" hidden>
       <p class="msg" id="msg" role="status" aria-live="polite" hidden></p>
     </div>
-    <p class="svs" id="svs" role="status" aria-live="polite" hidden>Gespeichert ✓</p>
+    <p class="svs" id="svs" role="status" aria-live="polite" hidden>Gespeichert <svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg></p>
   </section>
 </div>
 
@@ -2648,13 +2662,23 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
     renderTrips();
     var el = $('#lok-' + at);
     if (el) el.focus();
+    klappAuf(at);
   });
+  /* Neue Fahrt weich aufklappen */
+  function klappAuf(i) {
+    var el = $$('#trips .trip')[i];
+    if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var h = el.offsetHeight; el.style.overflow = 'hidden';
+    var an = el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 380, easing: 'ease-out' });
+    an.onfinish = an.oncancel = function () { el.style.overflow = ''; };
+  }
   $('#addtrip').addEventListener('click', function () {
     trips = readTrips();
     trips.push(emptyTrip());
     renderTrips();
     var el = $('#lok-' + (trips.length - 1));
     if (el) el.focus();
+    klappAuf(trips.length - 1);
   });
   ['md1', 'md3'].forEach(function (id) { $('#' + id).addEventListener('input', function () { autoChips(); }); });
   $('#datum').addEventListener('change', onDate);
@@ -7909,7 +7933,28 @@ function zRenderRechner(){
   $zbar.textContent='';$zbar.hidden=$zr.hidden;
   $zbar.append(el('div',null,el('div',{class:'zbs',text:'Bremshundertstel'}),big),
     el('div',{class:'zbr'},el('b',{text:lok.keine?'ohne Schlepplok · '+ice.name:lok.name+' + '+ice.name}),el('br'),[eff.nAbs?eff.nAbs+(eff.nAbs===1?' Wagen fehlt':' Wagen fehlen'):'',eff.nOff?eff.nOff+(eff.nOff===1?' Bremse aus':' Bremsen aus'):'',eff.nDyn?eff.nDyn+' dyn. Bremse aus':'',eff.nMg?eff.nMg+' Mg-Bremse aus':''].filter(Boolean).join(' · ')));
+  zAnim(lok.id+'|'+ice.id);
 }
+/* Lok fährt an den ICE und kuppelt an (nur bei neuer Auswahl, sobald sichtbar); gerade ausgekreuzte Bremse blinkt */
+function zAnim(key){
+  var loks=[].slice.call($zr.querySelectorAll('.zlk-g'));
+  if(loks.length&&Z.anKey!==key&&window.IntersectionObserver){
+    var gfx=loks[0].parentNode;
+    loks.forEach(function(l){l.classList.add('zan-warte');});
+    var io=new IntersectionObserver(function(es){
+      if(!es[0].isIntersecting)return;
+      io.disconnect();Z.anKey=key;
+      loks.forEach(function(l){l.classList.remove('zan-warte');l.classList.add('zan-los');});
+      gfx.classList.add('zan-stoss');
+    });
+    io.observe(gfx);
+  }
+  if(Z.blink){var c=$zr.querySelector('input[aria-label="'+Z.blink+'"]');if(c)c.classList.add('zblink');Z.blink=null;}
+}
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.type==='checkbox'&&!t.checked&&t.closest&&t.closest('#z-rechner'))Z.blink=t.getAttribute('aria-label');
+},true);
 /* Info */
 function zRenderInfo(){
   var rules=[
