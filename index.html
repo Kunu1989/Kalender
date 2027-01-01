@@ -9043,6 +9043,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var h = new Date(), m = new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
     if (d.toDateString() === h.toDateString()) return 'Heute';
     if (d.toDateString() === m.toDateString()) return 'Morgen';
+    if (d.toDateString() === new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1).toDateString()) return 'Gestern';
     return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + (d.getFullYear() !== h.getFullYear() ? String(d.getFullYear()).slice(-2) : '');
   }
   function paint() {
@@ -9056,8 +9057,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var d = ld(CACHE), jetzt = Date.now();
     var l = ((d && d.termine) || []).filter(function (t) { return t.e > jetzt; });
     if (l.length) h += '<ul>' + l.map(function (t) {
-      var a = new Date(Math.max(t.a, new Date().setHours(0, 0, 0, 0)));
-      return '<li><span class="kal-d"><b>' + tag(a) + '</b><span>' + (t.g ? 'ganztägig' : uhr(new Date(t.a)) + '–' + uhr(new Date(t.e))) + '</span></span><span class="kal-t">' + esc(t.t || '(ohne Titel)') + (t.o ? '<small>' + esc(t.o) + '</small>' : '') + '</span></li>';
+      /* Bei ganztägigen Terminen ist das Ende Mitternacht nach dem letzten Tag */
+      var a = new Date(t.a), z = new Date(t.g ? Math.max(t.a, t.e - 43200000) : t.e);
+      var mehr = a.toDateString() !== z.toDateString();
+      var zeit = t.g ? (mehr ? 'bis ' + tag(z) : 'ganztägig') : (mehr ? uhr(a) + ' bis<br>' + tag(z) + ' ' + uhr(z) : uhr(a) + '–' + uhr(z));
+      return '<li><span class="kal-d"><b>' + tag(a) + '</b><span>' + zeit + '</span></span><span class="kal-t">' + esc(t.t || '(ohne Titel)') + (t.o ? '<small>' + esc(t.o) + '</small>' : '') + '</span></li>';
     }).join('') + '</ul>';
     else h += '<p class="kal-i">' + (d ? 'Keine kommenden Termine.' : 'Termine werden geladen …') + '</p>';
     if (fehler) h += '<p class="kal-i">' + esc(fehler) + (d ? ' Stand: ' + tag(new Date(d.zeit)) + ' ' + uhr(new Date(d.zeit)) : '') + '</p>';
