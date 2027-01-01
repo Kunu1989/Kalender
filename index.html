@@ -802,11 +802,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kal > .card { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .kal-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kal h2 { margin: 0; font-size: 16px; }
-.kal h3 { margin: 6px 0 0; font-size: 15px; }
+.kal h3 { margin: 8px 2px 0; font-size: 15px; }
 .kal-x { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0; }
-.kal-next { border-radius: 16px; padding: 16px 18px; overflow-wrap: anywhere; }
-.kal-next p { margin: 0; font-size: 14px; }
-.kal-next p.kal-big { margin: 4px 0; font-size: 36px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .kal-mon { display: flex; align-items: center; gap: 6px; }
 .kal-mon h2 { flex: 1; text-align: center; }
 .kal-mon button { width: 40px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 20px; cursor: pointer; }
@@ -821,15 +818,19 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kal-dots { display: flex; gap: 3px; height: 6px; }
 .kal-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 .kal-day[aria-pressed="true"] .kal-dots i { box-shadow: 0 0 0 1px var(--card); }
-.kal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.kal li { border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 10px; padding: 8px 12px; overflow-wrap: anywhere; font-weight: 600; }
-.kal li small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.kal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.kal li { display: flex; gap: 10px; }
+.kal-dn { flex: none; width: 46px; text-align: center; align-self: center; font-size: 13px; color: var(--muted); }
+.kal-dn b { display: block; font-size: 23px; line-height: 1.1; color: var(--ink); }
+.kal-e { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 10px; padding: 8px 12px; overflow-wrap: anywhere; font-weight: 600; }
+.kal-e small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.kal-e.frei { background: color-mix(in srgb, var(--c) 10%, var(--card)); }
 .kal-i { margin: 0; font-size: 13px; color: var(--muted); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); } :root:not([data-theme="light"]) .kal-day[aria-pressed="true"] { background: var(--ink); } :root:not([data-theme="light"]) .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); } :root:not([data-theme="light"]) .kal li { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); } :root:not([data-theme="light"]) .kal-day[aria-pressed="true"] { background: var(--ink); } :root:not([data-theme="light"]) .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); } :root:not([data-theme="light"]) .kal-e { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); } }
 :root[data-theme="dark"] .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); }
 :root[data-theme="dark"] .kal-day[aria-pressed="true"] { background: var(--ink); }
 :root[data-theme="dark"] .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); }
-:root[data-theme="dark"] .kal li { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); }
+:root[data-theme="dark"] .kal-e { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); }
 .kf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .kf-row input { width: 64px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; }
 .pf-tf { font: 800 11px var(--font); background: var(--tile); color: var(--tile-fg); border-radius: 6px; padding: 2px 6px; margin-left: 8px; }
@@ -9083,7 +9084,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function lies(code) { var m = /^\s*(https:\/\/script\.google\.com\/[^|\s]+)\s*\|\s*(\S+)\s*$/.exec(code || ''); return m ? { url: m[1], key: m[2] } : null; }
   function uhr(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  var WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   var MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   var mon = null, wahl = null; /* null = heutiger Monat / Tag */
   function p2(n) { return ('0' + n).slice(-2); }
@@ -9101,7 +9102,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var k = /urlaub/i.test(n) ? 'urlaub' : /ruhe/i.test(n) ? 'ruhe' : /büro|buero/i.test(n) ? 'buero' : 'std';
     var v = f[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : window.FKKALFARBEN[k];
   }
-  function schrift(c) { var n = parseInt(c.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 150 ? '#0b1624' : '#fff'; }
   /* Bei ganztägigen Terminen ist das Ende Mitternacht nach dem letzten Tag */
   function letzter(t) { return new Date(t.g ? Math.max(t.a, t.e - 43200000) : t.e); }
   function amTag(t, d) { var n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return t.a < n.getTime() && Math.max(t.e, t.a + 1) > d.getTime(); }
@@ -9109,13 +9109,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var a = new Date(t.a), z = letzter(t), mehr = a.toDateString() !== z.toDateString();
     if (t.g) return mehr ? 'ganztägig · ' + kurz(a) + ' bis ' + kurz(z) : 'ganztägig';
     return mehr ? kurz(a) + ' ' + uhr(a) + ' bis ' + kurz(z) + ' ' + uhr(z) : uhr(a) + '–' + uhr(z);
-  }
-  function grosse(l) {
-    var jetzt = Date.now(), t = l.filter(function (x) { return !x.g && !frei(x) && x.e > jetzt; }).sort(function (x, y) { return x.a - y.a; })[0];
-    if (!t) return '';
-    var a = new Date(t.a), z = new Date(t.e), c = farbe(t), w = tag(a);
-    var kopf = t.a <= jetzt ? 'Aktuelle Schicht' : 'Nächste Schicht · ' + (w === 'Heute' ? 'heute' : w === 'Morgen' ? 'morgen' : w);
-    return '<div class="kal-next" style="background:' + c + ';color:' + schrift(c) + '"><p>' + kopf + '</p><p class="kal-big">' + uhr(a) + ' – ' + uhr(z) + '</p><p>' + esc(titel(t)) + (t.o ? ' · ' + esc(t.o) : '') + '</p></div>';
   }
   function monat(l) {
     var h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
@@ -9138,13 +9131,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       out += '<button type="button" class="' + cl + '"' + st + ' data-kal="tag" data-tag="' + i + '" aria-pressed="' + (d.getTime() === s.getTime()) + '" aria-label="' + i + '. ' + MN[m.getMonth()] + (heutig.length ? ': ' + heutig.map(function (t) { return esc(titel(t)); }).join(', ') : '') + '"><span>' + i + '</span><span class="kal-dots">' +
         punkte.map(function (t) { return '<i style="--c:' + farbe(t) + '"></i>'; }).join('') + '</span></button>';
     }
-    out += '</div><h3>' + WL[s.getDay()] + ', ' + s.getDate() + '. ' + MN[s.getMonth()] + (s.getFullYear() !== h.getFullYear() ? ' ' + s.getFullYear() : '') + '</h3>';
-    var liste = l.filter(function (t) { return amTag(t, s); }).sort(function (x, y) { return x.a - y.a; });
-    if (liste.length) out += '<ul>' + liste.map(function (t) {
-      return '<li style="--c:' + farbe(t) + '">' + esc(titel(t)) + '<small>' + zeit(t) + (t.o ? ' · ' + esc(t.o) : '') + '</small></li>';
-    }).join('') + '</ul>';
-    else out += '<p class="kal-i">Keine Termine.</p>';
-    return out;
+    return out + '</div>';
+  }
+  /* alle Termine ab dem gewählten Tag (sonst ab heute), nach Monaten gegliedert */
+  function liste(l) {
+    var h = new Date(), s = wahl || new Date(h.getFullYear(), h.getMonth(), h.getDate()), kopf = '', out = '';
+    l.filter(function (t) { return Math.max(t.e, t.a + 1) > s.getTime(); }).sort(function (x, y) { return x.a - y.a; }).forEach(function (t) {
+      var d = new Date(Math.max(t.a, s.getTime())), m = MN[d.getMonth()] + ' ' + d.getFullYear();
+      if (m !== kopf) { out += (kopf ? '</ul>' : '') + '<h3>' + m + '</h3><ul>'; kopf = m; }
+      out += '<li><span class="kal-dn">' + WT[d.getDay()] + '<b>' + d.getDate() + '</b></span><span class="kal-e' + (t.g || frei(t) ? ' frei' : '') + '" style="--c:' + farbe(t) + '">' + esc(titel(t)) + '<small>' + zeit(t) + (t.o ? ' · ' + esc(t.o) : '') + '</small></span></li>';
+    });
+    return out ? out + '</ul>' : '<p class="kal-i">Keine Termine.</p>';
   }
   function paint() {
     var c = ld(CFG), kopf = '<div class="kal-h"><h2>Arbeitskalender</h2>';
@@ -9154,10 +9151,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
       return;
     }
     var d = ld(CACHE), l = (d && d.termine) || [];
-    var h = grosse(l) + '<div class="card">' + monat(l);
+    var h = '<div class="card">' + monat(l);
     if (!d) h += '<p class="kal-i">Termine werden geladen …</p>';
     if (fehler) h += '<p class="kal-i">' + esc(fehler) + (d ? ' Stand: ' + tag(new Date(d.zeit)) + ' ' + uhr(new Date(d.zeit)) : '') + '</p>';
-    h += '<button type="button" class="kal-x" data-kal="off">' + (trennen ? 'Wirklich trennen?' : 'Kalender trennen') + '</button></div>';
+    h += '</div>' + (d ? liste(l) : '') + '<button type="button" class="kal-x" data-kal="off">' + (trennen ? 'Wirklich trennen?' : 'Kalender trennen') + '</button>';
     /* Fokus beim Neuzeichnen behalten */
     var f = document.activeElement, sel = f && box.contains(f) && f.dataset.kal ? '[data-kal="' + f.dataset.kal + '"]' + (f.dataset.tag ? '[data-tag="' + f.dataset.tag + '"]' : '') : '';
     box.innerHTML = h;
