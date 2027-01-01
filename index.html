@@ -344,7 +344,7 @@ body {
 @media (min-width: 700px) and (min-device-height: 480px) and (max-height: 700px) { .rail a { padding: 7px 2px 6px; } .rail a svg { width: 24px; height: 24px; } }
 
 /* ---------- Notebook: Seitenleiste wie am Handy, Symbole dauerhaft, Schrift beim Überfahren ---------- */
-@media (min-width: 700px) and (min-device-height: 480px) {
+@media (min-width: 700px) and (min-device-height: 480px) and (pointer: fine) {
   .rail { display: none !important; }
   body { padding-left: 100px; }
   body #dr { display: flex; flex-direction: column; gap: 2px; position: fixed; top: 50%; transform: translateY(-50%); max-height: calc(100vh - 24px); left: 12px; z-index: 60; width: 64px; box-sizing: border-box; padding: 8px; overflow-x: hidden; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; transition: width .28s cubic-bezier(.4,0,.2,1), box-shadow .28s ease; scrollbar-width: none; }
@@ -379,7 +379,13 @@ body {
 /* ---------- Handy: Hamburger-Menü mit Schublade ---------- */
 .k-ib.hm { display: none; }
 #dr, #dr-bg { display: none; }
-@media not all and (min-width: 700px) and (min-device-height: 480px) {
+/* Tablet (Finger statt Maus): Menü wie am Handy */
+@media (min-width: 700px) and (min-device-height: 480px) and (pointer: coarse) {
+  .rail { display: none !important; }
+  body { padding-left: 24px; }
+  #view-start .st-top { display: flex; }
+}
+@media not all and (min-width: 700px) and (min-device-height: 480px) and (pointer: fine) {
   .k-ib.hm { display: inline-flex; }
   #z-title { font-size: 18px; }
   .bar > .back[href="#start"] { display: none; }
@@ -8901,7 +8907,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 })();
 /* ---------- Hamburger-Menü (Handy) ---------- */
 (function () {
-  var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px)');
+  var mq = window.matchMedia('not all and (min-width: 700px) and (min-device-height: 480px) and (pointer: fine)');
   var rail = document.querySelector('nav.rail'); if (!rail) return;
   var NAMES = { start: 'Kalender', fahrt: 'Fahrt eintragen', monat: 'Monat', strecke: 'Strecke', baureihen: 'Baureihe', statistik: 'Statistik', verwaltung: 'Verwaltung' };
   NAMES.baureihen = 'Baureihen';
@@ -8953,7 +8959,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     b.addEventListener('click', function () { open(b); }); btns.push(b); return b;
   }
   [].forEach.call(document.querySelectorAll('header.bar'), function (bar) { bar.insertBefore(mk(), bar.firstChild); });
-  var top = document.querySelector('#view-start .st-top'); if (top) { var sb = mk(); sb.style.marginRight = 'auto'; top.insertBefore(sb, top.firstChild); }
+  var top = document.querySelector('#view-start .st-top'); if (top) { var sb = mk(); sb.style.marginRight = 'auto'; sb.style.marginLeft = '0'; top.insertBefore(sb, top.firstChild); }
   function cur() { var v = document.body.getAttribute('data-v') || 'start'; return v === 'pruefung' ? 'verwaltung' : v; }
   function mark() {
     var c = cur(), hh = location.hash;
