@@ -796,6 +796,15 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 @keyframes zan-lok { from { transform: translateX(-180px); } to { transform: translateX(0); } }
 @keyframes zan-stoss { 40% { transform: translateX(4px); } }
 @keyframes zan-blink { 50% { opacity: .15; transform: scale(1.25); } }
+.kal { margin-bottom: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.kal-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kal h2 { margin: 0; font-size: 16px; }
+.kal-x { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0; }
+.kal ul { list-style: none; margin: 0; padding: 0; }
+.kal li { display: flex; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.kal-d { flex: none; width: 92px; font-size: 13px; } .kal-d b { display: block; font-size: 14px; } .kal-d span { color: var(--muted); }
+.kal-t { min-width: 0; overflow-wrap: anywhere; font-weight: 600; } .kal-t small { display: block; font-weight: 400; color: var(--muted); }
+.kal-i { margin: 0; font-size: 13px; color: var(--muted); }
 .pf-tf { font: 800 11px var(--font); background: var(--tile); color: var(--tile-fg); border-radius: 6px; padding: 2px 6px; margin-left: 8px; }
 .pf-hl { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--k-n); font: inherit; font-size: 15px; cursor: pointer; }
 .k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
@@ -1578,6 +1587,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
   <section id="view-start" aria-labelledby="h-start">
     <h1 class="sr-only" id="h-start" tabindex="-1">Fahrtenkalender</h1>
     <div class="st-top"><span class="sy-chip" id="sy-chip" hidden></span><a class="k-ib" href="#suche" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div>
+    <section class="card kal" id="kal" aria-label="Arbeitskalender"></section>
     <main class="card">
       <nav aria-label="Hauptmenü">
         <ul class="grid">
@@ -9015,6 +9025,72 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
   window.addEventListener('hashchange', function () { close(false); });
   mq.addEventListener && mq.addEventListener('change', function () { close(false); });
+})();
+</script>
+<script>
+/* Arbeitskalender auf der Startseite: liest über ein eigenes Google Apps Script (JSONP) */
+(function () {
+  var CFG = 'fk-kal-cfg', CACHE = 'kal-cache', box = document.getElementById('kal'), zuletzt = 0, laeuft = false, fehler = '', trennen = false;
+  if (!box) return;
+  function ld(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lies(code) { var m = /^\s*(https:\/\/script\.google\.com\/[^|\s]+)\s*\|\s*(\S+)\s*$/.exec(code || ''); return m ? { url: m[1], key: m[2] } : null; }
+  function uhr(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function tag(d) {
+    var h = new Date(), m = new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
+    if (d.toDateString() === h.toDateString()) return 'Heute';
+    if (d.toDateString() === m.toDateString()) return 'Morgen';
+    return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.';
+  }
+  function paint() {
+    var c = ld(CFG), h = '<div class="kal-h"><h2>Arbeitskalender</h2>';
+    if (!c) {
+      if (box.contains(document.activeElement)) return;
+      box.innerHTML = h + '</div><label class="lbl" for="kal-code">Kopplungscode</label><input class="in" id="kal-code" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/…|Geheimwort"><button type="button" class="btn2 main" data-kal="ok">Verbinden</button>' + (fehler ? '<p class="msg err">' + esc(fehler) + '</p>' : '');
+      return;
+    }
+    h += '<button type="button" class="kal-x" data-kal="off">' + (trennen ? 'Wirklich trennen?' : 'Trennen') + '</button></div>';
+    var d = ld(CACHE), jetzt = Date.now();
+    var l = ((d && d.termine) || []).filter(function (t) { return t.e > jetzt; }).slice(0, 5);
+    if (l.length) h += '<ul>' + l.map(function (t) {
+      var a = new Date(Math.max(t.a, new Date().setHours(0, 0, 0, 0)));
+      return '<li><span class="kal-d"><b>' + tag(a) + '</b><span>' + (t.g ? 'ganztägig' : uhr(new Date(t.a)) + '–' + uhr(new Date(t.e))) + '</span></span><span class="kal-t">' + esc(t.t || '(ohne Titel)') + (t.o ? '<small>' + esc(t.o) + '</small>' : '') + '</span></li>';
+    }).join('') + '</ul>';
+    else h += '<p class="kal-i">' + (d ? 'Keine Termine in den nächsten 14 Tagen.' : 'Termine werden geladen …') + '</p>';
+    if (fehler) h += '<p class="kal-i">' + esc(fehler) + (d ? ' Stand: ' + tag(new Date(d.zeit)) + ' ' + uhr(new Date(d.zeit)) : '') + '</p>';
+    box.innerHTML = h;
+  }
+  function hole(sofort) {
+    var c = ld(CFG);
+    if (!c || laeuft || (!sofort && Date.now() - zuletzt < 300000)) return;
+    laeuft = true; zuletzt = Date.now();
+    var sc = document.createElement('script'), to;
+    function ende(msg) { laeuft = false; clearTimeout(to); sc.remove(); window.fkKal = function () {}; fehler = msg; paint(); }
+    window.fkKal = function (r) {
+      if (!r || r.fehler || !r.termine) return ende((r && r.fehler) || 'Antwort nicht lesbar.');
+      sv(CACHE, { zeit: Date.now(), termine: r.termine }); ende('');
+    };
+    sc.onerror = function () { ende('Kalender nicht erreichbar.'); };
+    to = setTimeout(function () { ende('Kalender antwortet nicht.'); }, 20000);
+    sc.src = c.url + (c.url.indexOf('?') < 0 ? '?' : '&') + 'callback=fkKal&k=' + encodeURIComponent(c.key) + '&t=' + Date.now();
+    document.head.appendChild(sc);
+  }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kal]'); if (!b) return;
+    if (b.dataset.kal === 'ok') {
+      var c = lies(document.getElementById('kal-code').value);
+      b.blur();
+      if (!c) { fehler = 'Der Code sieht so aus: https://script.google.com/…|Geheimwort'; paint(); return; }
+      fehler = ''; sv(CFG, c); paint(); hole(true);
+    } else if (!trennen) { trennen = true; paint(); setTimeout(function () { trennen = false; paint(); }, 4000); }
+    else { trennen = false; fehler = ''; try { localStorage.removeItem(CFG); localStorage.removeItem(CACHE); } catch (x) {} paint(); }
+  });
+  function los() { if (document.visibilityState === 'hidden') return; paint(); hole(); }
+  window.addEventListener('hashchange', los);
+  document.addEventListener('visibilitychange', los);
+  setInterval(los, 60000);
+  los();
 })();
 </script>
 </body></html>
