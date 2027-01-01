@@ -6465,12 +6465,9 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       var cFb = '<div class="k-card k-form"><h3>Kalenderfarben</h3><p class="vw-p">Farben der Termine im Kalender. Erkannt wird am Titel: „Urlaub“, „Ruhe“ oder „Büro“. Alle anderen Termine bekommen die Standardfarbe.</p>' +
         [['std', 'Standard (alle Termine)'], ['urlaub', 'Urlaub'], ['ruhe', 'Ruhe'], ['buero', 'Büro']].map(function (f) {
           return '<div class="kf-row"><label for="kf-' + f[0] + '">' + f[1] + '</label><input type="color" id="kf-' + f[0] + '" data-farbe="' + f[0] + '" value="' + (/^#[0-9a-f]{6}$/i.test(kf[f[0]] || '') ? kf[f[0]] : KFD[f[0]]) + '"></div>';
-        }).join('') + '<button type="button" class="btn2" data-vw="farbstd">Ursprüngliche Farben</button></div>';
-      var pn = 0; try { pn = PRF.count(); } catch (x) { pn = 0; }
+        }).join('') + '</div>';
       var teil = function (k, c) { return c.replace('<div class="k-card', '<div data-vwk="' + k + '" class="k-card'); };
-      h = teil('sync', cSync) + teil('bk', cBk) + teil('farben', cFb) + teil('xp', cXp) +
-        '<div class="vw-grp"><button type="button" class="vw-row" data-vw="pruef"><span class="vw-ic i3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg></span>' +
-        '<span class="vw-tx"><b>Datenprüfung</b><small>Auffälligkeiten finden, „Passt so“ blendet aus</small></span>' + (pn ? '<span class="vw-chip o">' + pn + '</span>' : '') + '<span class="vw-ch" aria-hidden="true">›</span></button></div>';
+      h = teil('sync', cSync) + teil('bk', cBk) + teil('farben', cFb) + teil('xp', cXp);
       /* offene Farbauswahl nicht durch Neuzeichnen schließen */
       if (document.activeElement && document.activeElement.type === 'color' && $('#vw-body').contains(document.activeElement)) return;
       var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '';
@@ -6768,9 +6765,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         var b = e.target.closest('[data-vw]'); if (!b) return;
         var a = b.dataset.vw; V.err = ''; V.info = ''; V.rmsg = '';
         if (a === 'xpdf') return xpRun();
-        if (a === 'pruef') { location.hash = '#datenpruefung'; return; }
         if (a === 'link') return connect();
-        if (a === 'farbstd') { try { localStorage.removeItem('fk-kal-farben'); } catch (x) {} b.blur(); return paint(); }
         if (a === 'merge') return done(V.ask, false);
         if (a === 'take') return done(V.ask, true);
         if (a === 'cancel') { V.ask = null; return paint(); }
