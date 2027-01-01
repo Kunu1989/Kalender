@@ -8892,7 +8892,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   function run(){q=0;
     document.querySelectorAll('.bar .back').forEach(function(b){
       var sp=b.querySelector('span'),t=sp?sp.textContent.trim():'',h=b.getAttribute('href');
-      b.classList.toggle('bk-off',t==='Kalender'||h==='#info');
+      b.classList.toggle('bk-off',t==='Kalender'||t==='Verwaltung'||h==='#info');
     });
   }
   function later(){if(!q)q=requestAnimationFrame(run);}
