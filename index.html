@@ -816,21 +816,18 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 .kal-dots { display: flex; gap: 3px; height: 6px; }
 .kal-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 .kal-day[aria-pressed="true"] .kal-dots i { box-shadow: 0 0 0 1px var(--card); }
-.kal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-.kal li { display: flex; gap: 10px; }
-.kal-dn { flex: none; width: 46px; text-align: center; align-self: center; font-size: 13px; color: var(--muted); }
-.kal-dn b { display: block; font-size: 23px; line-height: 1.1; color: var(--ink); }
-.kal-e { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 10px; padding: 8px 12px; overflow-wrap: anywhere; font-weight: 600; }
-.kal-e small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
-.kal-e.frei { background: color-mix(in srgb, var(--c) 10%, var(--card)); }
+.kal-z { display: flex; gap: 10px; align-items: flex-start; }
+.kal ul { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kal li { box-sizing: border-box; display: flex; align-items: center; border-radius: 14px; min-height: 44px; padding: 9px 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.kal-dn { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1.1; color: var(--muted); }
+.kal-dn b { font-size: 18px; font-weight: 500; color: var(--ink); }
+.kal-dn.heute { background: #3b78ff; color: #fff; }
+.kal-dn.heute b { color: #fff; }
 .kal-i { margin: 0; font-size: 13px; color: var(--muted); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); } :root:not([data-theme="light"]) .kal-day[aria-pressed="true"] { background: var(--ink); } :root:not([data-theme="light"]) .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); } :root:not([data-theme="light"]) .kal-e { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); } :root:not([data-theme="light"]) .kal-day[aria-pressed="true"] { background: var(--ink); } :root:not([data-theme="light"]) .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); } }
 :root[data-theme="dark"] .kal-day.band { background: color-mix(in srgb, color-mix(in srgb, var(--c) 65%, #fff) 34%, transparent); }
 :root[data-theme="dark"] .kal-day[aria-pressed="true"] { background: var(--ink); }
 :root[data-theme="dark"] .kal-dots i { background: color-mix(in srgb, var(--c) 55%, #fff); }
-:root[data-theme="dark"] .kal-e { border-left-color: color-mix(in srgb, var(--c) 65%, #fff); }
-.kf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
-.kf-row input { width: 64px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; }
 .pf-tf { font: 800 11px var(--font); background: var(--tile); color: var(--tile-fg); border-radius: 6px; padding: 2px 6px; margin-left: 8px; }
 .pf-hl { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--k-n); font: inherit; font-size: 15px; cursor: pointer; }
 .k-chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
@@ -1666,7 +1663,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
               <span class="title">Verwaltung</span>
               <span class="sub">Daten und Einstellungen</span>
             </a>
-            <div class="st-sub" hidden><div><ul><li><a href="#verwaltung" data-vws="sync"><span class="vw-ic i2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.3A3.4 3.4 0 0117 18z"/></svg></span>Abgleich</a></li><li><a href="#verwaltung" data-vws="bk"><span class="vw-ic i1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>Sicherung</a></li><li><a href="#verwaltung" data-vws="farben"><span class="vw-ic i4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.6-2-.5-1.3.3-2.5 1.7-2.5H18a3 3 0 003-3c0-5.8-4-10.5-9-10.5zM7.5 11v.5M10.5 7v.5M15 8v.5"/></svg></span>Kalenderfarben</a></li><li><a href="#verwaltung" data-vws="xp"><span class="vw-ic i4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span>PDF-Export</a></li><li><a href="#datenpruefung"><span class="vw-ic i3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg></span>Datenprüfung</a></li></ul></div></div>
+            <div class="st-sub" hidden><div><ul><li><a href="#verwaltung" data-vws="sync"><span class="vw-ic i2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.3A3.4 3.4 0 0117 18z"/></svg></span>Abgleich</a></li><li><a href="#verwaltung" data-vws="bk"><span class="vw-ic i1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>Sicherung</a></li><li><a href="#verwaltung" data-vws="xp"><span class="vw-ic i4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span>PDF-Export</a></li><li><a href="#datenpruefung"><span class="vw-ic i3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg></span>Datenprüfung</a></li></ul></div></div>
           </li>
         </ul>
       </nav>
@@ -6466,14 +6463,8 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
         (V.rmsg ? '<p class="msg ' + (V.rok ? 'ok' : 'err') + '">' + esc(V.rmsg) + '</p>' : '') + '</div>';
       var cBk = h; h = '';
       var cXp = xpCard();
-      var kf = {}, KFD = window.FKKALFARBEN || { std: '#1c3a50', urlaub: '#0f6fb0', ruhe: '#2e7d4f', buero: '#b26a00' };
-      try { kf = JSON.parse(localStorage.getItem('fk-kal-farben')) || {}; } catch (x) { kf = {}; }
-      var cFb = '<div class="k-card k-form"><h3>Kalenderfarben</h3><p class="vw-p">Farben der Termine im Kalender. Erkannt wird am Titel: „Urlaub“, „Ruhe“ oder „Büro“. Alle anderen Termine bekommen die Standardfarbe.</p>' +
-        [['std', 'Standard (alle Termine)'], ['urlaub', 'Urlaub'], ['ruhe', 'Ruhe'], ['buero', 'Büro']].map(function (f) {
-          return '<div class="kf-row"><label for="kf-' + f[0] + '">' + f[1] + '</label><input type="color" id="kf-' + f[0] + '" data-farbe="' + f[0] + '" value="' + (/^#[0-9a-f]{6}$/i.test(kf[f[0]] || '') ? kf[f[0]] : KFD[f[0]]) + '"></div>';
-        }).join('') + '</div>';
       var teil = function (k, c) { return c.replace('<div class="k-card', '<div data-vwk="' + k + '" class="k-card'); };
-      h = teil('sync', cSync) + teil('bk', cBk) + teil('farben', cFb) + teil('xp', cXp);
+      h = teil('sync', cSync) + teil('bk', cBk) + teil('xp', cXp);
       /* offene Farbauswahl nicht durch Neuzeichnen schließen */
       if (document.activeElement && document.activeElement.type === 'color' && $('#vw-body').contains(document.activeElement)) return;
       var keep = $('#vw-code') ? $('#vw-code').value : '', keepP = $('#vw-paste') ? $('#vw-paste').value : '';
@@ -6739,14 +6730,7 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       run({ full: true, apply: true, startup: true });
     }
     function bind() {
-      function farbeMerken(e) {
-        var k = e.target.getAttribute('data-farbe'); if (!k) return;
-        var f = {}; try { f = JSON.parse(localStorage.getItem('fk-kal-farben')) || {}; } catch (x) { f = {}; }
-        f[k] = e.target.value; try { localStorage.setItem('fk-kal-farben', JSON.stringify(f)); } catch (x) {}
-      }
-      $('#vw-body').addEventListener('input', farbeMerken);
       $('#vw-body').addEventListener('change', function (e) {
-        farbeMerken(e);
         var xi = e.target.id;
         if (xi === 'vw-xm') { V.x.mode = e.target.value; return paint(); }
         if (xi === 'vw-xd') { V.x.day = e.target.value; return; }
@@ -9038,7 +9022,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 /* Arbeitskalender auf der Startseite: liest über ein eigenes Google Apps Script (JSONP) */
 (function () {
   var CFG = 'fk-kal-cfg', CACHE = 'kal-cache', box = document.getElementById('kal'), zuletzt = 0, laeuft = false, fehler = '', trennen = false;
-  window.FKKALFARBEN = { std: '#1c3a50', urlaub: '#0f6fb0', ruhe: '#2e7d4f', buero: '#b26a00' };
   if (!box) return;
   function ld(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -9058,19 +9041,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   }
   function titel(t) { return t.t || '(ohne Titel)'; }
   function frei(t) { return /urlaub|ruhe/i.test(t.t || ''); }
+  /* Google-Terminfarben (colorId 1–11), Töne wie in der Google-Kalender-App; ohne eigene Farbe: Kalenderfarbe */
+  var GF = { 1: '#949fd4', 2: '#5cc594', 3: '#a550bb', 4: '#eb968f', 5: '#f8cc51', 6: '#f6744b', 7: '#35afea', 8: '#7f7f7f', 9: '#6574c4', 10: '#3c9969', 11: '#dd3333' }, GSTD = '#519865';
   function farbe(t) {
-    var f = ld('fk-kal-farben') || {}, n = t.t || '';
-    var k = /urlaub/i.test(n) ? 'urlaub' : /ruhe/i.test(n) ? 'ruhe' : /büro|buero/i.test(n) ? 'buero' : 'std';
-    var v = f[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : window.FKKALFARBEN[k];
+    var c = t.c;
+    /* älteres Skript ohne Farbangabe: nach dem Titel raten */
+    if (c === undefined) c = /urlaub/i.test(t.t || '') ? '1' : /ruhe/i.test(t.t || '') ? '8' : '';
+    return GF[c] || GSTD;
   }
+  function schrift(c) { var n = parseInt(c.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 170 ? '#1f1f1f' : '#fff'; }
   /* Bei ganztägigen Terminen ist das Ende Mitternacht nach dem letzten Tag */
   function letzter(t) { return new Date(t.g ? Math.max(t.a, t.e - 43200000) : t.e); }
   function amTag(t, d) { var n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return t.a < n.getTime() && Math.max(t.e, t.a + 1) > d.getTime(); }
-  function zeit(t) {
-    var a = new Date(t.a), z = letzter(t), mehr = a.toDateString() !== z.toDateString();
-    if (t.g) return mehr ? 'ganztägig · ' + kurz(a) + ' bis ' + kurz(z) : 'ganztägig';
-    return mehr ? kurz(a) + ' ' + uhr(a) + ' bis ' + kurz(z) + ' ' + uhr(z) : uhr(a) + '–' + uhr(z);
-  }
   function monat(l) {
     var h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
     var m = mon || new Date(h.getFullYear(), h.getMonth(), 1), s = wahl || h;
@@ -9094,15 +9076,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     }
     return out + '</div>';
   }
-  /* alle Termine ab dem gewählten Tag (sonst ab heute), nach Monaten gegliedert */
+  /* Terminübersicht wie im Google Kalender: je Tag eine Zeile, mehrtägige Termine an jedem Tag mit „(Tag x/y)“ */
+  function tagNull(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function liste(l) {
-    var h = new Date(), s = wahl || new Date(h.getFullYear(), h.getMonth(), h.getDate()), kopf = '', out = '';
-    l.filter(function (t) { return Math.max(t.e, t.a + 1) > s.getTime(); }).sort(function (x, y) { return x.a - y.a; }).forEach(function (t) {
-      var d = new Date(Math.max(t.a, s.getTime())), m = MN[d.getMonth()] + ' ' + d.getFullYear();
-      if (m !== kopf) { out += (kopf ? '</ul>' : '') + '<h3>' + m + '</h3><ul>'; kopf = m; }
-      out += '<li><span class="kal-dn">' + WT[d.getDay()] + '<b>' + d.getDate() + '</b></span><span class="kal-e' + (t.g || frei(t) ? ' frei' : '') + '" style="--c:' + farbe(t) + '">' + esc(titel(t)) + '<small>' + zeit(t) + (t.o ? ' · ' + esc(t.o) : '') + '</small></span></li>';
+    var h = tagNull(Date.now()), s = wahl || h, T = {}, kopf = '', out = '';
+    l.forEach(function (t) {
+      var von = tagNull(t.a), bis = !t.g && t.e - t.a < 86400000 ? von : tagNull(t.g ? letzter(t).getTime() : Math.max(t.a, t.e - 1));
+      var n = Math.round((bis - von) / 86400000) + 1, d = new Date(Math.max(von, s));
+      for (; d <= bis; d.setDate(d.getDate() + 1)) (T[d.getTime()] = T[d.getTime()] || []).push({ t: t, x: Math.round((d - von) / 86400000) + 1, n: n });
     });
-    return out ? out + '</ul>' : '<p class="kal-i">Keine Termine.</p>';
+    Object.keys(T).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+      var d = new Date(k), m = MN[d.getMonth()] + (d.getFullYear() !== h.getFullYear() ? ' ' + d.getFullYear() : '');
+      if (m !== kopf) { out += '<h3>' + m + '</h3>'; kopf = m; }
+      out += '<div class="kal-z"><div class="kal-dn' + (k === h.getTime() ? ' heute' : '') + '"><span>' + WT[d.getDay()] + '</span><b>' + d.getDate() + '</b></div><ul>' +
+        T[k].sort(function (x, y) { return (y.t.g - x.t.g) || x.t.a - y.t.a || titel(x.t).localeCompare(titel(y.t), 'de'); }).map(function (o) {
+          var t = o.t, c = farbe(t), z = t.g ? '' : uhr(new Date(t.a)) + '-' + uhr(new Date(t.e)) + ' ';
+          return '<li style="background:' + c + ';color:' + schrift(c) + '">' + esc(z + titel(t)) + (o.n > 1 ? ' (Tag ' + o.x + '/' + o.n + ')' : '') + '</li>';
+        }).join('') + '</ul></div>';
+    });
+    return out || '<p class="kal-i">Keine Termine.</p>';
   }
   function paint() {
     var c = ld(CFG), kopf = '<div class="kal-h"><h2>Arbeitskalender</h2>';
