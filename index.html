@@ -7091,8 +7091,12 @@ details.k-card summary { cursor: pointer; font-weight: 700; font-size: 15px; min
       else if (ST.zs === 'datum') L.sort(function (a, b) { return a.days[a.days.length - 1] < b.days[b.days.length - 1] ? 1 : a.days[a.days.length - 1] > b.days[b.days.length - 1] ? -1 : 0; });
       var nights = L.reduce(function (a, g) { return a + g.days.length; }, 0);
       var h = hotelCtl(D) + '<div class="stt-sum">' + nights + (nights === 1 ? ' Nacht in ' : ' Nächte in ') + L.length + (L.length === 1 ? ' Hotel' : ' Hotels') + '</div>';
-      if (!L.length) return h + '<div class="stt-note">Keine Hotels eingetragen.</div>';
-      if (wide()) return h + md('hotel', L, function (g) { return g.days.length === 1 ? 'Nacht' : 'Nächte'; }, function (g) { return '<div class="dt">' + zlist(g).map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') + '</div>'; });
+      /* Nächte je Monat, unabhängig vom Jahres-Filter (Jahr über die Pfeile) */
+      var tage = {}; D.forEach(function (r) { if (String((r[1].fields || {}).hotel || '').trim()) tage[r[0].slice(0, 10)] = 1; });
+      var mg = mgrid(Object.keys(tage), true);
+      if (!L.length) return h + mg + '<div class="stt-note">Keine Hotels eingetragen.</div>';
+      if (wide()) return h + md('hotel', L, function (g) { return g.days.length === 1 ? 'Nacht' : 'Nächte'; }, function (g) { return '<div class="dt">' + zlist(g).map(function (z) { return '<div><b>Zimmer ' + e(z.n) + ' (' + z.days.length + '×)</b>' + dates(z.days) + '</div>'; }).join('') + '</div>'; }, mg);
+      h += mg;
       L.forEach(function (g) {
         var zs = zlist(g);
         h += '<details class="stt-li stt-ho"><summary><div class="n">' + e(g.n) + '</div><div class="c">' + g.days.length + '<small>Nächte</small></div></summary><div class="dt">' +
