@@ -796,6 +796,8 @@ textarea.in { height: auto; min-height: 96px; padding: 10px 12px; resize: vertic
 @keyframes zan-lok { from { transform: translateX(-180px); } to { transform: translateX(0); } }
 @keyframes zan-stoss { 40% { transform: translateX(4px); } }
 @keyframes zan-blink { 50% { opacity: .15; transform: scale(1.25); } }
+/* Startseite zeigt nur den Arbeitskalender; die Bereiche stehen im Menü */
+#view-start > main { display: none; }
 .kal { margin-bottom: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .kal-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kal h2 { margin: 0; font-size: 16px; }
@@ -9041,7 +9043,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var h = new Date(), m = new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
     if (d.toDateString() === h.toDateString()) return 'Heute';
     if (d.toDateString() === m.toDateString()) return 'Morgen';
-    return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.';
+    return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + (d.getFullYear() !== h.getFullYear() ? String(d.getFullYear()).slice(-2) : '');
   }
   function paint() {
     var c = ld(CFG), h = '<div class="kal-h"><h2>Arbeitskalender</h2>';
@@ -9052,12 +9054,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     }
     h += '<button type="button" class="kal-x" data-kal="off">' + (trennen ? 'Wirklich trennen?' : 'Trennen') + '</button></div>';
     var d = ld(CACHE), jetzt = Date.now();
-    var l = ((d && d.termine) || []).filter(function (t) { return t.e > jetzt; }).slice(0, 5);
+    var l = ((d && d.termine) || []).filter(function (t) { return t.e > jetzt; });
     if (l.length) h += '<ul>' + l.map(function (t) {
       var a = new Date(Math.max(t.a, new Date().setHours(0, 0, 0, 0)));
       return '<li><span class="kal-d"><b>' + tag(a) + '</b><span>' + (t.g ? 'ganztägig' : uhr(new Date(t.a)) + '–' + uhr(new Date(t.e))) + '</span></span><span class="kal-t">' + esc(t.t || '(ohne Titel)') + (t.o ? '<small>' + esc(t.o) + '</small>' : '') + '</span></li>';
     }).join('') + '</ul>';
-    else h += '<p class="kal-i">' + (d ? 'Keine Termine in den nächsten 14 Tagen.' : 'Termine werden geladen …') + '</p>';
+    else h += '<p class="kal-i">' + (d ? 'Keine kommenden Termine.' : 'Termine werden geladen …') + '</p>';
     if (fehler) h += '<p class="kal-i">' + esc(fehler) + (d ? ' Stand: ' + tag(new Date(d.zeit)) + ' ' + uhr(new Date(d.zeit)) : '') + '</p>';
     box.innerHTML = h;
   }
